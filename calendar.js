@@ -27,6 +27,72 @@ let running = false;
 let timer;
 let active;
 let atEnd = false;
+let selectedFixture;
+let scheduleView = "matchdays";
+const clubCodes = {
+  "Newcastle United":"NEW", "Coventry City":"COV", "Crystal Palace":"CRY",
+  Arsenal:"ARS", "Nottingham Forest":"NFO", Sunderland:"SUN",
+  "Brighton & Hove Albion":"BHA", "Aston Villa":"AVL", Liverpool:"LIV",
+  Brentford:"BRE", Chelsea:"CHE", Everton:"EVE", "Manchester City":"MCI",
+  "Hull City":"HUL", "Ipswich Town":"IPS", "AFC Bournemouth":"BOU",
+  "Leeds United":"LEE", "Tottenham Hotspur":"TOT",
+};
+
+function showFixture(fixture) {
+  const result = results.get(fixture.date);
+  const teams = fixture.home ? ["Manchester United", fixture.opponent] : [fixture.opponent, "Manchester United"];
+  document.querySelector("#fixture-title").textContent = teams.join(result ? " " + result.score + " " : " v ");
+  const date = format({day:"numeric", month:"long", year:"numeric"}).format(new Date(fixture.date));
+  const status = result ? "Full time · United " + result.outcome.toLowerCase()
+    : active?.fixture === fixture ? "In progress" : "Scheduled";
+  document.querySelector("#fixture-note").textContent = date + " · " + status;
+}
+
+function selectFixture(fixture) {
+  selectedFixture = fixture;
+  showFixture(fixture);
+  for (const button of document.querySelectorAll("[data-fixture]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.fixture === fixture.date));
+  }
+}
+
+function renderMatchdays() {
+  const monthKey = iso(month).slice(0, 7);
+  const container = document.querySelector("#matchdays");
+  const cards = fixtures.filter(fixture => fixture.date.startsWith(monthKey)).map(fixture => {
+    const button = document.createElement("button");
+    const result = results.get(fixture.date);
+    const liveMatch = active?.fixture === fixture;
+    const date = format({day:"numeric",month:"short"}).format(new Date(fixture.date));
+    button.type = "button";
+    button.className = liveMatch ? "matchcard is-live" : "matchcard";
+    button.dataset.fixture = fixture.date;
+    button.setAttribute("aria-pressed", String(selectedFixture === fixture));
+    const label = document.createElement("small");
+    label.textContent = date + (fixture.home ? " · Home" : " · Away") + (liveMatch ? " · Live" : "");
+    const opponent = document.createElement("strong");
+    opponent.textContent = fixture.opponent;
+    const score = document.createElement("span");
+    if (result || liveMatch) {
+      score.className = "result";
+      score.textContent = result ? result.score + " · " + result.outcome
+        : (fixture.home ? active.united + "–" + active.opponent : active.opponent + "–" + active.united)
+          + " · " + active.minute + "′";
+    } else {
+      score.textContent = "Scheduled";
+    }
+    if (result) button.dataset.result = result.outcome;
+    button.append(label, opponent, score);
+    button.addEventListener("click", () => selectFixture(fixture));
+    return button;
+  });
+  if (cards.length === 0) {
+    const empty = document.createElement("p");
+    empty.textContent = "No remaining United fixtures this month.";
+    cards.push(empty);
+  }
+  container.replaceChildren(...cards);
+}
 
 function renderCalendar() {
   title.textContent = format({month:"long", year:"numeric"}).format(month);
@@ -41,32 +107,43 @@ function renderCalendar() {
   const date = new Date(month);
   while (date.getUTCMonth() === month.getUTCMonth()) {
     const key = iso(date);
-    const day = document.createElement("div");
+    const fixture = fixtures.find(match => match.date === key);
+    const day = document.createElement(fixture ? "button" : "div");
     day.className = "day";
     if (key === iso(simulationDate)) day.classList.add("today");
     const number = document.createElement("div");
     number.textContent = date.getUTCDate();
     day.append(number);
-    const fixture = fixtures.find(match => match.date === key);
     if (fixture) {
       const match = document.createElement("strong");
       const result = results.get(key);
-      match.textContent = (fixture.home ? "H · " : "A · ") + fixture.opponent;
+      const selected = selectedFixture === fixture;
+      day.type = "button";
+      day.setAttribute("aria-pressed", String(selected));
+      day.setAttribute("aria-label", (fixture.home ? "Home against " : "Away at ") + fixture.opponent
+        + ", " + key + (result ? ", full time " + result.score + ", " + result.outcome : ""));
+      day.dataset.fixture = fixture.date;
+      day.addEventListener("click", () => selectFixture(fixture));
+      match.textContent = clubCodes[fixture.opponent] + (fixture.home ? " H" : " A");
       day.append(match);
       if (result) {
         const score = document.createElement("span");
         score.className = "score";
-        score.textContent = "FT " + result.score + " · " + result.outcome;
+        score.textContent = result.score + " " + result.outcome[0];
         day.dataset.result = result.outcome;
         day.append(score);
       }
     } else if (key === "2027-01-01") {
-      day.append("Window opens");
+      const mark = document.createElement("strong");
+      mark.textContent = "Window";
+      mark.title = "January transfer window opens";
+      day.append(mark);
     }
     cells.push(day);
     date.setUTCDate(date.getUTCDate() + 1);
   }
   calendar.replaceChildren(...cells);
+  renderMatchdays();
 }
 
 function showDate() {
@@ -99,8 +176,12 @@ function tick() {
         score: active.fixture.home ? active.united + "–" + active.opponent : active.opponent + "–" + active.united,
         outcome: active.united > active.opponent ? "Win" : active.united < active.opponent ? "Loss" : "Draw",
       });
+      const finished = active.fixture;
       active = null;
+      if (!selectedFixture || selectedFixture === finished) showFixture(finished);
       renderCalendar();
+    } else {
+      renderMatchdays();
     }
     return true;
   }
@@ -121,6 +202,7 @@ function tick() {
   const fixture = fixtures.find(match => match.date === date);
   if (fixture) {
     active = {fixture, minute:0, united:0, opponent:0};
+    renderMatchdays();
     live.textContent = "Kick-off · " + (fixture.home ? "United v " + fixture.opponent : fixture.opponent + " v United");
   }
   return true;
@@ -175,6 +257,15 @@ function route() {
   }
   if (selected !== "calendar") pause();
   window.scrollTo(0, 0);
+}
+for (const [id, view] of [["#matchday-view","matchdays"],["#grid-view","grid"]]) {
+  document.querySelector(id).addEventListener("click", () => {
+    scheduleView = view;
+    document.querySelector("#matchdays").hidden = scheduleView !== "matchdays";
+    calendar.hidden = scheduleView !== "grid";
+    document.querySelector("#matchday-view").setAttribute("aria-pressed", String(scheduleView === "matchdays"));
+    document.querySelector("#grid-view").setAttribute("aria-pressed", String(scheduleView === "grid"));
+  });
 }
 window.addEventListener("hashchange", route);
 showDate();
