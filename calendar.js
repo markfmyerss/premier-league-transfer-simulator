@@ -18,7 +18,9 @@ function renderStandings() {
   document.querySelector("#standings").replaceChildren(...sorted.map((club, index) => {
     const row = document.createElement("tr");
     if (club.club === united) row.className = "united";
-    setCells(row, [index + 1,club.club,club.played,club.wins,club.draws,club.losses,club.gf,club.ga,club.gf - club.ga,club.points]);
+    setCells(row, [index + 1]);
+    row.insertCell().append(labeledClub(club.club));
+    setCells(row, [club.played,club.wins,club.draws,club.losses,club.gf,club.ga,club.gf - club.ga,club.points]);
     return row;
   }));
   return sorted.findIndex(club => club.club === united) + 1;
@@ -133,19 +135,15 @@ let active;
 let atEnd = false;
 let selectedFixture;
 let scheduleView = "matchdays";
-const clubCodes = {
-  "Newcastle United":"NEW", "Coventry City":"COV", "Crystal Palace":"CRY",
-  Arsenal:"ARS", "Nottingham Forest":"NFO", Sunderland:"SUN",
-  "Brighton & Hove Albion":"BHA", "Aston Villa":"AVL", Liverpool:"LIV",
-  Brentford:"BRE", Chelsea:"CHE", Everton:"EVE", "Manchester City":"MCI",
-  "Hull City":"HUL", "Ipswich Town":"IPS", "AFC Bournemouth":"BOU",
-  "Leeds United":"LEE", "Tottenham Hotspur":"TOT",
-};
+
 
 function showFixture(fixture) {
   const result = results.get(fixture.date);
   const teams = fixture.home ? ["Manchester United", fixture.opponent] : [fixture.opponent, "Manchester United"];
   document.querySelector("#fixture-title").textContent = teams.join(result ? " " + result.score + " " : " v ");
+  const marks = document.querySelector("#fixture-clubs");
+  marks.replaceChildren(...teams.map(clubTile));
+  marks.hidden = false;
   const date = format({day:"numeric", month:"long", year:"numeric"}).format(new Date(fixture.date));
   const status = result ? "Full time · United " + result.outcome.toLowerCase()
     : active?.fixture === fixture ? "In progress" : "Scheduled";
@@ -211,7 +209,10 @@ function renderMatchdays() {
       score.textContent = "Scheduled";
     }
     if (result) button.dataset.result = result.outcome;
-    button.append(label, opponent, score);
+    const club = document.createElement("span");
+    club.className = "match-card-club";
+    club.append(clubTile(fixture.opponent),opponent);
+    button.append(label,club,score);
     button.addEventListener("click", () => selectFixture(fixture));
     return button;
   });
@@ -253,7 +254,7 @@ function renderCalendar() {
         + ", " + key + (result ? ", full time " + result.score + ", " + result.outcome : ""));
       day.dataset.fixture = fixture.date;
       day.addEventListener("click", () => selectFixture(fixture));
-      match.textContent = clubCodes[fixture.opponent] + (fixture.home ? " H" : " A");
+      match.textContent = (clubBranding[fixture.opponent]?.[0] ?? fixture.opponent.slice(0,3)) + (fixture.home ? " H" : " A");
       day.append(match);
       if (result) {
         const score = document.createElement("span");

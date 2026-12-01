@@ -44,10 +44,15 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .pitch-player:hover,.sheet-player:hover{border-color:#dcf5ee}.pitch-player[aria-pressed="true"],.sheet-player[aria-pressed="true"]{border-color:#ffb1bd;box-shadow:0 0 0 2px #ff9aae;background:#51223a}.out-of-role .sheet-role{background:#f0b86b;color:#26172a}.sheet-selection{border-left:3px solid var(--kit-light);padding:.7rem .8rem;background:#252639;border-radius:.4rem}.sheet-selection h3{margin-bottom:.3rem}.sheet-selection .sheet-tools{justify-content:start;margin-top:.4rem}.sheet-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}.sheet-player{background:#233146;padding:.45rem;min-height:2.65rem}.sheet-sidebar section{gap:.45rem}
 @media(max-width:780px){.sheet-layout{grid-template-columns:minmax(0,1fr)}.sheet-pitch{min-height:25rem}.sheet-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:500px){.sheet-pitch{padding:.7rem .25rem}.pitch-player strong,.sheet-player strong{font-size:.75rem}.sheet-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.club-tile{display:inline-grid;flex:none;place-items:center;min-width:2.2rem;height:1.8rem;padding:0 .28rem;border-radius:.42rem;background:var(--tile-bg);color:var(--tile-ink);font:700 .7rem/1 "DM Sans",system-ui;letter-spacing:.025em;border:1px solid #ffffff28}
+.club-label,.match-clubs,.match-card-club{display:inline-flex;align-items:center;gap:.45rem}.club-label{white-space:normal}.match-card-club strong{overflow-wrap:anywhere}.match-clubs{display:flex;flex-wrap:wrap;margin:.3rem 0}.match-clubs .club-tile{height:1.35rem;min-width:1.9rem;font-size:.62rem}.competition-tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.06em;color:#2a1930;background:#f5dae8;border-radius:.3rem;padding:.12rem .38rem;margin-right:.25rem;vertical-align:middle}
+.matchcard .club-tile{height:2.2rem;min-width:2.35rem}.market-card-club{margin-top:.3rem}.market-card-club .club-tile{height:1.35rem;min-width:1.9rem;font-size:.62rem}
+@media(max-width:500px){.matchcard .club-tile{height:1.65rem;min-width:1.9rem;font-size:.64rem}.match-card-club{gap:.28rem}}
 </style>
-<div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">MU</span>Transfer Simulator</a>
+<div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
-<header><div class="hero-inner"><h1>Manchester United</h1><p>Premier League · 2026/27</p></div></header>
+<header><div class="hero-inner"><h1>Manchester United</h1><p><span class="competition-tag">ENG 1</span> Premier League · 2026/27</p></div></header>
 <main>
 <section id="view-calendar" class="stack" aria-labelledby="calendar-title">
 <div class="panel stack"><div class="toolbar"><div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status">December 1, 2026</p></div>
@@ -55,7 +60,7 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 <p id="match" aria-live="polite">Awaiting kick-off</p><p id="league-ticker">Matchweek 12 complete · United 19th, 8 pts</p>
 <a class="button" id="window-link" href="#transfers" hidden>Open transfer window</a></div>
 <div class="panel"><div class="monthbar"><button type="button" id="previous" aria-label="Previous month">Previous</button><h3 id="month"></h3><button type="button" id="next" aria-label="Next month">Next</button></div>
-<div class="view-switch" aria-label="Schedule view"><button type="button" id="matchday-view" aria-pressed="true">Matchdays</button><button type="button" id="grid-view" aria-pressed="false">Calendar grid</button></div><div id="matchdays" class="matchdays"></div><div class="calendar" id="calendar" hidden></div><div id="fixture-detail"><strong id="fixture-title">Match details</strong><p id="fixture-note">Select a fixture to see the full result.</p><ol id="goal-events"></ol><div id="match-players"></div></div></div>
+<div class="view-switch" aria-label="Schedule view"><button type="button" id="matchday-view" aria-pressed="true">Matchdays</button><button type="button" id="grid-view" aria-pressed="false">Calendar grid</button></div><div id="matchdays" class="matchdays"></div><div class="calendar" id="calendar" hidden></div><div id="fixture-detail"><strong id="fixture-title">Match details</strong><div id="fixture-clubs" class="match-clubs" hidden></div><p id="fixture-note">Select a fixture to see the full result.</p><ol id="goal-events"></ol><div id="match-players"></div></div></div>
 <p class="source">United league fixtures. Scores are simulated. <a href="https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-2026-27">Fixture source</a></p>
 </section>
 <section id="view-table" class="panel stack" aria-labelledby="table-title" hidden>
@@ -177,11 +182,12 @@ let budget;
 <script src="budgets.js?v=2"></script>
 <script src="outgoing.js?v=2"></script>
 <script src="team-sheet.js?v=2"></script>
-<script src="calendar.js?v=14"></script>
+<script src="club-branding.js?v=1"></script>
+<script src="calendar.js?v=15"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="market-values.js?v=5"></script>
 <script src="transfer-history.js?v=2"></script>
-<script src="transfer-market.js?v=9"></script>
+<script src="transfer-market.js?v=10"></script>
 <script src="negotiation-model.js?v=1"></script>
 <script src="negotiations.js?v=2"></script>
 </html>
