@@ -28,6 +28,7 @@ const shortlist = loadShortlist();
 function shortlistButton(player) {
   const button = document.createElement("button");
   button.type = "button";
+  button.className = "shortlist-star";
   button.dataset.shortlist = marketKey(player);
   button.setAttribute("aria-label", "Shortlist " + player.name);
   updateShortlistButton(button);
@@ -54,7 +55,8 @@ function shortlistButton(player) {
 function updateShortlistButton(button) {
   const saved = shortlist.has(button.dataset.shortlist);
   button.setAttribute("aria-pressed", String(saved));
-  button.textContent = saved ? "Remove from shortlist" : "Add to shortlist";
+  button.title = saved ? "Remove from shortlist" : "Add to shortlist";
+  button.textContent = saved ? "★" : "☆";
 }
 
 function marketCard(player) {
