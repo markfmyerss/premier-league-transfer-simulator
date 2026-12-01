@@ -1,16 +1,26 @@
 const united = "Manchester United";
+const londonToday = new Intl.DateTimeFormat("en-CA", {
+  timeZone:"Europe/London", year:"numeric", month:"2-digit", day:"2-digit",
+}).format(new Date());
+const earliestRemainingDate = leagueFixtures[0]?.[0];
+const behind = earliestRemainingDate && earliestRemainingDate < londonToday;
+const seasonOpening = restoredSeason?.opening ?? {
+  table: startingTable, fixtures: leagueFixtures, realResults: realLeagueResults,
+  startDate: behind ? earliestRemainingDate : londonToday, behind: Boolean(behind),
+};
+const {table: seasonTable, fixtures: seasonFixtures, realResults: seasonRealResults} = seasonOpening;
 const isUnitedFixture = ([, home, away]) => home === united || away === united;
 const unitedFixture = ([date, home, away]) => ({date, opponent:home === united ? away : home, home:home === united});
-const remainingUnitedFixtures = leagueFixtures.filter(isUnitedFixture).map(unitedFixture);
-const playedUnitedFixtures = realLeagueResults.filter(isUnitedFixture);
+const remainingUnitedFixtures = seasonFixtures.filter(isUnitedFixture).map(unitedFixture);
+const playedUnitedFixtures = seasonRealResults.filter(isUnitedFixture);
 const fixtures = [...playedUnitedFixtures.map(unitedFixture), ...remainingUnitedFixtures];
-const standings = new Map(startingTable.map(([club, played, wins, draws, losses, gf, ga, points]) =>
+const standings = new Map(restoredSeason?.league.standings ?? seasonTable.map(([club, played, wins, draws, losses, gf, ga, points]) =>
   [club, {club, played, wins, draws, losses, gf, ga, points}]));
 const recent = [];
-const reports = new Map();
+const reports = new Map(restoredSeason?.league.reports);
 const reportPicker = document.querySelector("#report-picker");
 const simulatedOptions = document.querySelector("#simulated-report-options");
-const realReports = new Map(realLeagueResults.map(([date, home, away, homeGoals, awayGoals]) => [
+const realReports = new Map(seasonRealResults.map(([date, home, away, homeGoals, awayGoals]) => [
   "real-" + clubBranding[home][0] + "-" + clubBranding[away][0], {date, label:home + " " + homeGoals + "–" + awayGoals + " " + away, real:true},
 ]));
 let otherMatches = [];
@@ -53,10 +63,15 @@ function finishLeagueMatch(home, away, homeGoals, awayGoals, events, lineups, te
   const label = home + " " + homeGoals + "–" + awayGoals + " " + away;
   const rank = renderStandings();
   document.querySelector("#league-ticker").textContent = label + " · United #" + rank + ", " + standings.get(united).points + " pts";
-  const item = document.createElement("li");
   const id = String(reports.size + 1);
-  const date = iso(simulationDate);
-  reports.set(id, {label,date,events,lineups,teamSheet});
+  const report = {label,date:iso(simulationDate),events,lineups,teamSheet};
+  reports.set(id, report);
+  addReportToView(id, report);
+  document.querySelector("#league-results").replaceChildren(...recent);
+}
+
+function addReportToView(id, {date, label}) {
+  const item = document.createElement("li");
   const link = document.createElement("a");
   link.href = "#report/" + id;
   link.textContent = label;
@@ -64,12 +79,11 @@ function finishLeagueMatch(home, away, homeGoals, awayGoals, events, lineups, te
   simulatedOptions.append(reportOption(id, date, label));
   recent.unshift(item);
   if (recent.length > 12) recent.pop();
-  document.querySelector("#league-results").replaceChildren(...recent);
 }
 
-const leagueGoalMean = startingTable.reduce((sum, row) => sum + row[5], 0)
-  / (startingTable.reduce((sum, row) => sum + row[1], 0) || 1) || 1.4;
-const ratings = new Map(startingTable.map(([club, played, , , , gf, ga]) => [
+const leagueGoalMean = seasonTable.reduce((sum, row) => sum + row[5], 0)
+  / (seasonTable.reduce((sum, row) => sum + row[1], 0) || 1) || 1.4;
+const ratings = new Map(seasonTable.map(([club, played, , , , gf, ga]) => [
   club, { attack:(gf + 8 * leagueGoalMean) / (played + 8),
     defence:(ga + 8 * leagueGoalMean) / (played + 8) },
 ]));
@@ -139,16 +153,10 @@ const live = document.querySelector("#match");
 const step = document.querySelector("#step");
 const iso = date => date.toISOString().slice(0, 10);
 const format = options => new Intl.DateTimeFormat("en-GB", {...options, timeZone:"UTC"});
-const londonToday = new Intl.DateTimeFormat("en-CA", {
-  timeZone:"Europe/London", year:"numeric", month:"2-digit", day:"2-digit",
-}).format(new Date());
-const latestResultDate = realLeagueResults.at(-1)?.[0];
-const earliestRemainingDate = leagueFixtures[0]?.[0];
-const lastFixtureDate = [leagueFixtures.at(-1)?.[0], latestResultDate].filter(Boolean).sort().at(-1);
-const behind = earliestRemainingDate && earliestRemainingDate < londonToday;
-const startDate = behind ? earliestRemainingDate : londonToday;
-const simulationDate = new Date(startDate + "T00:00:00Z");
-const results = new Map(playedUnitedFixtures.map(([date, home, , homeGoals, awayGoals]) => {
+const latestResultDate = seasonRealResults.at(-1)?.[0];
+const lastFixtureDate = [seasonFixtures.at(-1)?.[0], latestResultDate].filter(Boolean).sort().at(-1);
+const simulationDate = new Date((restoredSeason?.clock.date ?? seasonOpening.startDate) + "T00:00:00Z");
+const results = new Map(restoredSeason?.league.results ?? playedUnitedFixtures.map(([date, home, , homeGoals, awayGoals]) => {
   const margin = (homeGoals - awayGoals) * (home === united ? 1 : -1);
   return [date, {score:homeGoals + "–" + awayGoals, outcome:margin > 0 ? "Win" : margin < 0 ? "Loss" : "Draw", real:true}];
 }));
@@ -157,7 +165,7 @@ let month;
 let running = false;
 let timer;
 let active;
-let atEnd = leagueFixtures.length === 0;
+let atEnd = restoredSeason?.clock.atEnd ?? seasonFixtures.length === 0;
 let selectedFixture;
 let scheduleView = "matchdays";
 
@@ -192,10 +200,10 @@ function showFixture(fixture) {
     labels.append(heading);
   }
   for (const player of [...result.lineup,...result.subs.map(sub => sub.in)]) {
-    const sub = result.subs.find(entry => entry.in === player);
+    const sub = result.subs.find(entry => sameMatchPlayer(entry.in, player));
     setCells(table.insertRow(), [player.name + (sub ? " · on " + sub.minute + "′" : ""),
-      result.events.filter(event => event.scorer === player).length,
-      result.events.filter(event => event.assist === player).length]);
+      result.events.filter(event => sameMatchPlayer(event.scorer, player)).length,
+      result.events.filter(event => sameMatchPlayer(event.assist, player)).length]);
   }
   players.append(table);
 }
@@ -351,7 +359,7 @@ function pause() {
 }
 
 function queueMatchday(date) {
-  otherMatches = leagueFixtures.filter(match => match[0] === date && !isUnitedFixture(match));
+  otherMatches = seasonFixtures.filter(match => match[0] === date && !isUnitedFixture(match));
   nextUnitedFixture = remainingUnitedFixtures.find(fixture => fixture.date === date);
 }
 
@@ -369,6 +377,12 @@ function kickOffUnited(fixture) {
 
 function tick() {
   if (atEnd) return false;
+  const shouldContinue = advanceSeason();
+  storeSeason();
+  return shouldContinue;
+}
+
+function advanceSeason() {
   if (nextUnitedFixture) {
     kickOffUnited(nextUnitedFixture);
     nextUnitedFixture = undefined;
@@ -480,6 +494,10 @@ function updateTransfers() {
   updateOutgoingWindow(window);
 }
 
+function sameMatchPlayer(candidate, player) {
+  return candidate && (player.id ? candidate.id === player.id : candidate.name === player.name);
+}
+
 function renderReport(report) {
   document.querySelector("#report-title").textContent = report?.label ?? "Match report";
   document.querySelector("#report-date").textContent = report
@@ -487,7 +505,7 @@ function renderReport(report) {
     : "Select a completed result from the league table.";
   document.querySelector("#report-events").replaceChildren(...(report?.events ?? []).map(event => {
     const item = document.createElement("li");
-    item.textContent = event.minute + "′ · " + event.scorer.name + " (" + event.team + ")"
+    item.textContent = event.minute + "′ · " + (event.scorer?.name ?? event.team) + " (" + event.team + ")"
       + (event.assist ? " · Assist: " + event.assist.name : "");
     return item;
   }));
@@ -503,11 +521,11 @@ function renderReport(report) {
       header.append(th);
     }
     for (const player of [...lineup,...(sheet?.subs ?? []).map(sub => sub.in)]) {
-      const change = sheet?.subs.find(sub => sub.in === player || sub.out === player);
-      const action = change ? " · " + (change.in === player ? "on " : "off ") + change.minute + "′" : "";
+      const change = sheet?.subs.find(sub => sameMatchPlayer(sub.in, player) || sameMatchPlayer(sub.out, player));
+      const action = change ? " · " + (sameMatchPlayer(change.in, player) ? "on " : "off ") + change.minute + "′" : "";
       setCells(table.insertRow(), [player.name + action,
-        report.events.filter(event => event.scorer === player).length,
-        report.events.filter(event => event.assist === player).length]);
+        report.events.filter(event => event.team === club && sameMatchPlayer(event.scorer, player)).length,
+        report.events.filter(event => event.team === club && sameMatchPlayer(event.assist, player)).length]);
     }
     return table;
   }));
@@ -545,25 +563,47 @@ for (const [id, view] of [["#matchday-view","matchdays"],["#grid-view","grid"]])
   });
 }
 window.addEventListener("hashchange", route);
-mountClubBranding();
-document.querySelector("#real-report-options").replaceChildren(
-  ...[...realReports].reverse().map(([id, report]) => reportOption(id, report.date, report.label))
-);
-const startingRank = renderStandings();
-const finals = realLeagueResults.length + " real results loaded";
-document.querySelector("#start-snapshot").textContent = behind
-  ? "Latest available start · " + finals + ". An earlier fixture still has no confirmed result."
-  : "Live start · " + finals + (latestResultDate
-    ? " through " + format({day:"numeric", month:"short"}).format(new Date(latestResultDate))
-    : "");
-document.querySelector("#league-ticker").textContent =
-  "Starting table · United #" + startingRank + ", " + standings.get(united).points + " pts";
-initializeBudgets();
-if (atEnd) {
-  budget = budgetPlan.summer;
-  step.disabled = true;
-  pause();
+function initializeSeason() {
+  mountClubBranding();
+  document.querySelector("#real-report-options").replaceChildren(
+    ...[...realReports].reverse().map(([id, report]) => reportOption(id, report.date, report.label))
+  );
+  const startingRank = renderStandings();
+  const finals = seasonRealResults.length + " real results loaded";
+  document.querySelector("#start-snapshot").textContent = seasonOpening.behind
+    ? "Latest available start · " + finals + ". An earlier fixture still has no confirmed result."
+    : "Live start · " + finals + (latestResultDate
+      ? " through " + format({day:"numeric", month:"short"}).format(new Date(latestResultDate))
+      : "");
+  const rank = "United #" + startingRank + ", " + standings.get(united).points + " pts";
+  document.querySelector("#league-ticker").textContent =
+    ([...reports.values()].at(-1)?.label ?? "Starting table") + " · " + rank;
+  if (restoredSeason) {
+    restoreSeasonTransfers(restoredSeason);
+    const {clock} = restoredSeason;
+    otherMatches = clock.otherMatches;
+    nextUnitedFixture = remainingUnitedFixtures.find(fixture => fixture.date === clock.nextUnitedFixture);
+    if (clock.active) {
+      const fixture = remainingUnitedFixtures.find(match => match.date === clock.active.fixture.date);
+      if (fixture) active = {...clock.active, fixture};
+    }
+    live.textContent = clock.matchStatus ?? "";
+    for (const [id, report] of reports) addReportToView(id, report);
+    document.querySelector("#league-results").replaceChildren(...recent);
+    renderOutgoingLog();
+    renderIncomingLog();
+    seasonSaveStatus.textContent = "Resumed from " + seasonDateLabel();
+  } else {
+    queueMatchday(iso(simulationDate));
+  }
+  initializeBudgets();
+  if (atEnd) {
+    if (!restoredSeason) budget = budgetPlan.summer;
+    step.disabled = true;
+    pause();
+  }
+  showDate();
+  const currentFixture = active?.fixture ?? fixtures.find(fixture => fixture.date === iso(simulationDate) && results.has(fixture.date));
+  if (currentFixture) showFixture(currentFixture);
+  route();
 }
-queueMatchday(iso(simulationDate));
-showDate();
-route();

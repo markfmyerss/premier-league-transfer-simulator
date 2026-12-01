@@ -125,9 +125,8 @@ offer.addEventListener("submit", event => {
     currentClubId:"manchester-united",impact:Math.min(1.18,.82+.075*Math.log2(1+fees.market/1e7)),registration:{category:"pending",homegrown:null},
   });
   negotiatedSignings.set(player.marketId, {player,fee:amount});
-  const item = document.createElement("li");
-  item.textContent = player.name + " · Signed from " + player.club + " · " + feeLabel(amount);
-  negotiationLog.append(item);
+  storeSeason();
+  renderIncomingLog();
   negotiation = null;
   outcome.textContent = "Deal accepted. " + player.name + " joins United for " + feeLabel(amount) + ".";
   counterButton.hidden = true;
@@ -139,9 +138,17 @@ offer.addEventListener("submit", event => {
   showDate();
 });
 
-window.addEventListener("hashchange", () => {
+function renderIncomingLog() {
+  negotiationLog.replaceChildren(...[...negotiatedSignings.values()].map(({player, fee}) => {
+    const item = document.createElement("li");
+    item.textContent = player.name + " · Signed from " + player.club + " · " + feeLabel(fee);
+    return item;
+  }));
+}
+
+function routeNegotiation() {
   const [page,id] = location.hash.slice(1).split("/");
   if (page === "negotiate") openNegotiation(id);
-});
-const [initialPage,initialId] = location.hash.slice(1).split("/");
-if (initialPage === "negotiate") openNegotiation(initialId);
+}
+
+window.addEventListener("hashchange", routeNegotiation);

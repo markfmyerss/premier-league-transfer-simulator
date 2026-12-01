@@ -61,6 +61,7 @@ budgetForm.addEventListener("submit", event => {
     budgetPlan = {...clubBudgets.get("Manchester United"),mode:"realistic"};
   }
   budget = budgetPlan[atEnd ? "summer" : "january"];
+  storeSeason();
   showDate();
   renderBudgetSettings();
   budgetMessage.textContent = "Budget settings applied.";
@@ -130,10 +131,10 @@ for (const header of budgetColumns) {
 }
 
 function initializeBudgets() {
-  const unitedBudget = clubBudgets.get("Manchester United");
-  budget = unitedBudget.january;
-  januaryInput.value = unitedBudget.january;
-  summerInput.value = unitedBudget.summer;
+  budget ??= budgetPlan.january;
+  budgetMode.value = budgetPlan.mode;
+  januaryInput.value = budgetPlan.january;
+  summerInput.value = budgetPlan.summer;
   renderClubBudgets();
   renderBudgetSettings();
 }

@@ -85,12 +85,12 @@ outgoingForm.addEventListener("submit", event => {
   const clubId = "outgoing:" + club;
   if (!snapshot.clubs.some(entry => entry.id === clubId)) snapshot.clubs.push({id:clubId,name:club});
   const roster = leagueRosters[club];
-  const incoming = {id:player.id,name:player.name,position:player.position};
-  roster.push(incoming);
+  roster.push({id:player.id,name:player.name,position:player.position});
   player.currentClubId = clubId;
-  outgoingDeals.push({player,kind,window,fee,club,incoming});
+  outgoingDeals.push({player,kind,window,fee,club});
   outgoingSelection = null;
   if (kind === "sale") budget = Math.round((budget + fee) * 1e6) / 1e6;
+  storeSeason();
   outgoingForm.hidden = true;
   document.querySelector("#outgoing-status").textContent = kind === "sale"
     ? "Sale complete. " + budgetLabel(fee) + " added. Remaining budget: " + budgetLabel(budget) + "."
@@ -105,7 +105,7 @@ function returnJanuaryLoans() {
   for (const deal of outgoingDeals) {
     if (deal.kind !== "loan" || deal.window !== "january" || deal.returned) continue;
     const roster = leagueRosters[deal.club];
-    const index = roster.indexOf(deal.incoming);
+    const index = roster.findIndex(player => player.id === deal.player.id);
     if (index >= 0) roster.splice(index,1);
     deal.player.currentClubId = "manchester-united";
     deal.returned = true;

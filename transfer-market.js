@@ -165,5 +165,3 @@ for (const control of [marketQuery, marketClub, marketPosition]) {
 marketPrevious.addEventListener("click", () => { if (marketPage > 0) { marketPage--; renderMarket(); } });
 marketNext.addEventListener("click", () => { if (!marketNext.disabled) { marketPage++; renderMarket(); } });
 window.addEventListener("hashchange", renderMarketProfile);
-renderMarket();
-renderMarketProfile();

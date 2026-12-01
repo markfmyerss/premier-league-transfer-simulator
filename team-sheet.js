@@ -23,7 +23,7 @@ let selectedSlot = null;
 const teamSheetStorage = "pl-transfer-simulator:manchester-united:team-sheet:v1";
 function readSavedTeamSheet() {
   try {
-    const value = JSON.parse(localStorage.getItem(teamSheetStorage) ?? "null");
+    const value = restoredSeason?.teamSheet ?? JSON.parse(localStorage.getItem(teamSheetStorage) ?? "null");
     if (value && Object.hasOwn(formations,value.formation) && Array.isArray(value.order)
       && value.order.every(id => id === null || typeof id === "string")
       && new Set(value.order.filter(Boolean)).size === value.order.filter(Boolean).length) return value;
@@ -243,14 +243,9 @@ saveSheet.addEventListener("click", () => {
   if (saveSheet.disabled) return;
   reconcileTeamOrder();
   savedTeamSheet = {formation:chosenFormation,order:teamOrder.slice()};
-  let status = "Lineup saved for the next kick-off.";
-  try {
-    localStorage.setItem(teamSheetStorage, JSON.stringify(savedTeamSheet));
-  } catch {
-    status += " Browser storage is unavailable, so it will last for this session.";
-  }
   selectedSlot = null;
-  sheetStatus.textContent = status;
+  sheetStatus.textContent = storeSeason() ? "Lineup saved for the next kick-off."
+    : "Lineup applied for this tab. The season could not be saved.";
   renderTeamSheet();
 });
 
