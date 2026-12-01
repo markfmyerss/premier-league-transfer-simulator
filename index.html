@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manchester United · Transfer Simulator</title>
+<style>
+:root{color-scheme:dark;font:100%/1.5 system-ui;background:#141414;color:#f8f4ee}
+body{margin:0}header{background:#851e2c;padding:3rem max(1rem,calc((100% - 64rem)/2))}
+h1{margin:0;font-size:clamp(2rem,6vw,4rem);line-height:1.1}header p{margin:.5rem 0 0}
+main{max-width:64rem;margin:auto;padding:2rem 1rem 4rem}
+h2{margin:0}p{color:#e4dcd2}.controls{display:flex;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}
+label{flex:1;min-width:12rem}input,select{display:block;box-sizing:border-box;width:100%;padding:.65rem;margin-top:.3rem;font:inherit;border:1px solid #777;border-radius:.3rem;background:#252525;color:inherit}
+input:focus-visible,select:focus-visible{outline:2px solid #ffc574;outline-offset:2px}
+table{width:100%;border-collapse:collapse}td,th{padding:.65rem;text-align:left;border-bottom:1px solid #414141}
+caption{text-align:left;padding:.5rem 0;color:#e4dcd2}
+</style>
+<header><h1>Manchester United</h1><p>Transfer simulator preview</p></header>
+<main>
+<h2>Player pool</h2>
+<p>September 3, 2026 registration baseline. This preview contains United’s senior squad and selected U21s.</p>
+<div class="controls">
+<label>Search players <input id="query" type="search" placeholder="Player name"></label>
+<label>Position <select id="position"><option value="">All positions</option><option value="GK">Goalkeeper</option><option value="DEF">Defender</option><option value="MID">Midfielder</option><option value="FWD">Forward</option></select></label>
+</div>
+<table><caption id="count" aria-live="polite"></caption><thead><tr><th scope="col">Player</th><th scope="col">Position</th><th scope="col">Registration</th></tr></thead><tbody id="players"></tbody></table>
+</main>
+<script>
+function normalize(text) {
+  return String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+function searchPlayers(snapshot, { query = "", league, clubId, position } = {}) {
+  const clubs = new Map(snapshot.clubs.map(club => [club.id, club]));
+  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+
+  return snapshot.players.flatMap(player => {
+    const club = clubs.get(player.currentClubId);
+    if (league && club?.league !== league) return [];
+    if (clubId && player.currentClubId !== clubId) return [];
+    if (position && normalize(player.position) !== normalize(position)) return [];
+
+    const searchable = normalize([player.name, club?.name, club?.league, player.position].join(" "));
+    return terms.every(term => searchable.includes(term)) ? [{ ...player, club: club ?? null }] : [];
+  }).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
+const snapshot = {"id":"2026-27-manchester-united-september-registration","asOf":"2026-09-03","source":"https://www.manutd.com/en/news/premier-league-squad-confirmed-for-2026-27","scope":"Registered seniors and selected first-team U21s","clubs":[{"id":"manchester-united","name":"Manchester United"}],"players":[{"id":"karl-darlow","name":"Karl Darlow","position":"GK","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"tom-heaton","name":"Tom Heaton","position":"GK","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"senne-lammens","name":"Senne Lammens","position":"GK","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"dermot-mee","name":"Dermot Mee","position":"GK","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"patrick-dorgu","name":"Patrick Dorgu","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"diogo-dalot","name":"Diogo Dalot","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"matthijs-de-ligt","name":"Matthijs de Ligt","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"harry-maguire","name":"Harry Maguire","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"lisandro-martinez","name":"Lisandro Martínez","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"noussair-mazraoui","name":"Noussair Mazraoui","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"luke-shaw","name":"Luke Shaw","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"carlos-baleba","name":"Carlos Baleba","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"bruno-fernandes","name":"Bruno Fernandes","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"mason-mount","name":"Mason Mount","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"andrey-santos","name":"Andrey Santos","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"youri-tielemans","name":"Youri Tielemans","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"manuel-ugarte","name":"Manuel Ugarte","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"amad","name":"Amad","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"matheus-cunha","name":"Matheus Cunha","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"bryan-mbeumo","name":"Bryan Mbeumo","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"marcus-rashford","name":"Marcus Rashford","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"benjamin-sesko","name":"Benjamin Šeško","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"joshua-zirkzee","name":"Joshua Zirkzee","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"harry-amass","name":"Harry Amass","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"ayden-heaven","name":"Ayden Heaven","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"leny-yoro","name":"Leny Yoro","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"jack-fletcher","name":"Jack Fletcher","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"tyler-fletcher","name":"Tyler Fletcher","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"kobbie-mainoo","name":"Kobbie Mainoo","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"shea-lacey","name":"Shea Lacey","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}}]};
+const query = document.querySelector("#query");
+const position = document.querySelector("#position");
+const list = document.querySelector("#players");
+const count = document.querySelector("#count");
+const positions = {GK:"Goalkeeper",DEF:"Defender",MID:"Midfielder",FWD:"Forward"};
+function render() {
+  const matches = searchPlayers(snapshot, { query: query.value, position: position.value });
+  count.textContent = matches.length === 1 ? "1 player" : matches.length + " players";
+  list.replaceChildren(...matches.map(player => {
+    const row = document.createElement("tr");
+    const registration = player.registration;
+    const status = registration.category === "under21" ? "U21" : registration.homegrown ? "Senior · Homegrown" : "Senior";
+    for (const value of [player.name, positions[player.position], status]) {
+      const cell = row.insertCell();
+      cell.textContent = value;
+    }
+    return row;
+  }));
+}
+query.addEventListener("input", render);
+position.addEventListener("change", render);
+render();
+</script>
+</html>
