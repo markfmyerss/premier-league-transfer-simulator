@@ -119,6 +119,7 @@ function renderMarketProfile() {
   document.querySelector("#player-title").textContent = player?.name ?? "Player unavailable";
   document.querySelector("#player-details").textContent = player
     ? player.club + " · " + (positions[player.position] ?? "Position unavailable") : "";
+  renderTransferHistory(player);
   const value = document.querySelector("#profile-market-value");
   value.dataset.marketValue = player?.marketId ?? "";
   value.textContent = player ? marketValueText(player) : "Unavailable";

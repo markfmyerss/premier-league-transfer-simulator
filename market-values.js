@@ -2,6 +2,7 @@ const marketValueSource = "https://raw.githubusercontent.com/oladeeayo/pl-catalo
 // ECB reference rate for 30 November 2026, in GBP per EUR.
 const poundsPerEuro = 0.83490;
 const marketValues = new Map();
+const marketPlayerIds = new Map();
 let marketValueState = "idle";
 
 function valuationKey(value) {
@@ -20,14 +21,20 @@ function valuationClub(name) {
 }
 
 function indexValuations(rows) {
+  marketPlayerIds.clear();
   const index = new Map();
   for (const row of rows) {
     const amount = Number(row.market_value_eur);
-    if (!Number.isFinite(amount) || amount <= 0 || !row.team) continue;
+    if (!row.team) continue;
     for (const name of [row.full_name, row.known_name, row.tm_name, row.web_name, row.first_name + " " + row.second_name]) {
       const cleanName = valuationKey(name);
       if (!cleanName) continue;
       const key = valuationClub(row.team) + ":" + cleanName;
+      if (/^\d+(?:\.0+)?$/.test(row.tm_id)) {
+        const id = String(Number(row.tm_id));
+        marketPlayerIds.set(key, marketPlayerIds.has(key) && marketPlayerIds.get(key) !== id ? null : id);
+      }
+      if (!Number.isFinite(amount) || amount <= 0) continue;
       const previous = index.get(key);
       index.set(key, index.has(key) && previous !== amount ? null : amount);
     }
@@ -35,12 +42,12 @@ function indexValuations(rows) {
   return index;
 }
 
-function valuationRows(csv) {
+function marketCsvRows(csv, required) {
   const [header, ...lines] = csv.trim().split(/\r?\n/);
   const split = line => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)]
     .map(match => (match[1] ?? match[2]).replaceAll('""', '"'));
   const columns = split(header);
-  if (!columns.includes("market_value_eur") || !columns.includes("team")) throw new Error("Valuation columns missing.");
+  if (!required.every(column => columns.includes(column))) throw new Error("Market data columns missing.");
   return lines.map(line => {
     const fields = split(line);
     if (fields.length !== columns.length) throw new Error("Unexpected valuation row.");
@@ -77,13 +84,17 @@ function marketValueText(player) {
   }).format(eur * poundsPerEuro);
 }
 
-async function loadMarketValues() {
-  if (marketValueState !== "idle") return;
+let marketValueRequest;
+function loadMarketValues() {
+  return marketValueRequest ??= fetchMarketValues();
+}
+
+async function fetchMarketValues() {
   marketValueState = "loading";
   try {
     const response = await fetch(marketValueSource, { signal:AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error("Valuation data unavailable.");
-    for (const entry of indexValuations(valuationRows(await response.text()))) marketValues.set(...entry);
+    for (const entry of indexValuations(marketCsvRows(await response.text(), ["market_value_eur", "team", "tm_id"]))) marketValues.set(...entry);
     marketValueState = "ready";
   } catch {
     marketValueState = "unavailable";
