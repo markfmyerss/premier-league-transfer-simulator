@@ -9,11 +9,22 @@ const budgetLabel = amount => "£" + budgetFormat.format(amount) + "m";
 const averageSpending = amounts => amounts.reduce((total, amount) => total + amount, 0) / amounts.length;
 const promotedJanuaryAverage = averageSpending(promotedJanuarySpending);
 const clubBudgets = new Map(Object.entries(clubSpendingHistory).map(([club, history]) => {
-  const summer = history.summerEurMillions * poundsPerEuro;
+  const fcSummer = Math.round(history.summerEurMillions * poundsPerEuro);
   const januaryAverage = history.january.length ? averageSpending(history.january) : promotedJanuaryAverage;
+  const historicalJanuary = Math.round(Math.max(promotedJanuaryAverage, 0.7 * januaryAverage + 0.06 * fcSummer));
+  const trialAnnual = 0.12 * history.squadValueGbpMillions;
+  const trialSummer = 0.75 * trialAnnual;
+  const position = history.priorPosition;
+  const trialJanuary = 0.25 * trialAnnual * (position <= 3 || position >= 17 ? 1.25 : 0.75);
+  const januaryBase = 0.7 * historicalJanuary + 0.3 * trialJanuary;
+  const summerBalance = history.summerBalanceEurMillions * poundsPerEuro;
+  // Net spend reduces January room. Keep the lower bound playable and
+  // limit how much of a summer sales surplus carries into January.
+  const adjusted = Math.max(januaryBase * 0.5, Math.min(januaryBase * 1.25, januaryBase + 0.1 * summerBalance));
   return [club, {
-    january:Math.round(Math.max(promotedJanuaryAverage, 0.7 * januaryAverage + 0.06 * summer)),
-    summer:Math.round(summer),
+    january:Math.round(Math.max(5, adjusted)),
+    summer:Math.round(0.75 * fcSummer + 0.25 * trialSummer),
+    summerBalance,
   }];
 }));
 let budgetPlan = {...clubBudgets.get("Manchester United"), mode:"realistic"};
@@ -63,7 +74,8 @@ function initializeBudgets() {
   table.replaceChildren(...[...clubBudgets].sort(([a],[b]) => a.localeCompare(b)).map(([club, plan]) => {
     const row = document.createElement("tr");
     if (club === "Manchester United") row.className = "united";
-    for (const value of [club,budgetLabel(plan.january),budgetLabel(plan.summer)]) {
+    const balance = budgetLabel(Math.round(Math.abs(plan.summerBalance))) + (plan.summerBalance < 0 ? " net spent" : " net sales");
+    for (const value of [club,budgetLabel(plan.january),budgetLabel(plan.summer),balance]) {
       row.insertCell().textContent = value;
     }
     return row;
