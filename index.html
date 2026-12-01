@@ -34,13 +34,13 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .matchcard[data-result="Loss"]{background:linear-gradient(155deg,#683148,#322337);border-color:#d8738c}
 .matchcard.is-live{border-color:#ff939b;box-shadow:inset 0 0 0 1px #ff939b}.matchcard.is-live small{color:#ffc1c7}
 @media(max-width:500px){.matchdays{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#standings tr.united{background:#573045;font-weight:700}#goal-events:empty{display:none}#goal-events{padding-left:1.4rem;margin:.65rem 0}#match-players table{max-width:30rem}#league-ticker{color:#c4dcff;font-variant-numeric:tabular-nums}#league-results a{color:#c4dcff}#report-lineups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}#report-lineups caption{color:var(--text);font-weight:700}.market-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.6rem}.market-results a{min-width:0}.market-results strong,.market-results small{display:block}.market-results small{color:var(--muted)}.target-card{min-width:0;display:grid;align-content:start;gap:.5rem;padding:.65rem;border:1px solid var(--line);border-radius:.7rem;background:#172944}.target-card .button{width:100%}.target-card button{justify-self:start}#shortlist-feedback:empty{display:none}.controls.market-controls{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));align-items:end}.market-controls label{min-width:0}.market-controls input,.market-controls select{height:2.85rem;margin-top:.4rem}@media(max-width:560px){.controls.market-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.market-controls label:first-child{grid-column:1 / -1}}.target-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem}.target-card .button{border:0;background:transparent;padding:.3rem}.target-card .button:hover{text-decoration:underline}.target-card button{justify-self:end}.player-title-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.shortlist-star{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:1px solid transparent;color:#bed0ee;font-size:1.65rem;line-height:1}.shortlist-star:hover{border-color:var(--line);background:#213653}.shortlist-star[aria-pressed="true"]{color:#ffcd70}.contract-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.55rem}.contract-facts>div{padding:.65rem .75rem;border:1px solid var(--line);background:#172944;border-radius:.5rem}.contract-facts strong{display:block;margin-top:.2rem;font-variant-numeric:tabular-nums}</style>
+#standings tr.united{background:#573045;font-weight:700}#goal-events:empty{display:none}#goal-events{padding-left:1.4rem;margin:.65rem 0}#match-players table{max-width:30rem}#league-ticker{color:#c4dcff;font-variant-numeric:tabular-nums}#league-results a{color:#c4dcff}#report-lineups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}#report-lineups caption{color:var(--text);font-weight:700}.market-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.6rem}.market-results a{min-width:0}.market-results strong,.market-results small{display:block}.market-results small{color:var(--muted)}.target-card{min-width:0;display:grid;align-content:start;gap:.5rem;padding:.65rem;border:1px solid var(--line);border-radius:.7rem;background:#172944}.target-card .button{width:100%}.target-card button{justify-self:start}#shortlist-feedback:empty{display:none}.controls.market-controls{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));align-items:end}.market-controls label{min-width:0}.market-controls input,.market-controls select{height:2.85rem;margin-top:.4rem}@media(max-width:560px){.controls.market-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.market-controls label:first-child{grid-column:1 / -1}}.target-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem}.target-card .button{border:0;background:transparent;padding:.3rem}.target-card .button:hover{text-decoration:underline}.target-card button{justify-self:end}.player-title-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.shortlist-star{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:1px solid transparent;color:#bed0ee;font-size:1.65rem;line-height:1}.shortlist-star:hover{border-color:var(--line);background:#213653}.shortlist-star[aria-pressed="true"]{color:#ffcd70}.contract-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.55rem}.contract-facts>div{padding:.65rem .75rem;border:1px solid var(--line);background:#172944;border-radius:.5rem}.contract-facts strong{display:block;margin-top:.2rem;font-variant-numeric:tabular-nums}#budget-mode{max-width:24rem}#club-budgets .united{background:#573045;font-weight:700}</style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">MU</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
 <header><div class="hero-inner"><h1>Manchester United</h1><p>Premier League · 2026/27</p></div></header>
 <main>
 <section id="view-calendar" class="stack" aria-labelledby="calendar-title">
-<div class="panel stack"><div class="toolbar"><div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status">November 30, 2026 · £45m transfer budget</p></div>
+<div class="panel stack"><div class="toolbar"><div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status">November 30, 2026</p></div>
 <div class="actions"><button class="primary" type="button" id="advance">Play simulation</button><button type="button" id="step">Step</button></div></div>
 <p id="match" aria-live="polite">Awaiting kick-off</p><p id="league-ticker">Matchweek 12 complete · United 19th, 8 pts</p>
 <a class="button" id="window-link" href="#transfers" hidden>Open transfer window</a></div>
@@ -69,7 +69,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 </div>
 <table><caption id="count" aria-live="polite"></caption><thead><tr><th scope="col">Player</th><th scope="col">Position</th><th scope="col">Registration</th></tr></thead><tbody id="players"></tbody></table></section>
 <section id="view-transfers" class="panel stack" aria-labelledby="transfers-title" hidden>
-<div class="toolbar"><h2 id="transfers-title">Transfers</h2><a class="button" href="#shortlist">My shortlist</a></div><p id="window-status"></p>
+<div class="toolbar"><h2 id="transfers-title">Transfers</h2><div class="actions"><a class="button" href="#budgets">Budgets</a> <a class="button" href="#shortlist">My shortlist</a></div></div><p id="window-status"></p>
 <div class="controls market-controls">
 <label>Search players <input id="market-query" type="search" autocomplete="off" placeholder="Name or club"></label>
 <label>Club <select id="market-club"><option value="">All clubs</option></select></label>
@@ -80,6 +80,24 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <div class="toolbar"><button type="button" id="market-prev">Previous results</button><button type="button" id="market-next">Next results</button></div>
 <p class="source">Market values are Transfermarkt estimates via <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a>, converted with the <a href="https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/11/20261130.pdf">30 November ECB rate</a>. First-team roster snapshot from <a href="https://github.com/florentfougeres/OpenFootballBase-Data/releases/tag/data-1.29.1">OpenFootballBase</a> (Wikipedia contributors, CC BY-SA 4.0; Wikidata, CC0). See the <a href="https://www.premierleague.com/en/news/4706139/see-all-the-202627-premier-league-squad-lists">official Premier League registration lists</a> for senior and U21 eligibility.</p>
 <div id="target" class="stack" hidden><h3>Practice negotiation</h3><p>Centre-forward · Northbridge FC · Demo player</p><div><a class="button primary" href="#negotiate">Negotiate transfer</a></div></div>
+</section>
+<section id="view-budgets" class="panel stack" aria-labelledby="budgets-title" hidden>
+<div><a href="#transfers">Back to transfers</a></div>
+<h2 id="budgets-title">Transfer budgets</h2>
+<p id="active-budget-plan"></p>
+<form id="budget-form" class="stack">
+<label>Manchester United budget mode <select id="budget-mode"><option value="realistic">Realistic</option><option value="custom">Custom</option></select></label>
+<div id="custom-budgets" class="controls" hidden>
+<label>January budget (£m) <input id="custom-january" type="number" min="0" step="0.01" required></label>
+<label>Summer budget (£m) <input id="custom-summer" type="number" min="0" step="0.01" required></label>
+</div>
+<div><button class="primary" type="submit" id="save-budget">Apply budget</button></div>
+<p id="budget-message" role="status"></p>
+</form>
+<h3>Realistic budgets by club</h3>
+<p>Summer uses the median of the last three completed summer windows. January blends average January spending with a smaller allowance based on summer spending. These are game estimates based on recorded incoming fees, including seasons clubs spent in the Championship.</p>
+<div style="overflow:auto"><table><thead><tr><th scope="col">Club</th><th scope="col">January</th><th scope="col">Summer</th></tr></thead><tbody id="club-budgets"></tbody></table></div>
+<p class="source">January 2024–26 and summer 2023–25. Gross reported fees converted at the simulator’s ECB reference rate. <a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener noreferrer">Historical transfer data</a>.</p>
 </section>
 <section id="view-shortlist" class="panel stack" aria-labelledby="shortlist-title" hidden>
 <div class="toolbar"><h2 id="shortlist-title" tabindex="-1">My shortlist</h2><a class="button" href="#transfers">Browse players</a></div>
@@ -103,7 +121,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <p>Alex Mercer · Centre-forward · Demo player</p>
 <p id="negotiation-budget"></p>
 <form id="offer" class="stack" hidden><p>Asking price £30m</p>
-<label>Offer in £m <input id="fee" type="number" min="1" max="45" value="30" required></label>
+<label>Offer in £m <input id="fee" type="number" min="1" value="30" required></label>
 <div><button class="primary" type="submit">Submit offer</button></div></form>
 <p id="outcome" role="status"></p>
 </section>
@@ -153,18 +171,23 @@ const offer = document.querySelector("#offer");
 const state = document.querySelector("#state");
 const outcome = document.querySelector("#outcome");
 let signed = false;
-let budget = 45;
+let budget;
 offer.addEventListener("submit", event => {
   event.preventDefault();
   if (signed || offer.hidden) return;
   const amount = Number(document.querySelector("#fee").value);
-  if (!Number.isInteger(amount) || amount < 1 || amount > 45) return;
+  if (!Number.isInteger(amount) || amount < 1) return;
+  if (amount > budget) {
+    outcome.textContent = "Offer exceeds the remaining transfer budget.";
+    return;
+  }
   if (amount < 30) {
     outcome.textContent = "Offer rejected. Northbridge is asking for £30m.";
     return;
   }
   signed = true;
   budget -= amount;
+  renderBudgetSettings();
   snapshot.players.push({ id:"demo-target", name:"Alex Mercer (sample)", position:"FWD",
     currentClubId:"manchester-united", registration:{category:"senior",homegrown:false} });
   showDate();
@@ -178,7 +201,9 @@ render();
 </script>
 <script src="league-data.js?v=1"></script>
 <script src="league-rosters.js?v=1"></script>
-<script src="calendar.js?v=9"></script>
+<script src="budget-history.js?v=1"></script>
+<script src="budgets.js?v=1"></script>
+<script src="calendar.js?v=10"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="market-values.js?v=4"></script>
 <script src="transfer-history.js?v=2"></script>

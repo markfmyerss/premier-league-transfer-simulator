@@ -278,7 +278,7 @@ function renderCalendar() {
 function showDate() {
   month = new Date(Date.UTC(simulationDate.getUTCFullYear(), simulationDate.getUTCMonth(), 1));
   state.textContent = format({day:"numeric",month:"long",year:"numeric"}).format(simulationDate)
-    + " · £" + budget + "m transfer budget";
+    + " · " + budgetLabel(budget) + (atEnd ? " summer planning budget" : " January transfer budget");
   renderCalendar();
   updateTransfers();
 }
@@ -338,6 +338,8 @@ function tick() {
   }
   if (iso(simulationDate) === "2027-05-30") {
     atEnd = true;
+    budget = budgetPlan.summer;
+    showDate();
     step.disabled = true;
     pause();
     return false;
@@ -388,10 +390,12 @@ function updateTransfers() {
   const open = today >= "2027-01-01" && today <= "2027-02-01";
   document.querySelector("#window-link").hidden = !open;
   document.querySelector("#target").hidden = !open || signed;
-  document.querySelector("#window-status").textContent = open
-    ? (signed ? "Alex Mercer has joined United." : "January window open · £" + budget + "m available")
-    : "Transfer window closed. January deals are available from 1 January to 1 February.";
-  document.querySelector("#negotiation-budget").textContent = "Transfer budget · £" + budget + "m";
+  document.querySelector("#window-status").textContent = atEnd
+    ? "Summer planning budget · " + budgetLabel(budget)
+    : open
+      ? (signed ? "Alex Mercer has joined United." : "January window open · " + budgetLabel(budget) + " available")
+      : "Transfer window closed. January deals are available from 1 January to 1 February.";
+  document.querySelector("#negotiation-budget").textContent = "Transfer budget · " + budgetLabel(budget);
   offer.hidden = !open || signed;
   if (!open) outcome.textContent = "Negotiations open during the January window.";
   else if (!signed && outcome.textContent === "Negotiations open during the January window.") outcome.textContent = "";
@@ -429,13 +433,13 @@ reportPicker.addEventListener("change", () => {
 
 function route() {
   const [candidate, id] = location.hash.slice(1).split("/");
-  const pages = ["calendar", "table", "report", "squad", "transfers", "shortlist", "player", "negotiate"];
+  const pages = ["calendar", "table", "report", "squad", "transfers", "budgets", "shortlist", "player", "negotiate"];
   const selected = pages.includes(candidate) ? candidate : "calendar";
   for (const page of pages) {
     document.querySelector("#view-" + page).hidden = page !== selected;
   }
   for (const link of document.querySelectorAll(".nav a")) {
-    const current = (selected === "negotiate" || selected === "player" || selected === "shortlist") ? "transfers" : selected === "report" ? "table" : selected;
+    const current = (selected === "negotiate" || selected === "player" || selected === "shortlist" || selected === "budgets") ? "transfers" : selected === "report" ? "table" : selected;
     if (link.hash === "#" + current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
@@ -454,5 +458,6 @@ for (const [id, view] of [["#matchday-view","matchdays"],["#grid-view","grid"]])
 }
 window.addEventListener("hashchange", route);
 renderStandings();
+initializeBudgets();
 showDate();
 route();
