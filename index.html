@@ -70,6 +70,23 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .crest-calendar{position:absolute;top:.22rem;right:.22rem;width:1.15rem;height:1.15rem;padding:.08rem;border-radius:.25rem}.crest-calendar .club-tile{height:100%;font-size:.38rem}
 .market-card-club{display:flex;align-items:center;gap:.3rem}.market-card-club .crest-box{width:1.4rem;height:1.4rem;padding:.1rem;border-radius:.25rem}
 @media(max-width:480px){.match-card-club .crest-box{width:1.9rem;height:1.9rem}.crest-calendar{width:.85rem;height:.85rem;top:.1rem;right:.1rem}}
+
+.market-results{grid-template-columns:repeat(auto-fill,minmax(min(100%,17.5rem),1fr));gap:.75rem}
+.market-results .target-card{position:relative;isolation:isolate;overflow:hidden;display:block;min-height:7.4rem;padding:0;border-radius:.8rem;border:1px solid color-mix(in srgb,var(--card-club-accent) 42%,var(--card-club-bg));background:var(--card-club-bg);color:var(--card-club-ink)}
+.target-card::before{content:"";position:absolute;inset:0 0 0 56%;pointer-events:none;z-index:-1;opacity:.22;mask-image:linear-gradient(90deg,transparent,#000 78%);background:repeating-linear-gradient(120deg,transparent 0 11px,var(--card-club-accent) 11px 14px)}
+.target-card[data-pattern="stripes"]::before{background:repeating-linear-gradient(90deg,transparent 0 13px,var(--card-club-accent) 13px 17px)}
+.target-card[data-pattern="hoops"]::before{background:repeating-linear-gradient(0deg,transparent 0 12px,var(--card-club-accent) 12px 15px)}
+.market-results .target-card .market-player-link{display:grid;grid-template-columns:3.6rem minmax(0,1fr);align-items:center;gap:.75rem;min-height:7.4rem;padding:1rem .8rem;width:100%;border-radius:inherit;text-decoration:none}
+.market-results .target-card:has(.shortlist-star) .market-player-link{padding-right:2.55rem}
+.market-results .target-card .market-player-link:hover .market-player-name{text-decoration:underline;text-underline-offset:.18em}
+.market-results .target-card .market-player-link:focus-visible{outline-offset:-3px}
+.market-player-copy{min-width:0}.market-player-name{font:700 clamp(1.25rem,2.1vw,1.6rem)/1.03 "Barlow Condensed",system-ui;overflow-wrap:anywhere}
+.market-player-copy .market-card-club{display:block;margin-top:.3rem;font-size:.8rem;line-height:1.25}
+.market-player-copy .market-card-value{display:block;margin-top:.28rem;font-size:.88rem;font-weight:700}
+.market-results .target-card .crest-market{width:3.6rem;height:3.6rem;padding:.22rem;background:radial-gradient(ellipse, #fff4 0%,transparent 72%);border-radius:0}
+.target-card .crest-market img{filter:drop-shadow(0 1px 1px #0006)}.target-card .crest-market .club-tile{width:2.75rem;height:2.75rem;font-size:.8rem}
+.market-results .target-card .shortlist-star{position:absolute;right:.22rem;top:.22rem;z-index:1}
+@media(max-width:420px){.market-results .target-card .market-player-link{grid-template-columns:3.2rem minmax(0,1fr);gap:.55rem}.market-results .target-card .crest-market{width:3.2rem;height:3.2rem}}
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
@@ -208,7 +225,7 @@ let budget;
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="market-values.js?v=5"></script>
 <script src="transfer-history.js?v=2"></script>
-<script src="transfer-market.js?v=12"></script>
+<script src="transfer-market.js?v=13"></script>
 <script src="negotiation-model.js?v=1"></script>
 <script src="negotiations.js?v=2"></script>
 </html>

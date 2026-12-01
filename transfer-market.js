@@ -63,9 +63,10 @@ function marketCard(player) {
   const card = document.createElement("article");
   card.className = "target-card";
   const link = document.createElement("a");
-  link.className = "button";
+  link.className = "button market-player-link";
   link.href = "#player/" + player.marketId;
   const name = document.createElement("strong");
+  name.className = "market-player-name";
   name.textContent = player.name;
   const meta = document.createElement("small");
   const displayedClub = typeof signedMarketPlayer === "function" && signedMarketPlayer(player) ? united : player.club;
@@ -73,14 +74,21 @@ function marketCard(player) {
   card.style.setProperty("--card-club-bg",background);
   card.style.setProperty("--card-club-accent",accent);
   card.style.setProperty("--card-club-ink",clubTileInk(background));
+  if (["AFC Bournemouth","Brentford","Crystal Palace","Hull City","Newcastle United","Sunderland"].includes(displayedClub)) {
+    card.dataset.pattern = "stripes";
+  } else if (["Fulham","Tottenham Hotspur","Leeds United"].includes(displayedClub)) {
+    card.dataset.pattern = "hoops";
+  }
   meta.className = "market-card-club";
-  const description = document.createElement("span");
-  description.textContent = displayedClub + " · " + (positions[player.position] ?? "Position unavailable");
-  meta.append(clubCrest(displayedClub),description);
+  meta.textContent = displayedClub + " · " + (positions[player.position] ?? "Position unavailable");
   const value = document.createElement("small");
+  value.className = "market-card-value";
   value.dataset.marketValue = player.marketId;
   value.textContent = marketValueText(player);
-  link.append(name, meta, value);
+  const copy = document.createElement("span");
+  copy.className = "market-player-copy";
+  copy.append(name,meta,value);
+  link.append(clubCrest(displayedClub,"crest-market"),copy);
   card.append(link);
   if (player.club !== united) card.append(shortlistButton(player));
   return card;
