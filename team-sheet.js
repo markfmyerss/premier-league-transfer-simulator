@@ -83,6 +83,9 @@ function updateSaveButton(roster) {
   const savedOrder = reconciledOrder(savedTeamSheet.order,savedTeamSheet.formation,roster);
   saveSheet.disabled = chosenFormation === savedTeamSheet.formation
     && teamOrder.length === savedOrder.length && teamOrder.every((id,index) => id === savedOrder[index]);
+  const saveState = document.querySelector("#sheet-save-state");
+  saveState.dataset.draft = String(!saveSheet.disabled);
+  saveState.textContent = saveSheet.disabled ? "Lineup active" : "Unsaved changes";
 }
 
 function changeFormation(next) {
@@ -129,6 +132,8 @@ function teamPlayerButton(index, player, role) {
   const natural = !role || player?.position === slotPosition[role];
   if (player && !natural) button.classList.add("out-of-role");
   button.dataset.sheetSlot = index;
+  if (role) button.dataset.role = role;
+  if (!player) button.dataset.empty = "true";
   button.setAttribute("aria-pressed", String(selectedSlot === index));
   button.setAttribute("aria-label", (player?.name ?? "Empty slot") + (role ? ", " + role : "")
     + (natural || !player ? "" : ", out of position"));
@@ -146,9 +151,20 @@ function renderTeamSheet() {
   const roster = reconcileTeamOrder();
   updateSaveButton(roster);
   if (selectedSlot !== null && !teamOrder[selectedSlot]) selectedSlot = null;
+  const crest = document.querySelector("#sheet-crest");
+  if (!crest.firstChild) crest.append(clubCrest("Manchester United", "crest-large"));
+  document.querySelector("#sheet-formation").textContent = chosenFormation;
+  const field = document.createElement("div");
+  field.className = "sheet-field";
+  field.setAttribute("aria-hidden", "true");
+  for (let side = 0; side < 2; side++) {
+    const box = document.createElement("span");
+    box.className = "sheet-box";
+    field.append(box);
+  }
   const shape = formations[chosenFormation];
   let index = 0;
-  document.querySelector("#pitch-lineup").replaceChildren(...shape.lines.map(line => {
+  document.querySelector("#pitch-lineup").replaceChildren(field, ...shape.lines.map(line => {
     const row = document.createElement("div");
     row.className = "pitch-line";
     for (const role of line) {
@@ -157,9 +173,12 @@ function renderTeamSheet() {
     }
     return row;
   }));
-  for (const [selector,start,end] of [["#sheet-bench",firstBench,firstReserve],["#sheet-reserves",firstReserve,teamOrder.length]]) {
-    const entries = teamOrder.slice(start,end).map((id,offset) => teamPlayerButton(start + offset,roster.get(id)));
-    document.querySelector(selector).replaceChildren(...entries);
+  for (const [pool, start, end] of [["bench", firstBench, firstReserve], ["reserves", firstReserve, teamOrder.length]]) {
+    const slots = teamOrder.slice(start, end);
+    const entries = slots.map((id, offset) => teamPlayerButton(start + offset, roster.get(id)));
+    document.querySelector("#sheet-" + pool).replaceChildren(...entries);
+    const count = slots.filter(id => roster.has(id)).length;
+    document.querySelector("#" + pool + "-count").textContent = pool === "bench" ? count + " / " + slots.length : count;
   }
   const player = roster.get(teamOrder[selectedSlot]);
   const details = document.querySelector("#sheet-player");
@@ -171,8 +190,13 @@ function renderTeamSheet() {
   }
   const role = shape.lines.flat()[selectedSlot];
   const pool = selectedSlot < firstBench ? "Starting XI" : selectedSlot < firstReserve ? "Bench" : "Reserves";
-  details.textContent = player.name + " · " + (positions[player.position] ?? "Position unavailable") + " · " + pool
-    + (role && player.position !== slotPosition[role] ? " · Out of position at " + role : "");
+  const name = document.createElement("strong");
+  name.className = "sheet-player-name";
+  name.textContent = player.name;
+  details.replaceChildren(name, document.createTextNode(
+    (positions[player.position] ?? "Position unavailable") + " · " + pool
+    + (role && player.position !== slotPosition[role] ? " · Out of position at " + role : "")
+  ));
   if (activeTransferWindow()) {
     for (const [kind,label] of [["sale","Sell player"],["loan","Loan out"]]) {
       const link = document.createElement("a");

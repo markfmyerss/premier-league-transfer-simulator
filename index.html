@@ -38,15 +38,53 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .matchcard.is-live{box-shadow:inset 0 0 0 2px var(--opponent-ink)}
 @media(max-width:500px){.matchdays{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #standings tr.united{background:#573045;font-weight:700}#goal-events:empty{display:none}#goal-events{padding-left:1.4rem;margin:.65rem 0}#match-players table{max-width:30rem}#league-ticker{color:#c4dcff;font-variant-numeric:tabular-nums}#league-results a{color:#c4dcff}#report-lineups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}#report-lineups caption{color:var(--text);font-weight:700}.market-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.6rem}.market-results a{min-width:0}.market-results strong,.market-results small{display:block}.market-results small{color:var(--muted)}.target-card{min-width:0;display:grid;align-content:start;gap:.5rem;padding:.65rem;border:1px solid var(--line);border-radius:.7rem;background:#172944}.target-card .button{width:100%}.target-card button{justify-self:start}#shortlist-feedback:empty{display:none}.controls.market-controls{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));align-items:end}.market-controls label{min-width:0}.market-controls input,.market-controls select{height:2.85rem;margin-top:.4rem}@media(max-width:560px){.controls.market-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.market-controls label:first-child{grid-column:1 / -1}}.target-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem}.target-card .button{border:0;background:transparent;padding:.3rem}.target-card .button:hover{text-decoration:underline}.target-card button{justify-self:end}.player-title-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.shortlist-star{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:1px solid transparent;color:#bed0ee;font-size:1.65rem;line-height:1}.shortlist-star:hover{border-color:var(--line);background:#213653}.shortlist-star[aria-pressed="true"]{color:#ffcd70}.contract-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.55rem}.contract-facts>div{padding:.65rem .75rem;border:1px solid var(--line);background:#172944;border-radius:.5rem}.contract-facts strong{display:block;margin-top:.2rem;font-variant-numeric:tabular-nums}#budget-mode{max-width:24rem}#club-budgets .united{background:#573045;font-weight:700}#outgoing-log:empty{display:none}#players td:last-child .button{margin:.15rem .3rem .15rem 0;white-space:nowrap}#outgoing-destination{max-width:27rem}#incoming-log:empty{display:none}#offer-preset{max-width:28rem}
-.united-sheet{--kit:#DA291C;--kit-light:#FBE122;--pitch-line:#b4e8d862;background:linear-gradient(145deg,#222337 0%,#171e31 60%);border-top:3px solid var(--kit)}
-.sheet-heading,.sheet-tools{display:flex;align-items:end;justify-content:space-between;gap:.6rem;flex-wrap:wrap}.sheet-club{font-size:.9rem;color:var(--kit-light);font-weight:700}.sheet-tools select{min-width:8rem}.sheet-tools button{white-space:nowrap}
-.sheet-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1rem;align-items:start}.sheet-pitch{position:relative;isolation:isolate;min-height:29rem;padding:1rem .45rem;display:grid;grid-auto-rows:1fr;gap:.6rem;align-content:center;border-radius:.8rem;overflow:hidden;border:1px solid #78a999;background:radial-gradient(ellipse at center,transparent 0 12%,var(--pitch-line) 12.2% 12.6%,transparent 13%),linear-gradient(transparent 49.7%,var(--pitch-line) 50%,transparent 50.3%),repeating-linear-gradient(0deg,#123f39 0 12.5%,#164840 12.5% 25%)}
-.sheet-pitch::before{content:"";position:absolute;inset:.4rem;z-index:-1;border:1px solid var(--pitch-line);border-radius:.45rem;pointer-events:none}
+.united-sheet{--kit:#DA291C;--kit-light:#FBE122;--pitch-line:#d0f6d199;background:#121b2d;padding:clamp(.65rem,2.2vw,1.4rem)}
+.sheet-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.9rem;padding:clamp(.7rem,2.5vw,1.35rem);border:1px solid #a9464f;border-radius:.9rem;background:linear-gradient(105deg,#711932 0%,#4b192f 54%,#281e34 100%)}
+.sheet-identity{display:flex;align-items:center;gap:.75rem}
+.sheet-identity .crest-box{width:clamp(2.65rem,6vw,4rem);height:clamp(2.65rem,6vw,4rem);padding:.26rem;background:#240f1980}
+.sheet-club{font-size:.76rem;color:#fff0a1;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#squad-title{font:700 clamp(2rem,5vw,3.2rem)/.96 "Barlow Condensed",system-ui}
+.sheet-tools{display:flex;align-items:end;gap:.55rem;flex-wrap:wrap}
+.sheet-tools select{min-width:7rem;padding:.46rem .6rem;background:#261a2d;border-color:#a06b81}
+.sheet-tools button{white-space:nowrap}
+.sheet-feedback{display:flex;align-items:baseline;flex-wrap:wrap;gap:.45rem .75rem}
+.sheet-save-state{flex:none;border:1px solid #529a7b;background:#163d36;color:#b9f5d0;border-radius:2rem;padding:.15rem .55rem;font-size:.76rem;font-weight:700}
+.sheet-save-state[data-draft="true"]{border-color:#ae7c3f;background:#49311e;color:#ffe3aa}
+.sheet-layout{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:1rem;align-items:start}
+.sheet-board,.sheet-roster,.sheet-selection{border:1px solid #394761;border-radius:.85rem;background:#18273d}
+.sheet-board{padding:clamp(.35rem,1.15vw,.75rem);gap:.55rem}
+.sheet-section-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.sheet-board .sheet-section-head{padding:.15rem .3rem}
+.sheet-count,.sheet-formation{border-radius:.35rem;background:#283b55;color:#e3eefb;padding:.12rem .48rem;font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sheet-pitch{position:relative;isolation:isolate;min-height:30rem;padding:1.05rem .45rem;display:grid;grid-auto-rows:minmax(0,1fr);gap:.4rem;border-radius:.6rem;border:1px solid #527f65;background:repeating-linear-gradient(0deg,#175538 0 10%,#1d6140 10% 20%)}
+.sheet-field{position:absolute;z-index:-1;inset:.45rem;border:1px solid var(--pitch-line);pointer-events:none;background:linear-gradient(var(--pitch-line),var(--pitch-line)) center / 100% 1px no-repeat}
+.sheet-field::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:19%;aspect-ratio:1;border:1px solid var(--pitch-line);border-radius:50%;background:radial-gradient(circle,var(--pitch-line) 0 2px,transparent 2.5px)}
+.sheet-box{position:absolute;left:26%;right:26%;height:17%;border:1px solid var(--pitch-line)}
+.sheet-box:first-child{top:-1px}.sheet-box:last-child{bottom:-1px}
+.sheet-box::before{content:"";position:absolute;inset:0 27%;height:42%;border:1px solid var(--pitch-line)}
+.sheet-box:last-child::before{top:auto;bottom:0}
 .pitch-line{display:flex;justify-content:space-around;align-items:center;gap:.25rem;min-width:0}
-.pitch-player,.sheet-player{font-weight:600;line-height:1.12;text-align:left;display:flex;align-items:center;gap:.42rem;min-width:0}.pitch-player{background:#152134f5;border-color:#8eaaab;flex-direction:column;justify-content:center;text-align:center;width:min(100%,8rem);min-height:3.5rem;padding:.35rem .25rem}.pitch-player strong,.sheet-player strong{overflow-wrap:anywhere;font-size:.87rem}.sheet-role{background:var(--kit);color:#fff;font-size:.74rem;font-weight:700;letter-spacing:.025em;border-radius:.25rem;padding:.18rem .3rem;min-width:2.05rem;text-align:center;flex:none}
-.pitch-player:hover,.sheet-player:hover{border-color:#dcf5ee}.pitch-player[aria-pressed="true"],.sheet-player[aria-pressed="true"]{border-color:#ffb1bd;box-shadow:0 0 0 2px #ff9aae;background:#51223a}.out-of-role .sheet-role{background:#f0b86b;color:#26172a}.sheet-selection{border-left:3px solid var(--kit-light);padding:.7rem .8rem;background:#252639;border-radius:.4rem}.sheet-selection h3{margin-bottom:.3rem}.sheet-selection .sheet-tools{justify-content:start;margin-top:.4rem}.sheet-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}.sheet-player{background:#233146;padding:.45rem;min-height:2.65rem}.sheet-sidebar section{gap:.45rem}
-@media(max-width:780px){.sheet-layout{grid-template-columns:minmax(0,1fr)}.sheet-pitch{min-height:25rem}.sheet-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:500px){.sheet-pitch{padding:.7rem .25rem}.pitch-player strong,.sheet-player strong{font-size:.75rem}.sheet-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pitch-player,.sheet-player{font-weight:650;line-height:1.14;display:flex;align-items:center;gap:.45rem;min-width:0}
+.pitch-player{background:#0b2423ec;border:1px solid #84bc9d99;box-shadow:0 3px 7px #00190c70;flex:0 1 7.6rem;flex-direction:column;text-align:center;min-height:4.2rem;padding:.31rem .2rem}
+.pitch-player strong,.sheet-player strong{overflow-wrap:anywhere;font-size:.87rem}
+.sheet-role{background:#324763;color:#eaf2ff;font-size:.72rem;font-weight:800;border-radius:.3rem;padding:.2rem;min-width:2rem;text-align:center;flex:none}
+.pitch-player .sheet-role{display:grid;place-items:center;width:2.45rem;height:1.75rem;padding:.25rem .4rem .12rem;background:linear-gradient(100deg,#e03732,#a81725);color:#fff;clip-path:polygon(23% 0,36% 0,42% 14%,58% 14%,64% 0,77% 0,100% 24%,88% 52%,77% 45%,77% 100%,23% 100%,23% 45%,12% 52%,0 24%)}
+.pitch-player[data-role="GK"] .sheet-role{background:#f6d968;color:#1a230e}
+.pitch-player.out-of-role .sheet-role{background:#ffc687;color:#3a210a}
+.pitch-player:hover,.sheet-player:hover{border-color:#fff0aa}
+.pitch-player[aria-pressed="true"],.sheet-player[aria-pressed="true"]{border-color:#ffe477;box-shadow:0 0 0 2px #ffe477;background:#563044}
+.sheet-selection{border-left:3px solid var(--kit-light);padding:.7rem .8rem;background:#242b43}
+.sheet-selection h3,.sheet-player-name{margin-bottom:.2rem}
+.sheet-player-name{display:block;color:var(--text);font-size:1.08rem}
+.sheet-selection .sheet-tools:not(:empty){margin-top:.55rem}
+.sheet-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+.sheet-roster{padding:.65rem;gap:.45rem}
+.sheet-player{background:#23364f;padding:.4rem;min-height:2.75rem;text-align:left}
+.sheet-player[data-empty="true"],.pitch-player[data-empty="true"]{border-style:dashed;box-shadow:none}
+.sheet-player[data-empty="true"] strong,.pitch-player[data-empty="true"] strong{color:#bdcbd9}
+@media(max-width:780px){.sheet-layout{grid-template-columns:minmax(0,1fr)}.sheet-pitch{min-height:26rem}.sheet-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:500px){.sheet-pitch{padding:.75rem .2rem}.pitch-line{gap:.16rem}.pitch-player{min-height:3.8rem}.pitch-player strong,.sheet-player strong{font-size:.73rem}.sheet-list{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet-heading .sheet-tools{width:100%}.sheet-tools button{padding-inline:.6rem}}
+
 
 .club-tile{display:inline-grid;flex:none;place-items:center;min-width:2.2rem;height:1.8rem;padding:0 .28rem;border-radius:.42rem;background:var(--tile-bg);color:var(--tile-ink);font:700 .7rem/1 "DM Sans",system-ui;letter-spacing:.025em;border:1px solid #ffffff28;box-shadow:inset 0 -3px 0 var(--tile-accent)}
 .club-label,.match-clubs,.match-card-club{display:inline-flex;align-items:center;gap:.45rem}.club-label{white-space:normal}.match-card-club strong{overflow-wrap:anywhere}.match-clubs{display:flex;flex-wrap:wrap;margin:.3rem 0}.match-clubs .club-tile{height:1.35rem;min-width:1.9rem;font-size:.62rem}.competition-tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.06em;color:#FFFFFF;background:#37003C;border-radius:.3rem;padding:.12rem .38rem;margin-right:.25rem;vertical-align:middle}
@@ -156,16 +194,16 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <ol id="report-events"></ol><div id="report-lineups"></div>
 </section>
 <section id="view-squad" class="panel stack united-sheet" aria-labelledby="squad-title" hidden>
-<div class="sheet-heading"><div><p class="sheet-club">Manchester United</p><h2 id="squad-title">Team sheet</h2></div>
+<div class="sheet-heading"><div class="sheet-identity"><span id="sheet-crest"></span><div><p class="sheet-club">Manchester United</p><h2 id="squad-title">Team sheet</h2></div></div>
 <div class="sheet-tools"><label>Formation <select id="formation"><option>4-2-3-1</option><option>4-3-3</option><option>4-4-2</option><option>3-4-2-1</option><option>5-3-2</option></select></label><button type="button" id="reset-sheet">Reset lineup</button><button type="button" class="primary" id="save-sheet" disabled>Save lineup</button></div></div>
-<p id="sheet-status" role="status">Select two players to swap, then save the lineup to use it at the next kick-off.</p>
-<div class="sheet-layout"><section class="stack" aria-label="Starting eleven">
-<h3>Starting XI</h3><div id="pitch-lineup" class="sheet-pitch"></div>
+<div class="sheet-feedback"><span id="sheet-save-state" class="sheet-save-state">Lineup active</span><p id="sheet-status" role="status">Select two players to swap, then save the lineup to use it at the next kick-off.</p></div>
+<div class="sheet-layout"><section class="stack sheet-board" aria-label="Starting eleven">
+<div class="sheet-section-head"><h3>Starting XI</h3><span id="sheet-formation" class="sheet-formation"></span></div><div id="pitch-lineup" class="sheet-pitch"></div>
 </section>
 <aside class="stack sheet-sidebar">
 <div class="sheet-selection"><h3>Selected player</h3><p id="sheet-player"></p><div id="sheet-actions" class="sheet-tools"></div></div>
-<section class="stack" aria-labelledby="bench-title"><h3 id="bench-title">Bench</h3><div id="sheet-bench" class="sheet-list"></div></section>
-<section class="stack" aria-labelledby="reserves-title"><h3 id="reserves-title">Reserves</h3><div id="sheet-reserves" class="sheet-list"></div></section>
+<section class="stack sheet-roster" aria-labelledby="bench-title"><div class="sheet-section-head"><h3 id="bench-title">Bench</h3><span id="bench-count" class="sheet-count"></span></div><div id="sheet-bench" class="sheet-list"></div></section>
+<section class="stack sheet-roster" aria-labelledby="reserves-title"><div class="sheet-section-head"><h3 id="reserves-title">Reserves</h3><span id="reserves-count" class="sheet-count"></span></div><div id="sheet-reserves" class="sheet-list"></div></section>
 </aside></div>
 <p class="source">Formation and positional fit affect United’s scoring chances. The simulator can use up to three players from your bench.</p>
 </section>
@@ -274,7 +312,7 @@ let budget;
 <script src="budget-history.js?v=3"></script>
 <script src="budgets.js?v=5"></script>
 <script src="outgoing.js?v=2"></script>
-<script src="team-sheet.js?v=2"></script>
+<script src="team-sheet.js?v=3"></script>
 <script src="club-branding.js?v=4"></script>
 <script src="calendar.js?v=19"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
