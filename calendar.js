@@ -133,6 +133,8 @@ function chooseLineup(team) {
 
 const calendar = document.querySelector("#calendar");
 const title = document.querySelector("#month");
+const previousMonth = document.querySelector("#previous");
+const firstSeasonMonth = new Date("2026-08-01T00:00:00Z");
 const live = document.querySelector("#match");
 const step = document.querySelector("#step");
 const iso = date => date.toISOString().slice(0, 10);
@@ -271,6 +273,8 @@ function renderMatchdays() {
 }
 
 function renderCalendar() {
+  if (month < firstSeasonMonth) month = new Date(firstSeasonMonth);
+  previousMonth.hidden = +month === +firstSeasonMonth;
   title.textContent = format({month:"long", year:"numeric"}).format(month);
   const cells = [];
   for (const text of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) {
@@ -453,12 +457,16 @@ step.addEventListener("click", () => {
   pause();
   tick();
 });
-for (const [selector, delta] of [["#previous", -1], ["#next", 1]]) {
-  document.querySelector(selector).addEventListener("click", () => {
-    month.setUTCMonth(month.getUTCMonth() + delta);
-    renderCalendar();
-  });
-}
+previousMonth.addEventListener("click", () => {
+  if (month <= firstSeasonMonth) return;
+  month.setUTCMonth(month.getUTCMonth() - 1);
+  renderCalendar();
+  if (previousMonth.hidden) title.focus();
+});
+document.querySelector("#next").addEventListener("click", () => {
+  month.setUTCMonth(month.getUTCMonth() + 1);
+  renderCalendar();
+});
 function updateTransfers() {
   const window = activeTransferWindow();
   const open = window !== null;
