@@ -21,23 +21,9 @@ function canDepart(player) {
     && (player.position !== "GK" || unitedPlayers().filter(entry => entry.position === "GK").length > 1);
 }
 
-function addOutgoingControls(row, player) {
-  const cell = row.insertCell();
-  if (!activeTransferWindow()) return;
-  for (const [kind,label] of [["sale","Sell"],["loan","Loan out"]]) {
-    const link = document.createElement("a");
-    link.className = "button";
-    link.href = "#outgoing/" + kind + "/" + encodeURIComponent(player.id);
-    link.textContent = label;
-    link.setAttribute("aria-label", label + " " + player.name);
-    cell.append(link);
-  }
-}
-
 function updateOutgoingWindow(window) {
   if (lastOutgoingWindow === window) return;
   lastOutgoingWindow = window;
-  document.querySelector("#outgoing-column").hidden = !window;
   render();
 }
 

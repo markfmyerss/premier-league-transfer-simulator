@@ -34,7 +34,17 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .matchcard[data-result="Loss"]{background:linear-gradient(155deg,#683148,#322337);border-color:#d8738c}
 .matchcard.is-live{border-color:#ff939b;box-shadow:inset 0 0 0 1px #ff939b}.matchcard.is-live small{color:#ffc1c7}
 @media(max-width:500px){.matchdays{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#standings tr.united{background:#573045;font-weight:700}#goal-events:empty{display:none}#goal-events{padding-left:1.4rem;margin:.65rem 0}#match-players table{max-width:30rem}#league-ticker{color:#c4dcff;font-variant-numeric:tabular-nums}#league-results a{color:#c4dcff}#report-lineups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}#report-lineups caption{color:var(--text);font-weight:700}.market-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.6rem}.market-results a{min-width:0}.market-results strong,.market-results small{display:block}.market-results small{color:var(--muted)}.target-card{min-width:0;display:grid;align-content:start;gap:.5rem;padding:.65rem;border:1px solid var(--line);border-radius:.7rem;background:#172944}.target-card .button{width:100%}.target-card button{justify-self:start}#shortlist-feedback:empty{display:none}.controls.market-controls{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));align-items:end}.market-controls label{min-width:0}.market-controls input,.market-controls select{height:2.85rem;margin-top:.4rem}@media(max-width:560px){.controls.market-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.market-controls label:first-child{grid-column:1 / -1}}.target-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem}.target-card .button{border:0;background:transparent;padding:.3rem}.target-card .button:hover{text-decoration:underline}.target-card button{justify-self:end}.player-title-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.shortlist-star{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:1px solid transparent;color:#bed0ee;font-size:1.65rem;line-height:1}.shortlist-star:hover{border-color:var(--line);background:#213653}.shortlist-star[aria-pressed="true"]{color:#ffcd70}.contract-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.55rem}.contract-facts>div{padding:.65rem .75rem;border:1px solid var(--line);background:#172944;border-radius:.5rem}.contract-facts strong{display:block;margin-top:.2rem;font-variant-numeric:tabular-nums}#budget-mode{max-width:24rem}#club-budgets .united{background:#573045;font-weight:700}#outgoing-log:empty{display:none}#players td:last-child .button{margin:.15rem .3rem .15rem 0;white-space:nowrap}#outgoing-destination{max-width:27rem}#incoming-log:empty{display:none}#offer-preset{max-width:28rem}</style>
+#standings tr.united{background:#573045;font-weight:700}#goal-events:empty{display:none}#goal-events{padding-left:1.4rem;margin:.65rem 0}#match-players table{max-width:30rem}#league-ticker{color:#c4dcff;font-variant-numeric:tabular-nums}#league-results a{color:#c4dcff}#report-lineups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}#report-lineups caption{color:var(--text);font-weight:700}.market-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.6rem}.market-results a{min-width:0}.market-results strong,.market-results small{display:block}.market-results small{color:var(--muted)}.target-card{min-width:0;display:grid;align-content:start;gap:.5rem;padding:.65rem;border:1px solid var(--line);border-radius:.7rem;background:#172944}.target-card .button{width:100%}.target-card button{justify-self:start}#shortlist-feedback:empty{display:none}.controls.market-controls{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));align-items:end}.market-controls label{min-width:0}.market-controls input,.market-controls select{height:2.85rem;margin-top:.4rem}@media(max-width:560px){.controls.market-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.market-controls label:first-child{grid-column:1 / -1}}.target-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem}.target-card .button{border:0;background:transparent;padding:.3rem}.target-card .button:hover{text-decoration:underline}.target-card button{justify-self:end}.player-title-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.shortlist-star{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:1px solid transparent;color:#bed0ee;font-size:1.65rem;line-height:1}.shortlist-star:hover{border-color:var(--line);background:#213653}.shortlist-star[aria-pressed="true"]{color:#ffcd70}.contract-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.55rem}.contract-facts>div{padding:.65rem .75rem;border:1px solid var(--line);background:#172944;border-radius:.5rem}.contract-facts strong{display:block;margin-top:.2rem;font-variant-numeric:tabular-nums}#budget-mode{max-width:24rem}#club-budgets .united{background:#573045;font-weight:700}#outgoing-log:empty{display:none}#players td:last-child .button{margin:.15rem .3rem .15rem 0;white-space:nowrap}#outgoing-destination{max-width:27rem}#incoming-log:empty{display:none}#offer-preset{max-width:28rem}
+.united-sheet{--kit:#ba263e;--kit-light:#ff8799;--pitch-line:#b4e8d862;background:linear-gradient(145deg,#222337 0%,#171e31 60%);border-top:3px solid var(--kit)}
+.sheet-heading,.sheet-tools{display:flex;align-items:end;justify-content:space-between;gap:.6rem;flex-wrap:wrap}.sheet-club{font-size:.9rem;color:var(--kit-light);font-weight:700}.sheet-tools select{min-width:8rem}.sheet-tools button{white-space:nowrap}
+.sheet-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1rem;align-items:start}.sheet-pitch{position:relative;isolation:isolate;min-height:29rem;padding:1rem .45rem;display:grid;grid-auto-rows:1fr;gap:.6rem;align-content:center;border-radius:.8rem;overflow:hidden;border:1px solid #78a999;background:radial-gradient(ellipse at center,transparent 0 12%,var(--pitch-line) 12.2% 12.6%,transparent 13%),linear-gradient(transparent 49.7%,var(--pitch-line) 50%,transparent 50.3%),repeating-linear-gradient(0deg,#123f39 0 12.5%,#164840 12.5% 25%)}
+.sheet-pitch::before{content:"";position:absolute;inset:.4rem;z-index:-1;border:1px solid var(--pitch-line);border-radius:.45rem;pointer-events:none}
+.pitch-line{display:flex;justify-content:space-around;align-items:center;gap:.25rem;min-width:0}
+.pitch-player,.sheet-player{font-weight:600;line-height:1.12;text-align:left;display:flex;align-items:center;gap:.42rem;min-width:0}.pitch-player{background:#152134f5;border-color:#8eaaab;flex-direction:column;justify-content:center;text-align:center;width:min(100%,8rem);min-height:3.5rem;padding:.35rem .25rem}.pitch-player strong,.sheet-player strong{overflow-wrap:anywhere;font-size:.87rem}.sheet-role{background:var(--kit);color:#fff;font-size:.74rem;font-weight:700;letter-spacing:.025em;border-radius:.25rem;padding:.18rem .3rem;min-width:2.05rem;text-align:center;flex:none}
+.pitch-player:hover,.sheet-player:hover{border-color:#dcf5ee}.pitch-player[aria-pressed="true"],.sheet-player[aria-pressed="true"]{border-color:#ffb1bd;box-shadow:0 0 0 2px #ff9aae;background:#51223a}.out-of-role .sheet-role{background:#f0b86b;color:#26172a}.sheet-selection{border-left:3px solid var(--kit-light);padding:.7rem .8rem;background:#252639;border-radius:.4rem}.sheet-selection h3{margin-bottom:.3rem}.sheet-selection .sheet-tools{justify-content:start;margin-top:.4rem}.sheet-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}.sheet-player{background:#233146;padding:.45rem;min-height:2.65rem}.sheet-sidebar section{gap:.45rem}
+@media(max-width:780px){.sheet-layout{grid-template-columns:minmax(0,1fr)}.sheet-pitch{min-height:25rem}.sheet-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:500px){.sheet-pitch{padding:.7rem .25rem}.pitch-player strong,.sheet-player strong{font-size:.75rem}.sheet-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">MU</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
 <header><div class="hero-inner"><h1>Manchester United</h1><p>Premier League · 2026/27</p></div></header>
@@ -61,13 +71,20 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <div><a href="#table">Back to league table</a></div><h2 id="report-title">Match report</h2><p id="report-date"></p>
 <ol id="report-events"></ol><div id="report-lineups"></div>
 </section>
-<section id="view-squad" class="panel stack" aria-labelledby="squad-title" hidden>
-<h2 id="squad-title">United squad</h2><p>September 2026 baseline with squad moves from this session.</p>
-<div class="controls">
-<label>Search players <input id="query" type="search" placeholder="Player name"></label>
-<label>Position <select id="position"><option value="">All positions</option><option value="GK">Goalkeeper</option><option value="DEF">Defender</option><option value="MID">Midfielder</option><option value="FWD">Forward</option></select></label>
-</div>
-<table><caption id="count" aria-live="polite"></caption><thead><tr><th scope="col">Player</th><th scope="col">Position</th><th scope="col">Registration</th><th id="outgoing-column" scope="col" hidden>Actions</th></tr></thead><tbody id="players"></tbody></table></section>
+<section id="view-squad" class="panel stack united-sheet" aria-labelledby="squad-title" hidden>
+<div class="sheet-heading"><div><p class="sheet-club">Manchester United</p><h2 id="squad-title">Team sheet</h2></div>
+<div class="sheet-tools"><label>Formation <select id="formation"><option>4-2-3-1</option><option>4-3-3</option><option>4-4-2</option><option>3-4-2-1</option><option>5-3-2</option></select></label><button type="button" id="reset-sheet">Reset line-up</button></div></div>
+<p id="sheet-status" role="status">Select two players to swap their places. Changes apply from the next kick-off.</p>
+<div class="sheet-layout"><section class="stack" aria-label="Starting eleven">
+<h3>Starting XI</h3><div id="pitch-lineup" class="sheet-pitch"></div>
+</section>
+<aside class="stack sheet-sidebar">
+<div class="sheet-selection"><h3>Selected player</h3><p id="sheet-player"></p><div id="sheet-actions" class="sheet-tools"></div></div>
+<section class="stack" aria-labelledby="bench-title"><h3 id="bench-title">Bench</h3><div id="sheet-bench" class="sheet-list"></div></section>
+<section class="stack" aria-labelledby="reserves-title"><h3 id="reserves-title">Reserves</h3><div id="sheet-reserves" class="sheet-list"></div></section>
+</aside></div>
+<p class="source">Formation and positional fit affect United’s scoring chances. The simulator can use up to three players from your bench.</p>
+</section>
 <section id="view-transfers" class="panel stack" aria-labelledby="transfers-title" hidden>
 <div class="toolbar"><h2 id="transfers-title">Transfers</h2><div class="actions"><a class="button" href="#squad">Manage United squad</a> <a class="button" href="#budgets">Budgets</a> <a class="button" href="#shortlist">My shortlist</a></div></div><p id="window-status"></p><ul id="outgoing-log" aria-label="Completed outgoing deals"></ul><ul id="incoming-log" aria-label="Completed signings"></ul>
 <div class="controls market-controls">
@@ -144,61 +161,27 @@ function normalize(text) {
   return String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-function searchPlayers(snapshot, { query = "", league, clubId, position } = {}) {
-  const clubs = new Map(snapshot.clubs.map(club => [club.id, club]));
-  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
-
-  return snapshot.players.flatMap(player => {
-    const club = clubs.get(player.currentClubId);
-    if (league && club?.league !== league) return [];
-    if (clubId && player.currentClubId !== clubId) return [];
-    if (position && normalize(player.position) !== normalize(position)) return [];
-
-    const searchable = normalize([player.name, club?.name, club?.league, player.position].join(" "));
-    return terms.every(term => searchable.includes(term)) ? [{ ...player, club: club ?? null }] : [];
-  }).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
-}
-
 const snapshot = {"id":"2026-27-manchester-united-september-registration","asOf":"2026-09-03","source":"https://www.manutd.com/en/news/premier-league-squad-confirmed-for-2026-27","scope":"Registered seniors and selected first-team U21s","clubs":[{"id":"manchester-united","name":"Manchester United"}],"players":[{"id":"karl-darlow","name":"Karl Darlow","position":"GK","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"tom-heaton","name":"Tom Heaton","position":"GK","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"senne-lammens","name":"Senne Lammens","position":"GK","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"dermot-mee","name":"Dermot Mee","position":"GK","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"patrick-dorgu","name":"Patrick Dorgu","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"diogo-dalot","name":"Diogo Dalot","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"matthijs-de-ligt","name":"Matthijs de Ligt","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"harry-maguire","name":"Harry Maguire","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"lisandro-martinez","name":"Lisandro Martínez","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"noussair-mazraoui","name":"Noussair Mazraoui","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"luke-shaw","name":"Luke Shaw","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"carlos-baleba","name":"Carlos Baleba","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"bruno-fernandes","name":"Bruno Fernandes","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"mason-mount","name":"Mason Mount","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"andrey-santos","name":"Andrey Santos","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"youri-tielemans","name":"Youri Tielemans","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"manuel-ugarte","name":"Manuel Ugarte","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"amad","name":"Amad","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"matheus-cunha","name":"Matheus Cunha","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"bryan-mbeumo","name":"Bryan Mbeumo","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"marcus-rashford","name":"Marcus Rashford","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":true}},{"id":"benjamin-sesko","name":"Benjamin Šeško","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"joshua-zirkzee","name":"Joshua Zirkzee","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"senior","homegrown":false}},{"id":"harry-amass","name":"Harry Amass","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"ayden-heaven","name":"Ayden Heaven","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"leny-yoro","name":"Leny Yoro","position":"DEF","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"jack-fletcher","name":"Jack Fletcher","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"tyler-fletcher","name":"Tyler Fletcher","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"kobbie-mainoo","name":"Kobbie Mainoo","position":"MID","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}},{"id":"shea-lacey","name":"Shea Lacey","position":"FWD","parentClubId":null,"currentClubId":"manchester-united","registration":{"clubId":"manchester-united","category":"under21","homegrown":null}}]};
-const query = document.querySelector("#query");
-const position = document.querySelector("#position");
-const list = document.querySelector("#players");
-const count = document.querySelector("#count");
 const positions = {GK:"Goalkeeper",DEF:"Defender",MID:"Midfielder",FWD:"Forward"};
-function render() {
-  const matches = searchPlayers(snapshot, { query: query.value, position: position.value, clubId:"manchester-united" });
-  count.textContent = matches.length === 1 ? "1 player" : matches.length + " players";
-  list.replaceChildren(...matches.map(player => {
-    const row = document.createElement("tr");
-    const registration = player.registration;
-    const status = registration.category === "pending" ? "New signing" : registration.category === "under21" ? "U21" : registration.homegrown ? "Senior · Homegrown" : "Senior";
-    for (const value of [player.name, positions[player.position], status]) {
-      const cell = row.insertCell();
-      cell.textContent = value;
-    }
-    if (activeTransferWindow()) addOutgoingControls(row, player);
-    return row;
-  }));
-}
+function render() { renderTeamSheet(); }
 const advance = document.querySelector("#advance");
 const offer = document.querySelector("#offer");
 const state = document.querySelector("#state");
 const outcome = document.querySelector("#outcome");
 let signed = false;
 let budget;
-query.addEventListener("input", render);
-position.addEventListener("change", render);
 </script>
 <script src="league-data.js?v=1"></script>
 <script src="league-rosters.js?v=1"></script>
 <script src="budget-history.js?v=1"></script>
 <script src="budgets.js?v=2"></script>
-<script src="outgoing.js?v=1"></script>
-<script src="calendar.js?v=12"></script>
+<script src="outgoing.js?v=2"></script>
+<script src="team-sheet.js?v=1"></script>
+<script src="calendar.js?v=13"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="market-values.js?v=5"></script>
 <script src="transfer-history.js?v=2"></script>
 <script src="transfer-market.js?v=9"></script>
 <script src="negotiation-model.js?v=1"></script>
-<script src="negotiations.js?v=1"></script>
+<script src="negotiations.js?v=2"></script>
 </html>
