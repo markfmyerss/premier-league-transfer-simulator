@@ -391,14 +391,10 @@ function updateTransfers() {
   const window = activeTransferWindow();
   const open = window !== null;
   document.querySelector("#window-link").hidden = !open;
-  document.querySelector("#target").hidden = !open || signed;
   document.querySelector("#window-status").textContent = open
     ? (window === "summer" ? "Summer" : "January") + " window open · " + budgetLabel(budget) + " available"
     : "Transfer window closed. January deals are available from 1 January to 1 February.";
   document.querySelector("#negotiation-budget").textContent = "Transfer budget · " + budgetLabel(budget);
-  offer.hidden = !open || signed;
-  if (!open) outcome.textContent = "Negotiations open during a transfer window.";
-  else if (!signed && outcome.textContent === "Negotiations open during a transfer window.") outcome.textContent = "";
   updateOutgoingWindow(window);
 }
 

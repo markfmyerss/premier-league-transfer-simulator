@@ -68,7 +68,7 @@ function marketCard(player) {
   const name = document.createElement("strong");
   name.textContent = player.name;
   const meta = document.createElement("small");
-  meta.textContent = player.club + " · " + (positions[player.position] ?? "Position unavailable");
+  meta.textContent = (typeof signedMarketPlayer === "function" && signedMarketPlayer(player) ? united : player.club) + " · " + (positions[player.position] ?? "Position unavailable");
   const value = document.createElement("small");
   value.dataset.marketValue = player.marketId;
   value.textContent = marketValueText(player);
@@ -97,6 +97,7 @@ for (const club of Object.keys(leagueRosters).sort((a,b) => a.localeCompare(b)))
 function renderMarket() {
   const terms = normalize(marketQuery.value).trim().split(/\s+/).filter(Boolean);
   const matches = marketPlayers.filter(player =>
+    (typeof signedMarketPlayer !== "function" || !signedMarketPlayer(player)) &&
     (!marketClub.value || player.club === marketClub.value)
     && (!marketPosition.value || player.position === marketPosition.value)
     && terms.every(term => normalize(player.name + " " + player.club).includes(term)));
@@ -126,9 +127,15 @@ function renderMarketProfile() {
   renderContractFacts(player);
   const actions = document.querySelector("#profile-shortlist");
   actions.replaceChildren(...(player && player.club !== united ? [shortlistButton(player)] : []));
+  const signed = player && typeof signedMarketPlayer === "function" && signedMarketPlayer(player);
+  const available = player && player.club !== united && !signed;
+  const negotiate = document.querySelector("#player-negotiate");
+  negotiate.hidden = !available || !activeTransferWindow();
+  if (available) negotiate.href = "#negotiate/" + player.marketId;
   document.querySelector("#player-market-status").textContent = !player ? ""
+    : signed ? "Signed by Manchester United in this save."
     : player.club === united ? "Already at Manchester United."
-    : "Real-player offers are pending. This profile uses the imported roster snapshot.";
+    : activeTransferWindow() ? "" : "Offers open during the next transfer window.";
 }
 
 for (const control of [marketQuery, marketClub, marketPosition]) {

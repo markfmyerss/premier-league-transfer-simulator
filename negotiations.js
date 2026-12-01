@@ -1,0 +1,147 @@
+const negotiatedSignings = new Map();
+const negotiationTitle = document.querySelector("#negotiation-title");
+const negotiationContext = document.querySelector("#negotiation-context");
+const offerPreset = document.querySelector("#offer-preset");
+const customFee = document.querySelector("#fee");
+const counterButton = document.querySelector("#use-counter");
+const negotiationLog = document.querySelector("#incoming-log");
+let negotiation;
+let negotiationRequest = 0;
+let sellerCounter = 0;
+const feeLabel = pounds => new Intl.NumberFormat("en-GB",{
+  style:"currency",currency:"GBP",maximumFractionDigits:0,
+}).format(pounds);
+
+function signedMarketPlayer(player) {
+  return negotiatedSignings.has(player.marketId);
+}
+
+function updateNegotiationControls() {
+  const isCustom = offerPreset.value === "custom";
+  document.querySelector("#custom-fee").hidden = !isCustom;
+  customFee.disabled = !isCustom;
+}
+
+offerPreset.addEventListener("change", updateNegotiationControls);
+counterButton.addEventListener("click", () => {
+  if (!sellerCounter) return;
+  offerPreset.value = "custom";
+  customFee.value = sellerCounter / 1e6;
+  updateNegotiationControls();
+  customFee.focus();
+});
+
+function calculatePlayerAge(birthDate, today) {
+  if (!validContractDate(birthDate)) return null;
+  const age = Number(today.slice(0,4)) - Number(birthDate.slice(0,4));
+  return age - Number(today.slice(5) < birthDate.slice(5));
+}
+
+function negotiationDate(window) {
+  // The summer phase follows the final match, so use July for contract urgency.
+  return window === "summer" ? "2027-07-01" : iso(simulationDate);
+}
+
+async function openNegotiation(id) {
+  const request = ++negotiationRequest;
+  negotiation = null;
+  sellerCounter = 0;
+  offer.hidden = true;
+  counterButton.hidden = true;
+  negotiationContext.textContent = "";
+  outcome.textContent = "";
+  const player = marketPlayers.find(entry => entry.marketId === id);
+  negotiationTitle.textContent = player ? "Negotiate for " + player.name : "Negotiate a transfer";
+  const window = activeTransferWindow();
+  if (!player || player.club === united || signedMarketPlayer(player) || !window) {
+    outcome.textContent = !window ? "Negotiations open during a transfer window."
+      : "This player is unavailable. Return to Transfers to choose another.";
+    return;
+  }
+
+  outcome.textContent = "Preparing offer options…";
+  await loadMarketValues();
+  if (request !== negotiationRequest || location.hash !== "#negotiate/" + id) return;
+  const euroValue = playerMarketValueEur(player);
+  const marketValue = transferOfferFee(euroValue ? euroValue * poundsPerEuro : estimateWeeklyWageGbp(player) * 52 * 3, 1);
+  const today = negotiationDate(window);
+  const facts = lookupPlayerMarketData(player, marketNegotiationFacts);
+  const contractEnd = lookupPlayerMarketData(player, marketContractDates);
+  const daysRemaining = contractEnd
+    ? (Date.parse(contractEnd) - Date.parse(today)) / 86400000 : null;
+  const terms = sellerTerms({
+    marketValue,daysRemaining,age:calculatePlayerAge(facts?.birthDate,today),
+    playingShare:facts?.playingShare ?? null,
+  });
+  const fees = {
+    market:marketValue,
+    below:transferOfferFee(marketValue,0.775),
+    above:transferOfferFee(marketValue,1.225),
+  };
+  negotiation = {player,window,terms,fees};
+  negotiationContext.textContent = player.club + " · " + (euroValue ? "Market value" : "Estimated fee baseline")
+    + " " + feeLabel(marketValue);
+  for (const [preset,label] of Object.entries({market:"Market value", below:"Below market (−22.5%)", above:"Above market (+22.5%)"})) {
+    document.querySelector("#offer-" + preset).textContent = label + " · " + feeLabel(fees[preset]);
+  }
+  offerPreset.value = "market";
+  customFee.value = "";
+  outcome.textContent = "";
+  updateNegotiationControls();
+  offer.hidden = false;
+}
+
+offer.addEventListener("submit", event => {
+  event.preventDefault();
+  if (!negotiation || activeTransferWindow() !== negotiation.window) return;
+  const {player,terms,fees} = negotiation;
+  const amount = offerPreset.value === "custom"
+    ? Math.round(customFee.valueAsNumber * 1e6) : fees[offerPreset.value];
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    outcome.textContent = "Enter a fee greater than zero.";
+    return;
+  }
+  if (amount > Math.round(budget * 1e6)) {
+    outcome.textContent = "That offer exceeds your remaining transfer budget.";
+    return;
+  }
+  if (amount < terms.minimum) {
+    sellerCounter = terms.minimum;
+    counterButton.hidden = false;
+    outcome.textContent = player.club + " countered at " + feeLabel(sellerCounter) + ". "
+      + (terms.reasons[0] ?? "They want a fee closer to the player’s market value.")
+      + (sellerCounter > Math.round(budget * 1e6) ? " The counter is above your budget." : "");
+    return;
+  }
+
+  const seller = leagueRosters[player.club];
+  const index = seller?.findIndex(entry => entry.name === player.name) ?? -1;
+  if (index < 0 || signedMarketPlayer(player)) return;
+  seller.splice(index,1);
+  signed = true;
+  budget = (Math.round(budget * 1e6) - amount) / 1e6;
+  snapshot.players.push({
+    id:"market-signing-" + player.marketId,name:player.name,position:player.position,
+    currentClubId:"manchester-united",registration:{category:"pending",homegrown:null},
+  });
+  negotiatedSignings.set(player.marketId, {player,fee:amount});
+  const item = document.createElement("li");
+  item.textContent = player.name + " · Signed from " + player.club + " · " + feeLabel(amount);
+  negotiationLog.append(item);
+  negotiation = null;
+  outcome.textContent = "Deal accepted. " + player.name + " joins United for " + feeLabel(amount) + ".";
+  counterButton.hidden = true;
+  offer.hidden = true;
+  renderBudgetSettings();
+  renderMarket();
+  renderShortlist();
+  render();
+  showDate();
+});
+
+window.addEventListener("hashchange", () => {
+  const [page,id] = location.hash.slice(1).split("/");
+  if (page === "negotiate") openNegotiation(id);
+});
+const [initialPage,initialId] = location.hash.slice(1).split("/");
+if (initialPage === "negotiate") openNegotiation(initialId);

@@ -4,6 +4,7 @@ const poundsPerEuro = 0.83490;
 const marketValues = new Map();
 const marketPlayerIds = new Map();
 const marketContractDates = new Map();
+const marketNegotiationFacts = new Map();
 let marketValueState = "idle";
 
 function valuationKey(value) {
@@ -24,14 +25,19 @@ function valuationClub(name) {
 function indexValuations(rows) {
   marketPlayerIds.clear();
   marketContractDates.clear();
+  marketNegotiationFacts.clear();
   const index = new Map();
   for (const row of rows) {
     const amount = Number(row.market_value_eur);
     if (!row.team) continue;
+    const weeks = Number(row.gws_played);
+    const minutes = Number(row.season_minutes);
+    const facts = {birthDate:row.date_of_birth, playingShare:weeks > 0 && row.season_minutes && minutes >= 0 ? Math.min(1, minutes / (90 * weeks)) : null};
     for (const name of [row.full_name, row.known_name, row.tm_name, row.web_name, row.first_name + " " + row.second_name]) {
       const cleanName = valuationKey(name);
       if (!cleanName) continue;
       const key = valuationClub(row.team) + ":" + cleanName;
+      marketNegotiationFacts.set(key, marketNegotiationFacts.has(key) && marketNegotiationFacts.get(key) !== facts ? null : facts);
       if (/^\d+(?:\.0+)?$/.test(row.tm_id)) {
         const id = String(Number(row.tm_id));
         marketPlayerIds.set(key, marketPlayerIds.has(key) && marketPlayerIds.get(key) !== id ? null : id);
