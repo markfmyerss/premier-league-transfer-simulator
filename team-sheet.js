@@ -20,9 +20,24 @@ const firstReserve = 20;
 let chosenFormation = "4-2-3-1";
 let teamOrder = [];
 let selectedSlot = null;
+const teamSheetStorage = "pl-transfer-simulator:manchester-united:team-sheet:v1";
+function readSavedTeamSheet() {
+  try {
+    const value = JSON.parse(localStorage.getItem(teamSheetStorage) ?? "null");
+    if (value && Object.hasOwn(formations,value.formation) && Array.isArray(value.order)
+      && value.order.every(id => id === null || typeof id === "string")
+      && new Set(value.order.filter(Boolean)).size === value.order.filter(Boolean).length) return value;
+  } catch {}
+  return {formation:"4-2-3-1",order:[]};
+}
+let savedTeamSheet = readSavedTeamSheet();
+chosenFormation = savedTeamSheet.formation;
+teamOrder = savedTeamSheet.order.slice();
 
 const formationControl = document.querySelector("#formation");
 const sheetStatus = document.querySelector("#sheet-status");
+const saveSheet = document.querySelector("#save-sheet");
+formationControl.value = chosenFormation;
 const availableTeam = () => new Map(unitedPlayers().map(player => [player.id,player]));
 
 function lineupForRoles(pool, roles) {
@@ -34,29 +49,40 @@ function lineupForRoles(pool, roles) {
   return picked.map(player => player ?? available.shift() ?? null);
 }
 
-function reconcileTeamOrder() {
-  const roster = availableTeam();
-  const roles = formations[chosenFormation].lines.flat();
-  if (!teamOrder.length) {
+function reconciledOrder(order, formation, roster) {
+  const roles = formations[formation].lines.flat();
+  if (!order.length) {
     const priority = [...defaultOrder.map(id => roster.get(id)).filter(Boolean),
       ...[...roster.values()].filter(player => !defaultOrder.includes(player.id))];
     const xi = lineupForRoles(priority, roles).filter(Boolean).map(player => player.id);
-    teamOrder = [...xi, ...priority.map(player => player.id).filter(id => !xi.includes(id))];
+    order = [...xi, ...priority.map(player => player.id).filter(id => !xi.includes(id))];
   }
-  teamOrder = teamOrder.map(id => roster.has(id) ? id : null);
-  const extras = [...roster.keys()].filter(id => !teamOrder.includes(id));
-  teamOrder.push(...extras);
-  while (teamOrder.length < firstReserve) teamOrder.push(null);
+  order = order.map(id => roster.has(id) ? id : null);
+  const extras = [...roster.keys()].filter(id => !order.includes(id));
+  order.push(...extras);
+  while (order.length < firstReserve) order.push(null);
   for (let index = 0; index < firstReserve; index++) {
-    if (teamOrder[index]) continue;
+    if (order[index]) continue;
     const start = index < firstBench ? firstBench : firstReserve;
-    const source = index < firstBench ? teamOrder.findIndex((id, at) =>
+    const source = index < firstBench ? order.findIndex((id, at) =>
       at >= start && roster.get(id)?.position === slotPosition[roles[index]]) : -1;
-    const replacement = source >= 0 ? source : teamOrder.findIndex((id, at) => at >= start && id);
-    if (replacement >= 0) [teamOrder[index],teamOrder[replacement]] = [teamOrder[replacement],null];
+    const replacement = source >= 0 ? source : order.findIndex((id, at) => at >= start && id);
+    if (replacement >= 0) [order[index],order[replacement]] = [order[replacement],null];
   }
-  teamOrder = [...teamOrder.slice(0,firstReserve), ...teamOrder.slice(firstReserve).filter(Boolean)];
+  order = [...order.slice(0,firstReserve), ...order.slice(firstReserve).filter(Boolean)];
+  return order;
+}
+
+function reconcileTeamOrder() {
+  const roster = availableTeam();
+  teamOrder = reconciledOrder(teamOrder,chosenFormation,roster);
   return roster;
+}
+
+function updateSaveButton(roster) {
+  const savedOrder = reconciledOrder(savedTeamSheet.order,savedTeamSheet.formation,roster);
+  saveSheet.disabled = chosenFormation === savedTeamSheet.formation
+    && teamOrder.length === savedOrder.length && teamOrder.every((id,index) => id === savedOrder[index]);
 }
 
 function changeFormation(next) {
@@ -66,7 +92,7 @@ function changeFormation(next) {
   chosenFormation = next;
   teamOrder.splice(0,firstBench,...lineupForRoles(previous, formations[next].lines.flat()).map(p => p?.id ?? null));
   selectedSlot = null;
-  sheetStatus.textContent = next + " selected for the next match.";
+  sheetStatus.textContent = next + " selected. Save lineup to apply it.";
   renderTeamSheet();
 }
 
@@ -89,8 +115,8 @@ function swapSelection(index) {
     }
     [teamOrder[previous],teamOrder[index]] = [teamOrder[index],teamOrder[previous]];
     selectedSlot = null;
-    sheetStatus.textContent = second ? first.name + " swapped with " + second.name + "."
-      : first.name + " moved to the bench.";
+    sheetStatus.textContent = (second ? first.name + " swapped with " + second.name + "."
+      : first.name + " moved to the bench.") + " Save lineup to apply.";
   }
   renderTeamSheet();
   document.querySelector('[data-sheet-slot="' + index + '"]')?.focus();
@@ -118,6 +144,7 @@ function teamPlayerButton(index, player, role) {
 
 function renderTeamSheet() {
   const roster = reconcileTeamOrder();
+  updateSaveButton(roster);
   if (selectedSlot !== null && !teamOrder[selectedSlot]) selectedSlot = null;
   const shape = formations[chosenFormation];
   let index = 0;
@@ -158,15 +185,17 @@ function renderTeamSheet() {
 }
 
 function unitedMatchPlan() {
-  const roster = reconcileTeamOrder();
-  const lineup = teamOrder.slice(0,firstBench).map(id => roster.get(id));
-  const bench = teamOrder.slice(firstBench,firstReserve).map(id => roster.get(id)).filter(Boolean);
-  const shape = formations[chosenFormation];
+  const roster = availableTeam();
+  const {formation,order} = savedTeamSheet;
+  const applied = reconciledOrder(order,formation,roster);
+  const lineup = applied.slice(0,firstBench).map(id => roster.get(id));
+  const bench = applied.slice(firstBench,firstReserve).map(id => roster.get(id)).filter(Boolean);
+  const shape = formations[formation];
   const roles = shape.lines.flat();
   const mismatches = lineup.filter((player,index) => player?.position !== slotPosition[roles[index]]).length;
   const keeper = lineup[roles.indexOf("GK")];
   const strength = lineup.reduce((sum,player) => sum + (player?.impact ?? startingPlayerImpact[player?.id] ?? 0.94),0) / 11;
-  return {lineup,bench,formation:chosenFormation,roles,
+  return {lineup,bench,formation,roles,
     attack:shape.attack * strength * (1 - 0.025 * mismatches),
     defence:shape.defence / strength * (1 + 0.025 * mismatches + (keeper?.position === "GK" ? 0 : 0.18))};
 }
@@ -186,12 +215,27 @@ function makeUnitedSubstitutions(match) {
   }
 }
 
+saveSheet.addEventListener("click", () => {
+  if (saveSheet.disabled) return;
+  reconcileTeamOrder();
+  savedTeamSheet = {formation:chosenFormation,order:teamOrder.slice()};
+  let status = "Lineup saved for the next kick-off.";
+  try {
+    localStorage.setItem(teamSheetStorage, JSON.stringify(savedTeamSheet));
+  } catch {
+    status += " Browser storage is unavailable, so it will last for this session.";
+  }
+  selectedSlot = null;
+  sheetStatus.textContent = status;
+  renderTeamSheet();
+});
+
 formationControl.addEventListener("change", () => changeFormation(formationControl.value));
 document.querySelector("#reset-sheet").addEventListener("click", () => {
   chosenFormation = "4-2-3-1";
   formationControl.value = chosenFormation;
   teamOrder = [];
   selectedSlot = null;
-  sheetStatus.textContent = "Default team sheet restored.";
+  sheetStatus.textContent = "Default lineup loaded as a draft. Save lineup to apply it.";
   renderTeamSheet();
 });

@@ -73,8 +73,8 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 </section>
 <section id="view-squad" class="panel stack united-sheet" aria-labelledby="squad-title" hidden>
 <div class="sheet-heading"><div><p class="sheet-club">Manchester United</p><h2 id="squad-title">Team sheet</h2></div>
-<div class="sheet-tools"><label>Formation <select id="formation"><option>4-2-3-1</option><option>4-3-3</option><option>4-4-2</option><option>3-4-2-1</option><option>5-3-2</option></select></label><button type="button" id="reset-sheet">Reset line-up</button></div></div>
-<p id="sheet-status" role="status">Select two players to swap their places. Changes apply from the next kick-off.</p>
+<div class="sheet-tools"><label>Formation <select id="formation"><option>4-2-3-1</option><option>4-3-3</option><option>4-4-2</option><option>3-4-2-1</option><option>5-3-2</option></select></label><button type="button" id="reset-sheet">Reset lineup</button><button type="button" class="primary" id="save-sheet" disabled>Save lineup</button></div></div>
+<p id="sheet-status" role="status">Select two players to swap, then save the lineup to use it at the next kick-off.</p>
 <div class="sheet-layout"><section class="stack" aria-label="Starting eleven">
 <h3>Starting XI</h3><div id="pitch-lineup" class="sheet-pitch"></div>
 </section>
@@ -176,7 +176,7 @@ let budget;
 <script src="budget-history.js?v=1"></script>
 <script src="budgets.js?v=2"></script>
 <script src="outgoing.js?v=2"></script>
-<script src="team-sheet.js?v=1"></script>
+<script src="team-sheet.js?v=2"></script>
 <script src="calendar.js?v=13"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="market-values.js?v=5"></script>
