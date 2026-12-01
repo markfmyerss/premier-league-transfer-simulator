@@ -73,7 +73,7 @@ function marketValueText(player) {
   const eur = playerMarketValueEur(player);
   if (!eur) return "Market value unavailable";
   return new Intl.NumberFormat("en-GB", {
-    style:"currency", currency:"GBP", notation:"compact", maximumFractionDigits:2,
+    style:"currency", currency:"GBP", notation:"compact", maximumFractionDigits:0,
   }).format(eur * poundsPerEuro);
 }
 
