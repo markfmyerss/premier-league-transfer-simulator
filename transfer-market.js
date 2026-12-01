@@ -69,7 +69,10 @@ function marketCard(player) {
   name.textContent = player.name;
   const meta = document.createElement("small");
   meta.textContent = player.club + " · " + (positions[player.position] ?? "Position unavailable");
-  link.append(name, meta);
+  const value = document.createElement("small");
+  value.dataset.marketValue = player.marketId;
+  value.textContent = marketValueText(player);
+  link.append(name, meta, value);
   card.append(link);
   if (player.club !== united) card.append(shortlistButton(player));
   return card;
@@ -109,12 +112,16 @@ function renderMarket() {
 
 function renderMarketProfile() {
   const [view, id] = location.hash.slice(1).split("/");
+  if (["transfers", "shortlist", "player"].includes(view)) loadMarketValues();
   if (view === "shortlist") renderShortlist();
   if (view !== "player") return;
   const player = marketPlayers.find(entry => entry.marketId === id);
   document.querySelector("#player-title").textContent = player?.name ?? "Player unavailable";
   document.querySelector("#player-details").textContent = player
     ? player.club + " · " + (positions[player.position] ?? "Position unavailable") : "";
+  const value = document.querySelector("#profile-market-value");
+  value.dataset.marketValue = player?.marketId ?? "";
+  value.textContent = player ? marketValueText(player) : "Unavailable";
   const actions = document.querySelector("#profile-shortlist");
   actions.replaceChildren(...(player && player.club !== united ? [shortlistButton(player)] : []));
   document.querySelector("#player-market-status").textContent = !player ? ""

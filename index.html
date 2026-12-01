@@ -75,10 +75,10 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <label>Club <select id="market-club"><option value="">All clubs</option></select></label>
 <label>Position <select id="market-position"><option value="">All positions</option><option value="GK">Goalkeeper</option><option value="DEF">Defender</option><option value="MID">Midfielder</option><option value="FWD">Forward</option></select></label>
 </div>
-<p class="source">Listed U21s without a Premier League appearance through matchweek <span id="market-appearance-week">12</span> are excluded where records could be matched. <a href="https://statcaddie.co.uk/leagues/premier-league/players">League appearances</a></p><p id="market-count" role="status"></p>
+<p class="source">Listed U21s without a Premier League appearance through matchweek <span id="market-appearance-week">12</span> are excluded where records could be matched. <a href="https://statcaddie.co.uk/leagues/premier-league/players">League appearances</a></p><p id="valuation-status" class="source" role="status" hidden></p><p id="market-count" role="status"></p>
 <div id="market-results" class="market-results"></div>
 <div class="toolbar"><button type="button" id="market-prev">Previous results</button><button type="button" id="market-next">Next results</button></div>
-<p class="source">First-team roster snapshot from <a href="https://github.com/florentfougeres/OpenFootballBase-Data/releases/tag/data-1.29.1">OpenFootballBase</a> (Wikipedia contributors, CC BY-SA 4.0; Wikidata, CC0). See the <a href="https://www.premierleague.com/en/news/4706139/see-all-the-202627-premier-league-squad-lists">official Premier League registration lists</a> for senior and U21 eligibility.</p>
+<p class="source">Market values are Transfermarkt estimates via <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a>, converted with the <a href="https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/11/20261130.pdf">30 November ECB rate</a>. First-team roster snapshot from <a href="https://github.com/florentfougeres/OpenFootballBase-Data/releases/tag/data-1.29.1">OpenFootballBase</a> (Wikipedia contributors, CC BY-SA 4.0; Wikidata, CC0). See the <a href="https://www.premierleague.com/en/news/4706139/see-all-the-202627-premier-league-squad-lists">official Premier League registration lists</a> for senior and U21 eligibility.</p>
 <div id="target" class="stack" hidden><h3>Practice negotiation</h3><p>Centre-forward · Northbridge FC · Demo player</p><div><a class="button primary" href="#negotiate">Negotiate transfer</a></div></div>
 </section>
 <section id="view-shortlist" class="panel stack" aria-labelledby="shortlist-title" hidden>
@@ -89,7 +89,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <section id="view-player" class="panel stack" aria-labelledby="player-title" hidden>
 <div><a href="#transfers">Back to player search</a></div>
 <div class="player-title-row"><h2 id="player-title">Player profile</h2><div id="profile-shortlist"></div></div>
-<p id="player-details"></p>
+<p id="player-details"></p><p>Estimated market value · <strong id="profile-market-value"></strong></p>
 <p id="player-market-status"></p>
 </section>
 <section id="view-negotiate" class="panel stack" aria-labelledby="negotiation-title" hidden>
@@ -175,5 +175,6 @@ render();
 <script src="league-rosters.js?v=1"></script>
 <script src="calendar.js?v=9"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
-<script src="transfer-market.js?v=5"></script>
+<script src="market-values.js?v=1"></script>
+<script src="transfer-market.js?v=6"></script>
 </html>
