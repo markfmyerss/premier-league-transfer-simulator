@@ -336,8 +336,9 @@ function renderCalendar() {
 
 function showDate() {
   month = new Date(Date.UTC(simulationDate.getUTCFullYear(), simulationDate.getUTCMonth(), 1));
-  state.textContent = format({day:"numeric",month:"long",year:"numeric"}).format(simulationDate)
-    + " · " + budgetLabel(budget) + (atEnd ? " summer transfer budget" : " January transfer budget");
+  state.textContent = format({day:"numeric",month:"long",year:"numeric"}).format(simulationDate);
+  document.querySelector("#calendar-budget").textContent =
+    (atEnd ? "Summer" : "January") + " transfer budget · " + budgetLabel(budget);
   renderCalendar();
   updateTransfers();
 }
@@ -432,6 +433,7 @@ function tick() {
     return false;
   }
   simulationDate.setUTCDate(simulationDate.getUTCDate() + 1);
+  live.textContent = "";
   showDate();
   const date = iso(simulationDate);
   queueMatchday(date);
