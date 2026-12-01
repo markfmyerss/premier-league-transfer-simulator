@@ -38,8 +38,9 @@ function renderBudgetSettings() {
   budgetMode.disabled = locked;
   document.querySelector("#save-budget").disabled = locked;
   document.querySelector("#active-budget-plan").textContent =
-    (budgetPlan.mode === "realistic" ? "Realistic" : "Custom")
-    + " · January " + budgetLabel(budgetPlan.january) + " · Summer " + budgetLabel(budgetPlan.summer);
+    (budgetPlan.mode === "realistic" ? "Realistic" : "Custom") + " starting budgets";
+  document.querySelector("#united-january-budget").textContent = budgetLabel(budgetPlan.january);
+  document.querySelector("#united-summer-budget").textContent = budgetLabel(budgetPlan.summer);
   if (locked) budgetMessage.textContent = "Budget settings are locked after your first completed deal.";
 }
 
@@ -65,20 +66,74 @@ budgetForm.addEventListener("submit", event => {
   budgetMessage.textContent = "Budget settings applied.";
 });
 
+const budgetColumns = [...document.querySelectorAll("[data-budget-sort]")];
+const budgetMaximum = {
+  january:Math.max(...[...clubBudgets.values()].map(plan => plan.january)),
+  summer:Math.max(...[...clubBudgets.values()].map(plan => plan.summer)),
+};
+let budgetSort = {key:"club", direction:1};
+
+function renderClubBudgets() {
+  const {key, direction} = budgetSort;
+  const entries = [...clubBudgets].sort(([clubA, planA], [clubB, planB]) => {
+    const byName = clubA.localeCompare(clubB, "en-GB");
+    if (key === "club") return direction * byName;
+    return direction * (planA[key] - planB[key]) || byName;
+  });
+
+  document.querySelector("#club-budgets").replaceChildren(...entries.map(([club, plan]) => {
+    const row = document.createElement("tr");
+    if (club === "Manchester United") row.className = "united";
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.append(labeledClub(club));
+    row.append(name);
+
+    for (const window of ["january", "summer"]) {
+      const cell = row.insertCell();
+      cell.className = "budget-window " + window;
+      const amount = document.createElement("strong");
+      amount.textContent = budgetLabel(plan[window]);
+      const track = document.createElement("span");
+      track.className = "budget-track";
+      track.setAttribute("aria-hidden", "true");
+      const bar = document.createElement("span");
+      bar.style.width = (plan[window] / budgetMaximum[window] * 100) + "%";
+      track.append(bar);
+      cell.append(amount, track);
+    }
+
+    const balance = row.insertCell();
+    const amount = Math.round(Math.abs(plan.summerBalance));
+    const spent = plan.summerBalance < 0;
+    balance.className = "budget-balance " + (amount === 0 ? "" : spent ? "spent" : "sales");
+    balance.textContent = amount === 0 ? "£0m net" : budgetLabel(amount) + (spent ? " net spent" : " net sales");
+    return row;
+  }));
+
+  for (const header of budgetColumns) {
+    if (header.dataset.budgetSort === key) {
+      header.setAttribute("aria-sort", direction === 1 ? "ascending" : "descending");
+    } else {
+      header.removeAttribute("aria-sort");
+    }
+  }
+}
+
+for (const header of budgetColumns) {
+  header.querySelector("button").addEventListener("click", () => {
+    const key = header.dataset.budgetSort;
+    const direction = key === budgetSort.key ? -budgetSort.direction : key === "club" ? 1 : -1;
+    budgetSort = {key, direction};
+    renderClubBudgets();
+  });
+}
+
 function initializeBudgets() {
   const unitedBudget = clubBudgets.get("Manchester United");
   budget = unitedBudget.january;
   januaryInput.value = unitedBudget.january;
   summerInput.value = unitedBudget.summer;
-  const table = document.querySelector("#club-budgets");
-  table.replaceChildren(...[...clubBudgets].sort(([a],[b]) => a.localeCompare(b)).map(([club, plan]) => {
-    const row = document.createElement("tr");
-    if (club === "Manchester United") row.className = "united";
-    const balance = budgetLabel(Math.round(Math.abs(plan.summerBalance))) + (plan.summerBalance < 0 ? " net spent" : " net sales");
-    for (const value of [club,budgetLabel(plan.january),budgetLabel(plan.summer),balance]) {
-      row.insertCell().textContent = value;
-    }
-    return row;
-  }));
+  renderClubBudgets();
   renderBudgetSettings();
 }

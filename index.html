@@ -90,6 +90,38 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
   filter:drop-shadow(1px 0 0 #fff5e9) drop-shadow(-1px 0 0 #fff5e9)
     drop-shadow(0 1px 0 #fff5e9) drop-shadow(0 -1px 0 #fff5e9) drop-shadow(0 2px 2px #29001180);
 }
+#view-budgets { --budget-january:#72e5d0; --budget-summer:#f7c575; }
+.budget-overview { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+.budget-overview article { padding:clamp(.7rem,2vw,1.2rem); border:1px solid var(--line); border-radius:.85rem; background:linear-gradient(120deg,#101e32,#154047); border-top:3px solid var(--budget-january); }
+.budget-overview article + article { background:linear-gradient(120deg,#101e32,#493321); border-top-color:var(--budget-summer); }
+.budget-overview h4 { margin:0; font-size:.9rem; color:#e5ecf7; }
+.budget-overview strong { display:block; font-size:clamp(1.4rem,4.5vw,2.75rem); line-height:1.25; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.budget-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.2rem 1rem; }
+.budget-heading :is(h3,p), #budget-message:empty { margin:0; }
+.budget-scroll { overflow:auto; border:1px solid var(--line); border-radius:.85rem; }
+.budget-table { min-width:38rem; background:#101c30; }
+.budget-table :is(th,td) { padding:.65rem clamp(.65rem,1.8vw,1.2rem); }
+.budget-table thead { background:#233955; }
+.budget-table thead button { font:inherit; white-space:nowrap; background:transparent; padding:.2rem 0; border:0; color:#eff5ff; }
+.budget-table thead button:hover { text-decoration:underline; }
+.budget-table th[data-budget-sort] button::after { content:"↕" / ""; margin-left:.4em; color:#bfd0e6; }
+.budget-table th[aria-sort="ascending"] button::after { content:"↑" / ""; color:white; }
+.budget-table th[aria-sort="descending"] button::after { content:"↓" / ""; color:white; }
+.budget-table :is(button,.club-label) { vertical-align:middle; }
+.budget-table .club-label img { width:1.6rem; height:1.6rem; object-fit:contain; }
+.budget-table tbody tr:nth-child(even) { background:#162740; }
+.budget-table tbody tr:hover { background:#213650; }
+.budget-table tbody tr.united { background:#3b263f; }
+.budget-table tbody tr.united th { box-shadow:inset 3px 0 var(--accent); }
+.budget-table tbody tr:last-child > * { border-bottom:0; }
+.budget-window { min-width:7rem; font-variant-numeric:tabular-nums; }
+.budget-track { display:block; height:.3rem; margin-top:.3rem; border-radius:1rem; background:#ffffff22; }
+.budget-track span { display:block; height:100%; border-radius:inherit; background:var(--budget-january); }
+.budget-window.summer .budget-track span { background:var(--budget-summer); }
+.budget-balance { white-space:nowrap; font-size:.875rem; font-variant-numeric:tabular-nums; }
+.budget-balance.spent { color:#ffc1b5; }
+.budget-balance.sales { color:#a3efc6; }
+.budget-method summary { cursor:pointer; }
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
@@ -146,7 +178,11 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <section id="view-budgets" class="panel stack" aria-labelledby="budgets-title" hidden>
 <div><a href="#transfers">Back to transfers</a></div>
 <h2 id="budgets-title">Transfer budgets</h2>
-<p id="active-budget-plan"></p>
+<div class="budget-heading"><h3>Manchester United</h3><p class="source" id="active-budget-plan"></p></div>
+<div class="budget-overview" aria-label="Manchester United starting budgets">
+<article><h4>January 2027</h4><strong id="united-january-budget"></strong></article>
+<article><h4>Summer 2027</h4><strong id="united-summer-budget"></strong></article>
+</div>
 <form id="budget-form" class="stack">
 <label>Manchester United budget mode <select id="budget-mode"><option value="realistic">Realistic</option><option value="custom">Custom</option></select></label>
 <div id="custom-budgets" class="controls" hidden>
@@ -156,10 +192,19 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <div><button class="primary" type="submit" id="save-budget">Apply budget</button></div>
 <p id="budget-message" role="status"></p>
 </form>
-<h3>Realistic budgets by club</h3>
+<div class="budget-heading"><h3 id="league-budget-title">Realistic budgets by club</h3><p class="source">Select a column to sort</p></div>
+<div class="budget-scroll" role="region" aria-labelledby="league-budget-title" tabindex="0">
+<table class="budget-table" aria-labelledby="league-budget-title"><thead><tr>
+<th scope="col" data-budget-sort="club" aria-sort="ascending"><button type="button">Club</button></th>
+<th scope="col" data-budget-sort="january"><button type="button">January 2027</button></th>
+<th scope="col" data-budget-sort="summer"><button type="button">Summer 2027</button></th>
+<th scope="col" data-budget-sort="summerBalance"><button type="button">Summer 2026 balance</button></th>
+</tr></thead><tbody id="club-budgets"></tbody></table>
+</div>
+<details class="budget-method"><summary>How budgets are calculated</summary>
 <p>Summer blends 75% of the FC 27 starting budget with 25% of the squad-value estimate. January blends 70% of the history-based preset with 30% of the squad-value estimate, using last season’s position. It then adjusts for reported net spending in summer 2026.</p>
-<div style="overflow:auto"><table><thead><tr><th scope="col">Club</th><th scope="col">January</th><th scope="col">Summer</th><th scope="col">Summer 2026 balance</th></tr></thead><tbody id="club-budgets"></tbody></table></div>
 <p class="source">January applies 10% of the summer balance, with a £5m minimum, a maximum 50% reduction and a maximum 25% increase. <a href="https://football-finance.com/premier-league-transfer-income-and-expenditure-in-2026-27/" target="_blank" rel="noopener noreferrer">Summer balances</a> · <a href="https://fifauteam.com/transfer-budget-list-fc-27-career-mode/" target="_blank" rel="noopener noreferrer">FC 27 starting budgets</a> · <a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener noreferrer">January transfer history</a> · <a href="https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/11/20261130.pdf" target="_blank" rel="noopener noreferrer">ECB reference exchange rate</a></p>
+</details>
 </section>
 <section id="view-shortlist" class="panel stack" aria-labelledby="shortlist-title" hidden>
 <div class="toolbar"><h2 id="shortlist-title" tabindex="-1">My shortlist</h2><a class="button" href="#transfers">Browse players</a></div>
@@ -221,7 +266,7 @@ let budget;
 <script src="league-rosters.js?v=1"></script>
 <script src="market-values.js?v=5"></script>
 <script src="budget-history.js?v=3"></script>
-<script src="budgets.js?v=4"></script>
+<script src="budgets.js?v=5"></script>
 <script src="outgoing.js?v=2"></script>
 <script src="team-sheet.js?v=2"></script>
 <script src="club-branding.js?v=3"></script>
