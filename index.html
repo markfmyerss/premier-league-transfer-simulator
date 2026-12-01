@@ -34,7 +34,7 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .matchcard[data-result="Loss"]{background:linear-gradient(155deg,#683148,#322337);border-color:#d8738c}
 .matchcard.is-live{border-color:#ff939b;box-shadow:inset 0 0 0 1px #ff939b}.matchcard.is-live small{color:#ffc1c7}
 @media(max-width:500px){.matchdays{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#standings tr.united{background:#573045;font-weight:700}#goal-events:empty{display:none}#goal-events{padding-left:1.4rem;margin:.65rem 0}#match-players table{max-width:30rem}#league-ticker{color:#c4dcff;font-variant-numeric:tabular-nums}</style>
+#standings tr.united{background:#573045;font-weight:700}#goal-events:empty{display:none}#goal-events{padding-left:1.4rem;margin:.65rem 0}#match-players table{max-width:30rem}#league-ticker{color:#c4dcff;font-variant-numeric:tabular-nums}#league-results a{color:#c4dcff}#report-lineups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}#report-lineups caption{color:var(--text);font-weight:700}</style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">MU</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
 <header><div class="hero-inner"><h1>Manchester United</h1><p>Premier League · 2026/27</p></div></header>
@@ -52,6 +52,14 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 <h2 id="table-title">Premier League table</h2><p>Starts from the November 30 standings and updates at every simulated full time.</p>
 <div style="overflow:auto"><table><thead><tr><th scope="col">#</th><th scope="col">Club</th><th scope="col">P</th><th scope="col">W</th><th scope="col">D</th><th scope="col">L</th><th scope="col">GF</th><th scope="col">GA</th><th scope="col">GD</th><th scope="col">Pts</th></tr></thead><tbody id="standings"></tbody></table></div>
 <h3>Latest results</h3><ol id="league-results"></ol>
+<label>Open any completed match <select id="report-picker"><option value="">Select a result</option></select></label>
+<p class="source">Starting table: <a href="https://sport.inewshub.co.uk/2026/11/29/premier-league-2/">November 29 matchweek recap</a>.
+Squads: <a href="https://github.com/florentfougeres/OpenFootballBase-Data/releases/tag/data-1.29.1">OpenFootballBase</a>,
+Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and Wikidata (CC0). United uses the September registration baseline.</p>
+</section>
+<section id="view-report" class="panel stack" aria-labelledby="report-title" hidden>
+<div><a href="#table">Back to league table</a></div><h2 id="report-title">Match report</h2><p id="report-date"></p>
+<ol id="report-events"></ol><div id="report-lineups"></div>
 </section>
 <section id="view-squad" class="panel stack" aria-labelledby="squad-title" hidden>
 <h2 id="squad-title">United squad</h2><p>September 2026 baseline with signings from this session.</p>
@@ -144,5 +152,6 @@ position.addEventListener("change", render);
 render();
 </script>
 <script src="league-data.js?v=1"></script>
-<script src="calendar.js?v=5"></script>
+<script src="league-rosters.js?v=1"></script>
+<script src="calendar.js?v=6"></script>
 </html>
