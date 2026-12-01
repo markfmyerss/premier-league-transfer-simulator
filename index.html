@@ -75,7 +75,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <label>Club <select id="market-club"><option value="">All clubs</option></select></label>
 <label>Position <select id="market-position"><option value="">All positions</option><option value="GK">Goalkeeper</option><option value="DEF">Defender</option><option value="MID">Midfielder</option><option value="FWD">Forward</option></select></label>
 </div>
-<p id="market-count" role="status"></p>
+<p class="source">Listed U21s without a Premier League appearance through matchweek 12 are excluded where records could be matched. <a href="https://statcaddie.co.uk/leagues/premier-league/players">League appearances</a></p><p id="market-count" role="status"></p>
 <div id="market-results" class="market-results"></div>
 <div class="toolbar"><button type="button" id="market-prev">Previous results</button><button type="button" id="market-next">Next results</button></div>
 <p class="source">First-team roster snapshot from <a href="https://github.com/florentfougeres/OpenFootballBase-Data/releases/tag/data-1.29.1">OpenFootballBase</a> (Wikipedia contributors, CC BY-SA 4.0; Wikidata, CC0). See the <a href="https://www.premierleague.com/en/news/4706139/see-all-the-202627-premier-league-squad-lists">official Premier League registration lists</a> for senior and U21 eligibility.</p>
@@ -169,5 +169,6 @@ render();
 <script src="league-data.js?v=1"></script>
 <script src="league-rosters.js?v=1"></script>
 <script src="calendar.js?v=8"></script>
-<script src="transfer-market.js?v=1"></script>
+<script src="market-u21-exclusions.js?v=1"></script>
+<script src="transfer-market.js?v=2"></script>
 </html>

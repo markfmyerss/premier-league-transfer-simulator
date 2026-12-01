@@ -1,6 +1,8 @@
+const inactiveYouthKeys = new Set(inactiveMarketU21s.map(entry => JSON.stringify(entry)));
 const marketPlayers = Object.entries(leagueRosters)
   .flatMap(([club, roster]) => roster.map(player => ({...player, club})))
   .map((player, index) => ({...player, marketId:String(index + 1)}))
+  .filter(player => !inactiveYouthKeys.has(JSON.stringify([player.club, player.name])))
   .sort((a, b) => a.name.localeCompare(b.name));
 const marketQuery = document.querySelector("#market-query");
 const marketClub = document.querySelector("#market-club");
