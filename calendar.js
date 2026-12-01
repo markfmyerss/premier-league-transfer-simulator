@@ -429,13 +429,13 @@ reportPicker.addEventListener("change", () => {
 
 function route() {
   const [candidate, id] = location.hash.slice(1).split("/");
-  const pages = ["calendar", "table", "report", "squad", "transfers", "player", "negotiate"];
+  const pages = ["calendar", "table", "report", "squad", "transfers", "shortlist", "player", "negotiate"];
   const selected = pages.includes(candidate) ? candidate : "calendar";
   for (const page of pages) {
     document.querySelector("#view-" + page).hidden = page !== selected;
   }
   for (const link of document.querySelectorAll(".nav a")) {
-    const current = (selected === "negotiate" || selected === "player") ? "transfers" : selected === "report" ? "table" : selected;
+    const current = (selected === "negotiate" || selected === "player" || selected === "shortlist") ? "transfers" : selected === "report" ? "table" : selected;
     if (link.hash === "#" + current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }

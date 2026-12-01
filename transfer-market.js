@@ -13,6 +13,75 @@ const marketNext = document.querySelector("#market-next");
 const marketPageSize = 24;
 let marketPage = 0;
 
+const shortlistStorageKey = "pl-transfer-simulator:shortlist:v1";
+const marketKey = player => JSON.stringify([player.club, player.name]);
+function loadShortlist() {
+  try {
+    const items = JSON.parse(localStorage.getItem(shortlistStorageKey) ?? "[]");
+    return new Set(Array.isArray(items) ? items.filter(item => typeof item === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+const shortlist = loadShortlist();
+
+function shortlistButton(player) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.shortlist = marketKey(player);
+  button.setAttribute("aria-label", "Shortlist " + player.name);
+  updateShortlistButton(button);
+  button.addEventListener("click", () => {
+    const key = marketKey(player);
+    const saved = !shortlist.delete(key);
+    if (saved) shortlist.add(key);
+    let storageMessage = "";
+    try {
+      localStorage.setItem(shortlistStorageKey, JSON.stringify([...shortlist]));
+    } catch {
+      storageMessage = " Browser storage is unavailable, so this change only lasts for this visit.";
+    }
+    for (const control of document.querySelectorAll("[data-shortlist]")) updateShortlistButton(control);
+    const onShortlist = location.hash === "#shortlist";
+    renderShortlist();
+    if (onShortlist) document.querySelector("#shortlist-title").focus();
+    document.querySelector("#shortlist-feedback").textContent = player.name
+      + (saved ? " added to your shortlist." : " removed from your shortlist.") + storageMessage;
+  });
+  return button;
+}
+
+function updateShortlistButton(button) {
+  const saved = shortlist.has(button.dataset.shortlist);
+  button.setAttribute("aria-pressed", String(saved));
+  button.textContent = saved ? "Remove from shortlist" : "Add to shortlist";
+}
+
+function marketCard(player) {
+  const card = document.createElement("article");
+  card.className = "target-card";
+  const link = document.createElement("a");
+  link.className = "button";
+  link.href = "#player/" + player.marketId;
+  const name = document.createElement("strong");
+  name.textContent = player.name;
+  const meta = document.createElement("small");
+  meta.textContent = player.club + " · " + (positions[player.position] ?? "Position unavailable");
+  link.append(name, meta);
+  card.append(link);
+  if (player.club !== united) card.append(shortlistButton(player));
+  return card;
+}
+
+function renderShortlist() {
+  const targets = marketPlayers.filter(player => shortlist.has(marketKey(player)));
+  document.querySelector("#shortlist-count").textContent = targets.length
+    ? targets.length + (targets.length === 1 ? " target" : " targets")
+    : "Your shortlist is empty. Add targets from player search.";
+  document.querySelector("#shortlist-results").replaceChildren(...targets.map(marketCard));
+}
+
+
 for (const club of Object.keys(leagueRosters).sort((a,b) => a.localeCompare(b))) {
   const option = document.createElement("option");
   option.value = club;
@@ -33,26 +102,19 @@ function renderMarket() {
     : "No players match these filters.";
   marketPrevious.disabled = marketPage === 0;
   marketNext.disabled = first + visible.length >= matches.length;
-  document.querySelector("#market-results").replaceChildren(...visible.map(player => {
-    const link = document.createElement("a");
-    link.className = "button";
-    link.href = "#player/" + player.marketId;
-    const name = document.createElement("strong");
-    name.textContent = player.name;
-    const meta = document.createElement("small");
-    meta.textContent = player.club + " · " + (positions[player.position] ?? "Position unavailable");
-    link.append(name, meta);
-    return link;
-  }));
+  document.querySelector("#market-results").replaceChildren(...visible.map(marketCard));
 }
 
 function renderMarketProfile() {
   const [view, id] = location.hash.slice(1).split("/");
+  if (view === "shortlist") renderShortlist();
   if (view !== "player") return;
   const player = marketPlayers.find(entry => entry.marketId === id);
   document.querySelector("#player-title").textContent = player?.name ?? "Player unavailable";
   document.querySelector("#player-details").textContent = player
     ? player.club + " · " + (positions[player.position] ?? "Position unavailable") : "";
+  const actions = document.querySelector("#profile-shortlist");
+  actions.replaceChildren(...(player && player.club !== united ? [shortlistButton(player)] : []));
   document.querySelector("#player-market-status").textContent = !player ? ""
     : player.club === united ? "Already at Manchester United."
     : "Real-player offers are pending. This profile uses the imported roster snapshot.";
