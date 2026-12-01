@@ -1,6 +1,9 @@
 const united = "Manchester United";
-const fixtures = leagueFixtures.filter(([, home, away]) => home === united || away === united)
-  .map(([date, home, away]) => ({date, opponent:home === united ? away : home, home:home === united}));
+const isUnitedFixture = ([, home, away]) => home === united || away === united;
+const unitedFixture = ([date, home, away]) => ({date, opponent:home === united ? away : home, home:home === united});
+const remainingUnitedFixtures = leagueFixtures.filter(isUnitedFixture).map(unitedFixture);
+const playedUnitedFixtures = realLeagueResults.filter(isUnitedFixture);
+const fixtures = [...playedUnitedFixtures.map(unitedFixture), ...remainingUnitedFixtures];
 const standings = new Map(startingTable.map(([club, played, wins, draws, losses, gf, ga, points]) =>
   [club, {club, played, wins, draws, losses, gf, ga, points}]));
 const recent = [];
@@ -57,7 +60,7 @@ function finishLeagueMatch(home, away, homeGoals, awayGoals, events, lineups, te
 }
 
 const leagueGoalMean = startingTable.reduce((sum, row) => sum + row[5], 0)
-  / startingTable.reduce((sum, row) => sum + row[1], 0);
+  / (startingTable.reduce((sum, row) => sum + row[1], 0) || 1) || 1.4;
 const ratings = new Map(startingTable.map(([club, played, , , , gf, ga]) => [
   club, { attack:(gf + 8 * leagueGoalMean) / (played + 8),
     defence:(ga + 8 * leagueGoalMean) / (played + 8) },
@@ -126,13 +129,25 @@ const live = document.querySelector("#match");
 const step = document.querySelector("#step");
 const iso = date => date.toISOString().slice(0, 10);
 const format = options => new Intl.DateTimeFormat("en-GB", {...options, timeZone:"UTC"});
-const simulationDate = new Date("2026-12-01T00:00:00Z");
-const results = new Map();
+const londonToday = new Intl.DateTimeFormat("en-CA", {
+  timeZone:"Europe/London", year:"numeric", month:"2-digit", day:"2-digit",
+}).format(new Date());
+const latestResultDate = realLeagueResults.at(-1)?.[0];
+const earliestRemainingDate = leagueFixtures[0]?.[0];
+const lastFixtureDate = [leagueFixtures.at(-1)?.[0], latestResultDate].filter(Boolean).sort().at(-1);
+const behind = earliestRemainingDate && earliestRemainingDate < londonToday;
+const startDate = behind ? earliestRemainingDate : londonToday;
+const simulationDate = new Date(startDate + "T00:00:00Z");
+const results = new Map(playedUnitedFixtures.map(([date, home, , homeGoals, awayGoals]) => {
+  const margin = (homeGoals - awayGoals) * (home === united ? 1 : -1);
+  return [date, {score:homeGoals + "–" + awayGoals, outcome:margin > 0 ? "Win" : margin < 0 ? "Loss" : "Draw", real:true}];
+}));
+let nextUnitedFixture;
 let month;
 let running = false;
 let timer;
 let active;
-let atEnd = false;
+let atEnd = leagueFixtures.length === 0;
 let selectedFixture;
 let scheduleView = "matchdays";
 
@@ -145,7 +160,7 @@ function showFixture(fixture) {
   marks.replaceChildren(...teams.map(club => clubCrest(club)));
   marks.hidden = false;
   const date = format({day:"numeric", month:"long", year:"numeric"}).format(new Date(fixture.date));
-  const status = result ? "Full time · United " + result.outcome.toLowerCase()
+  const status = result ? (result.real ? "Real result" : "Full time") + " · United " + result.outcome.toLowerCase()
     : active?.fixture === fixture ? "In progress" : "Scheduled";
   document.querySelector("#fixture-note").textContent = date + " · " + status;
   const report = result ?? (active?.fixture === fixture ? active : null);
@@ -157,7 +172,7 @@ function showFixture(fixture) {
   }));
   const players = document.querySelector("#match-players");
   players.replaceChildren();
-  if (!result) return;
+  if (!result || result.real) return;
   const table = document.createElement("table");
   const labels = table.insertRow();
   for (const label of ["United · " + result.formation, "Goals", "Assists"]) {
@@ -226,7 +241,7 @@ function renderMatchdays() {
       score.textContent = result ? result.score
         : fixture.home ? active.united + "–" + active.opponent : active.opponent + "–" + active.united;
       scoreline.append(score);
-      status.textContent = result ? result.outcome : active.minute + "′";
+      status.textContent = result ? (result.real ? result.outcome + " · Real" : result.outcome) : active.minute + "′";
     } else {
       status.textContent = "Scheduled";
     }
@@ -241,7 +256,7 @@ function renderMatchdays() {
   });
   if (cards.length === 0) {
     const empty = document.createElement("p");
-    empty.textContent = "No remaining United fixtures this month.";
+    empty.textContent = "No United fixtures this month.";
     cards.push(empty);
   }
   container.replaceChildren(...cards);
@@ -322,11 +337,30 @@ function pause() {
   advance.disabled = atEnd;
 }
 
-function queueOtherMatches(date) {
-  otherMatches = leagueFixtures.filter(([day,home,away]) => day === date && home !== united && away !== united);
+function queueMatchday(date) {
+  otherMatches = leagueFixtures.filter(match => match[0] === date && !isUnitedFixture(match));
+  nextUnitedFixture = remainingUnitedFixtures.find(fixture => fixture.date === date);
+}
+
+function kickOffUnited(fixture) {
+  const [home, away] = fixture.home ? [united, fixture.opponent] : [fixture.opponent, united];
+  const rates = expectedGoals(home, away);
+  const plan = unitedMatchPlan();
+  const [unitedRate, opponentRate] = fixture.home ? rates : rates.slice().reverse();
+  active = {fixture, minute:0, united:0, opponent:0, events:[], lineup:plan.lineup,
+    formation:plan.formation, roles:plan.roles, bench:plan.bench, subs:[], onPitch:plan.lineup.slice(),
+    opponentLineup:chooseLineup(fixture.opponent), means:[unitedRate * plan.attack, opponentRate * plan.defence]};
+  renderMatchdays();
+  live.textContent = "Kick-off · " + (fixture.home ? "United v " + fixture.opponent : fixture.opponent + " v United");
 }
 
 function tick() {
+  if (atEnd) return false;
+  if (nextUnitedFixture) {
+    kickOffUnited(nextUnitedFixture);
+    nextUnitedFixture = undefined;
+    return true;
+  }
   if (active) {
     active.minute = Math.min(90, active.minute + 15);
     const [unitedMean, opponentMean] = active.means;
@@ -376,7 +410,7 @@ function tick() {
     simulateOtherMatch(home, away);
     return true;
   }
-  if (iso(simulationDate) === "2027-05-30") {
+  if (iso(simulationDate) >= lastFixtureDate) {
     atEnd = true;
     returnJanuaryLoans();
     budget = budgetPlan.summer;
@@ -388,22 +422,10 @@ function tick() {
   simulationDate.setUTCDate(simulationDate.getUTCDate() + 1);
   showDate();
   const date = iso(simulationDate);
-  queueOtherMatches(date);
+  queueMatchday(date);
   if (date === "2027-01-01") {
     pause();
     return false;
-  }
-  const fixture = fixtures.find(match => match.date === date);
-  if (fixture) {
-    const [home, away] = fixture.home ? [united, fixture.opponent] : [fixture.opponent, united];
-    const rates = expectedGoals(home, away);
-    const plan = unitedMatchPlan();
-    const [unitedRate, opponentRate] = fixture.home ? rates : rates.slice().reverse();
-    active = {fixture, minute:0, united:0, opponent:0, events:[], lineup:plan.lineup,
-      formation:plan.formation, roles:plan.roles, bench:plan.bench, subs:[], onPitch:plan.lineup.slice(),
-      opponentLineup:chooseLineup(fixture.opponent), means:[unitedRate * plan.attack, opponentRate * plan.defence]};
-    renderMatchdays();
-    live.textContent = "Kick-off · " + (fixture.home ? "United v " + fixture.opponent : fixture.opponent + " v United");
   }
   return true;
 }
@@ -504,8 +526,21 @@ for (const [id, view] of [["#matchday-view","matchdays"],["#grid-view","grid"]])
 }
 window.addEventListener("hashchange", route);
 mountClubBranding();
-renderStandings();
+const startingRank = renderStandings();
+const finals = realLeagueResults.length + " real results loaded";
+document.querySelector("#start-snapshot").textContent = behind
+  ? "Latest available start · " + finals + ". An earlier fixture still has no confirmed result."
+  : "Live start · " + finals + (latestResultDate
+    ? " through " + format({day:"numeric", month:"short"}).format(new Date(latestResultDate))
+    : "");
+document.querySelector("#league-ticker").textContent =
+  "Starting table · United #" + startingRank + ", " + standings.get(united).points + " pts";
 initializeBudgets();
-queueOtherMatches(iso(simulationDate));
+if (atEnd) {
+  budget = budgetPlan.summer;
+  step.disabled = true;
+  pause();
+}
+queueMatchday(iso(simulationDate));
 showDate();
 route();
