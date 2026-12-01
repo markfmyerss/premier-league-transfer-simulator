@@ -3,6 +3,7 @@ const marketValueSource = "https://raw.githubusercontent.com/oladeeayo/pl-catalo
 const poundsPerEuro = 0.83490;
 const marketValues = new Map();
 const marketPlayerIds = new Map();
+const marketContractDates = new Map();
 let marketValueState = "idle";
 
 function valuationKey(value) {
@@ -22,6 +23,7 @@ function valuationClub(name) {
 
 function indexValuations(rows) {
   marketPlayerIds.clear();
+  marketContractDates.clear();
   const index = new Map();
   for (const row of rows) {
     const amount = Number(row.market_value_eur);
@@ -33,6 +35,10 @@ function indexValuations(rows) {
       if (/^\d+(?:\.0+)?$/.test(row.tm_id)) {
         const id = String(Number(row.tm_id));
         marketPlayerIds.set(key, marketPlayerIds.has(key) && marketPlayerIds.get(key) !== id ? null : id);
+      }
+      const date = row.contract_until;
+      if (validContractDate(date)) {
+        marketContractDates.set(key, marketContractDates.has(key) && marketContractDates.get(key) !== date ? null : date);
       }
       if (!Number.isFinite(amount) || amount <= 0) continue;
       const previous = index.get(key);
@@ -67,12 +73,46 @@ const valuationAliases = {
   "leedsunited:ilijagruev":"Ilia Gruev",
 };
 
-function playerMarketValueEur(player) {
+function lookupPlayerMarketData(player, index) {
   const club = valuationClub(player.club);
   const name = valuationKey(player.name);
   const key = club + ":" + name;
   const alias = valuationAliases[key];
-  return marketValues.get(key) ?? (alias ? marketValues.get(club + ":" + valuationKey(alias)) : null);
+  return index.has(key) ? index.get(key) : alias ? index.get(club + ":" + valuationKey(alias)) : null;
+}
+
+function playerMarketValueEur(player) {
+  return lookupPlayerMarketData(player, marketValues);
+}
+
+function validContractDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? "")) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
+}
+
+function estimateWeeklyWageGbp(player) {
+  const club = valuationClub(player.club);
+  const multiplier = ({
+    arsenal:1.25, chelsea:1.27, liverpool:1.25, manchestercity:1.4,
+    manchesterunited:1.32, tottenhamhotspur:1.15, astonvilla:1.1, newcastleunited:1.1,
+    coventrycity:0.72, hullcity:0.72, ipswichtown:0.72,
+  })[club] ?? 1;
+  const euroValue = playerMarketValueEur(player);
+  const baseline = euroValue
+    ? 8000 + 26000 * (euroValue * poundsPerEuro / 1e7) ** 0.76
+    : ({GK:16000,DEF:23000,MID:25000,FWD:26000})[player.position] ?? 23000;
+  return Math.round(baseline * multiplier / 1000) * 1000;
+}
+
+function renderContractFacts(player) {
+  const waiting = marketValueState === "idle" || marketValueState === "loading";
+  const date = player && lookupPlayerMarketData(player, marketContractDates);
+  document.querySelector("#profile-weekly-wage").textContent = !player ? "Unavailable" : waiting ? "Loading…"
+    : new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0}).format(estimateWeeklyWageGbp(player)) + " / week";
+  document.querySelector("#profile-contract-end").textContent = waiting && player ? "Loading…" : date
+    ? new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(date))
+    : "Contract end unavailable";
 }
 
 function marketValueText(player) {
@@ -105,5 +145,6 @@ async function fetchMarketValues() {
   for (const element of document.querySelectorAll("[data-market-value]")) {
     const player = marketPlayers.find(entry => entry.marketId === element.dataset.marketValue);
     if (player) element.textContent = marketValueText(player);
+    if (element.id === "profile-market-value") renderContractFacts(player);
   }
 }

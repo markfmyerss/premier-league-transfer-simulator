@@ -123,6 +123,7 @@ function renderMarketProfile() {
   const value = document.querySelector("#profile-market-value");
   value.dataset.marketValue = player?.marketId ?? "";
   value.textContent = player ? marketValueText(player) : "Unavailable";
+  renderContractFacts(player);
   const actions = document.querySelector("#profile-shortlist");
   actions.replaceChildren(...(player && player.club !== united ? [shortlistButton(player)] : []));
   document.querySelector("#player-market-status").textContent = !player ? ""
