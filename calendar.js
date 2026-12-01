@@ -4,10 +4,13 @@ const londonToday = new Intl.DateTimeFormat("en-CA", {
 }).format(new Date());
 const earliestRemainingDate = leagueFixtures[0]?.[0];
 const behind = earliestRemainingDate && earliestRemainingDate < londonToday;
-const seasonOpening = restoredSeason?.opening ?? {
+const seasonOpening = {
   table: startingTable, fixtures: leagueFixtures, realResults: realLeagueResults,
   startDate: behind ? earliestRemainingDate : londonToday, behind: Boolean(behind),
+  playerValues: simulationPlayerValues,
+  ...restoredSeason?.opening,
 };
+const seasonPlayerValues = new Map(seasonOpening.playerValues);
 const {table: seasonTable, fixtures: seasonFixtures, realResults: seasonRealResults} = seasonOpening;
 const isUnitedFixture = ([, home, away]) => home === united || away === united;
 const unitedFixture = ([date, home, away]) => ({date, opponent:home === united ? away : home, home:home === united});
@@ -50,7 +53,9 @@ function reportOption(id, date, label) {
   return option;
 }
 
-function finishLeagueMatch(home, away, homeGoals, awayGoals, events, lineups, teamSheet = null) {
+function finishLeagueMatch({sides, events}) {
+  const [home, away] = sides.map(side => side.club);
+  const [homeGoals, awayGoals] = sides.map(side => side.goals);
   for (const [team, gf, ga] of [[home,homeGoals,awayGoals],[away,awayGoals,homeGoals]]) {
     const club = standings.get(team);
     club.played++;
@@ -64,7 +69,9 @@ function finishLeagueMatch(home, away, homeGoals, awayGoals, events, lineups, te
   const rank = renderStandings();
   document.querySelector("#league-ticker").textContent = label + " · United #" + rank + ", " + standings.get(united).points + " pts";
   const id = String(reports.size + 1);
-  const report = {label,date:iso(simulationDate),events,lineups,teamSheet};
+  const lineups = sides.map(side => [side.club, side.lineup.filter(Boolean)]);
+  const teamSheets = Object.fromEntries(sides.map(({club, formation, subs}) => [club, {formation, subs}]));
+  const report = {label, date:iso(simulationDate), events, lineups, teamSheets};
   reports.set(id, report);
   addReportToView(id, report);
   document.querySelector("#league-results").replaceChildren(...recent);
@@ -88,12 +95,12 @@ const ratings = new Map(seasonTable.map(([club, played, , , , gf, ga]) => [
     defence:(ga + 8 * leagueGoalMean) / (played + 8) },
 ]));
 
-function expectedGoals(home, away) {
+function expectedGoals(home, away, homePlan, awayPlan) {
   const homeRating = ratings.get(home);
   const awayRating = ratings.get(away);
   return [
-    1.12 * homeRating.attack * awayRating.defence / leagueGoalMean,
-    0.88 * awayRating.attack * homeRating.defence / leagueGoalMean,
+    1.12 * homeRating.attack * awayRating.defence * homePlan.attack * awayPlan.defence / leagueGoalMean,
+    0.88 * awayRating.attack * homeRating.defence * awayPlan.attack * homePlan.defence / leagueGoalMean,
   ];
 }
 
@@ -108,21 +115,43 @@ function sampleGoals(mean) {
   return goals;
 }
 
+function createLeagueMatch(home, away) {
+  const clubs = [home, away];
+  const plans = clubs.map(club => club === united ? unitedMatchPlan() : cpuMatchPlan(club));
+  const means = expectedGoals(home, away, ...plans);
+  const sides = plans.map(({lineup, bench, roles, formation}, index) => ({
+    club:clubs[index], mean:means[index], lineup, bench, roles, formation,
+    onPitch:lineup.slice(), goals:0, subs:[],
+  }));
+  return {sides, minute:0, events:[]};
+}
+
+function advanceLeagueMatch(match) {
+  const segment = 15;
+  match.minute += segment;
+  for (const side of match.sides) {
+    const goals = sampleGoals(side.mean * segment / 90);
+    side.goals += goals;
+    for (let i = 0; i < goals; i++) {
+      match.events.push(goalEvent(side.club, side.onPitch, match.minute - Math.floor(Math.random() * segment)));
+    }
+    if (match.minute === 60) makeMatchSubstitutions(side, match.minute);
+  }
+  match.events.sort((a, b) => a.minute - b.minute);
+}
+
 function simulateOtherMatch(home, away) {
-  const [homeGoals, awayGoals] = expectedGoals(home, away).map(sampleGoals);
-  const lineups = [[home, chooseLineup(home)], [away, chooseLineup(away)]];
-  const events = lineups.flatMap(([team, lineup], index) =>
-    Array.from({length:index === 0 ? homeGoals : awayGoals}, () => goalEvent(team, lineup, 1 + Math.floor(Math.random() * 90))));
-  events.sort((a,b) => a.minute - b.minute);
-  finishLeagueMatch(home, away, homeGoals, awayGoals, events, lineups);
+  const match = createLeagueMatch(home, away);
+  while (match.minute < 90) advanceLeagueMatch(match);
+  finishLeagueMatch(match);
 }
 
 const scoringWeights = {GK:0, DEF:1, MID:3, FWD:7};
 const assistWeights = {GK:0, DEF:2, MID:6, FWD:4};
 function pickPlayer(players, weights) {
-  const total = players.reduce((sum, player) => sum + weights[player.position], 0);
+  const total = players.reduce((sum, player) => sum + (weights[player?.position] ?? 0), 0);
   let pick = Math.random() * total;
-  return players.find(player => (pick -= weights[player.position]) < 0);
+  return players.find(player => (pick -= weights[player?.position] ?? 0) < 0);
 }
 
 function goalEvent(team, lineup, minute) {
@@ -130,19 +159,6 @@ function goalEvent(team, lineup, minute) {
   const assist = scorer && Math.random() < 0.75
     ? pickPlayer(lineup.filter(player => player !== scorer), assistWeights) : null;
   return {team, scorer, assist, minute};
-}
-
-function chooseLineup(team) {
-  const squad = leagueRosters[team];
-  const lineup = [["GK",1],["DEF",4],["MID",3],["FWD",3]].flatMap(([position, count]) => {
-    const candidates = squad.filter(player => player.position === position);
-    for (let index = candidates.length - 1; index > 0; index--) {
-      const other = Math.floor(Math.random() * (index + 1));
-      [candidates[index], candidates[other]] = [candidates[other], candidates[index]];
-    }
-    return candidates.slice(0,count);
-  });
-  return [...lineup, ...squad.filter(player => player.position !== "GK" && !lineup.includes(player))].slice(0,11);
 }
 
 const calendar = document.querySelector("#calendar");
@@ -256,8 +272,7 @@ function renderMatchdays() {
     if (result || liveMatch) {
       const score = document.createElement("strong");
       score.className = "result";
-      score.textContent = result ? result.score
-        : fixture.home ? active.united + "–" + active.opponent : active.opponent + "–" + active.united;
+      score.textContent = result ? result.score : matchScore(active);
       scoreline.append(score);
       status.textContent = result ? (result.real ? result.outcome + " · Real" : result.outcome) : active.minute + "′";
     } else {
@@ -363,16 +378,30 @@ function queueMatchday(date) {
   nextUnitedFixture = remainingUnitedFixtures.find(fixture => fixture.date === date);
 }
 
+function matchScore(match) {
+  return match.sides.map(side => side.goals).join("–");
+}
+
 function kickOffUnited(fixture) {
   const [home, away] = fixture.home ? [united, fixture.opponent] : [fixture.opponent, united];
-  const rates = expectedGoals(home, away);
-  const plan = unitedMatchPlan();
-  const [unitedRate, opponentRate] = fixture.home ? rates : rates.slice().reverse();
-  active = {fixture, minute:0, united:0, opponent:0, events:[], lineup:plan.lineup,
-    formation:plan.formation, roles:plan.roles, bench:plan.bench, subs:[], onPitch:plan.lineup.slice(),
-    opponentLineup:chooseLineup(fixture.opponent), means:[unitedRate * plan.attack, opponentRate * plan.defence]};
+  active = {...createLeagueMatch(home, away), fixture};
   renderMatchdays();
   live.textContent = "Kick-off · " + (fixture.home ? "United v " + fixture.opponent : fixture.opponent + " v United");
+}
+
+function restoreActiveMatch(saved, fixture) {
+  if (saved.sides) return {...saved, fixture};
+
+  // Older saves retain the score, original odds, lineups, and events of a match already in progress.
+  const controlled = {
+    club:united, goals:saved.united, mean:saved.means[0], lineup:saved.lineup, bench:saved.bench, roles:saved.roles,
+    formation:saved.formation, onPitch:saved.onPitch, subs:saved.subs,
+  };
+  const opponent = {
+    club:fixture.opponent, goals:saved.opponent, mean:saved.means[1], lineup:saved.opponentLineup,
+    bench:[], roles:[], formation:null, onPitch:saved.opponentLineup.slice(), subs:[],
+  };
+  return {fixture, minute:saved.minute, events:saved.events, sides:fixture.home ? [controlled, opponent] : [opponent, controlled]};
 }
 
 function tick() {
@@ -389,39 +418,23 @@ function advanceSeason() {
     return true;
   }
   if (active) {
-    active.minute = Math.min(90, active.minute + 15);
-    const [unitedMean, opponentMean] = active.means;
-    const unitedGoals = sampleGoals(unitedMean / 6);
-    const opponentGoals = sampleGoals(opponentMean / 6);
-    active.united += unitedGoals;
-    active.opponent += opponentGoals;
-    for (let i = 0; i < unitedGoals; i++) {
-      active.events.push(goalEvent(united, active.onPitch, active.minute - Math.floor(Math.random() * 15)));
-    }
-    for (let i = 0; i < opponentGoals; i++) {
-      active.events.push(goalEvent(active.fixture.opponent, active.opponentLineup, active.minute - Math.floor(Math.random() * 15)));
-    }
-    if (active.minute === 60) makeUnitedSubstitutions(active);
-    active.events.sort((a,b) => a.minute - b.minute);
-    const score = active.fixture.home
-      ? "United " + active.united + "–" + active.opponent + " " + active.fixture.opponent
-      : active.fixture.opponent + " " + active.opponent + "–" + active.united + " United";
-    live.textContent = (active.minute === 90 ? "Full time" : active.minute + "′") + " · " + score;
+    advanceLeagueMatch(active);
+    const score = matchScore(active);
+    const teams = active.sides.map(side => side.club === united ? "United" : side.club);
+    live.textContent = (active.minute === 90 ? "Full time" : active.minute + "′") + " · " + teams.join(" " + score + " ");
     if (active.minute === 90) {
+      const played = active.sides.find(side => side.club === united);
+      const opponent = active.sides.find(side => side.club !== united);
       results.set(active.fixture.date, {
-        score: active.fixture.home ? active.united + "–" + active.opponent : active.opponent + "–" + active.united,
-        events: active.events,
-        lineup: active.lineup,
-        formation: active.formation,
-        subs: active.subs,
-        outcome: active.united > active.opponent ? "Win" : active.united < active.opponent ? "Loss" : "Draw",
+        score,
+        events:active.events,
+        lineup:played.lineup.filter(Boolean),
+        formation:played.formation,
+        subs:played.subs,
+        outcome:played.goals > opponent.goals ? "Win" : played.goals < opponent.goals ? "Loss" : "Draw",
       });
       const finished = active.fixture;
-      finishLeagueMatch(finished.home ? united : finished.opponent, finished.home ? finished.opponent : united,
-        finished.home ? active.united : active.opponent, finished.home ? active.opponent : active.united,
-        active.events, finished.home ? [[united,active.lineup],[finished.opponent,active.opponentLineup]]
-          : [[finished.opponent,active.opponentLineup],[united,active.lineup]],
-        {formation:active.formation,subs:active.subs});
+      finishLeagueMatch(active);
       active = null;
       if (!selectedFixture || selectedFixture === finished) showFixture(finished);
       renderCalendar();
@@ -511,8 +524,8 @@ function renderReport(report) {
   }));
   document.querySelector("#report-lineups").replaceChildren(...(report?.lineups ?? []).map(([club, lineup]) => {
     const table = document.createElement("table");
-    const sheet = club === united ? report.teamSheet : null;
-    table.createCaption().textContent = club + (sheet ? " · " + sheet.formation : " · Starting XI");
+    const sheet = report.teamSheets?.[club] ?? (club === united ? report.teamSheet : null);
+    table.createCaption().textContent = club + (sheet?.formation ? " · " + sheet.formation : " · Starting XI");
     const header = table.insertRow();
     for (const label of ["Player", "Goals", "Assists"]) {
       const th = document.createElement("th");
@@ -585,7 +598,7 @@ function initializeSeason() {
     nextUnitedFixture = remainingUnitedFixtures.find(fixture => fixture.date === clock.nextUnitedFixture);
     if (clock.active) {
       const fixture = remainingUnitedFixtures.find(match => match.date === clock.active.fixture.date);
-      if (fixture) active = {...clock.active, fixture};
+      if (fixture) active = restoreActiveMatch(clock.active, fixture);
     }
     live.textContent = clock.matchStatus ?? "";
     for (const [id, report] of reports) addReportToView(id, report);

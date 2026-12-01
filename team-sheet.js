@@ -1,5 +1,3 @@
-// Simulation strength proxies for the starting roster, derived from market valuations.
-const startingPlayerImpact = {"karl-darlow":0.822,"tom-heaton":0.821,"senne-lammens":0.968,"dermot-mee":0.94,"patrick-dorgu":0.968,"diogo-dalot":0.956,"matthijs-de-ligt":0.942,"harry-maguire":0.875,"lisandro-martinez":0.989,"noussair-mazraoui":0.919,"luke-shaw":0.875,"carlos-baleba":1.021,"bruno-fernandes":0.968,"mason-mount":0.942,"andrey-santos":0.989,"youri-tielemans":0.979,"manuel-ugarte":0.926,"amad":0.989,"matheus-cunha":1.035,"bryan-mbeumo":1.035,"marcus-rashford":0.968,"benjamin-sesko":1.035,"joshua-zirkzee":0.926,"harry-amass":0.858,"ayden-heaven":0.956,"leny-yoro":0.989,"jack-fletcher":0.94,"tyler-fletcher":0.841,"kobbie-mainoo":1.035,"shea-lacey":0.895};
 const formations = {
   "4-2-3-1": { lines:[["ST"],["LW","AM","RW"],["DM","DM"],["LB","CB","CB","RB"],["GK"]], attack:1, defence:1 },
   "4-3-3": { lines:[["LW","ST","RW"],["CM","DM","CM"],["LB","CB","CB","RB"],["GK"]], attack:1.06, defence:1.04 },
@@ -208,34 +206,57 @@ function renderTeamSheet() {
   }
 }
 
+function playerImpact(player, club) {
+  if (!player) return 0.88;
+  if (Number.isFinite(player.impact)) return player.impact;
+  const value = lookupPlayerMarketData({name:player.name, club}, seasonPlayerValues);
+  // The valuation proxy is deliberately bounded so real club performance stays the baseline.
+  return value ? Math.min(1.13, 0.88 + 0.07 * Math.log2(1 + value / 1e7)) : 0.94;
+}
+
+function evaluateLineup(club, formation, lineup, bench) {
+  const shape = formations[formation];
+  const roles = shape.lines.flat();
+  const mismatches = roles.filter((role, index) => lineup[index]?.position !== slotPosition[role]).length;
+  const keeper = lineup[roles.indexOf("GK")];
+  const strength = roles.reduce((sum, _, index) => sum + playerImpact(lineup[index], club), 0) / roles.length;
+  return {lineup, bench, formation, roles, mismatches,
+    attack:shape.attack * strength * (1 - 0.025 * mismatches),
+    defence:shape.defence / strength * (1 + 0.025 * mismatches + (keeper?.position === "GK" ? 0 : 0.18))};
+}
+
+function cpuMatchPlan(club) {
+  const squad = leagueRosters[club].map(player => ({player, strength: playerImpact(player, club)}))
+    .sort((a, b) => b.strength - a.strength).map(entry => entry.player);
+  const plans = Object.entries(formations).map(([formation, shape]) => {
+    const lineup = lineupForRoles(squad, shape.lines.flat());
+    const bench = squad.filter(player => !lineup.includes(player)).slice(0, firstReserve - firstBench);
+    return evaluateLineup(club, formation, lineup, bench);
+  });
+  return plans.sort((a, b) => a.mismatches - b.mismatches || b.attack / b.defence - a.attack / a.defence)[0];
+}
+
 function unitedMatchPlan() {
   const roster = availableTeam();
   const {formation,order} = savedTeamSheet;
   const applied = reconciledOrder(order,formation,roster);
   const lineup = applied.slice(0,firstBench).map(id => roster.get(id));
   const bench = applied.slice(firstBench,firstReserve).map(id => roster.get(id)).filter(Boolean);
-  const shape = formations[formation];
-  const roles = shape.lines.flat();
-  const mismatches = lineup.filter((player,index) => player?.position !== slotPosition[roles[index]]).length;
-  const keeper = lineup[roles.indexOf("GK")];
-  const strength = lineup.reduce((sum,player) => sum + (player?.impact ?? startingPlayerImpact[player?.id] ?? 0.94),0) / 11;
-  return {lineup,bench,formation,roles,
-    attack:shape.attack * strength * (1 - 0.025 * mismatches),
-    defence:shape.defence / strength * (1 + 0.025 * mismatches + (keeper?.position === "GK" ? 0 : 0.18))};
+  return evaluateLineup(united, formation, lineup, bench);
 }
 
-function makeUnitedSubstitutions(match) {
-  const eligible = match.onPitch.map((player,index) => ({player,index}))
-    .filter(({index}) => match.roles[index] !== "GK");
+function makeMatchSubstitutions(side, minute) {
+  const eligible = side.onPitch.map((player, index) => ({player, index}))
+    .filter(({player, index}) => player && side.roles[index] !== "GK");
   const usedPositions = new Set();
-  for (const substitute of match.bench) {
-    if (match.subs.length === 3) break;
+  for (const substitute of side.bench) {
+    if (side.subs.length === 3) break;
     const target = eligible.find(({index}) => !usedPositions.has(index)
-      && slotPosition[match.roles[index]] === substitute.position);
+      && slotPosition[side.roles[index]] === substitute.position);
     if (!target) continue;
     usedPositions.add(target.index);
-    match.onPitch[target.index] = substitute;
-    match.subs.push({in:substitute,out:target.player,minute:match.minute});
+    side.onPitch[target.index] = substitute;
+    side.subs.push({in:substitute,out:target.player,minute});
   }
 }
 
