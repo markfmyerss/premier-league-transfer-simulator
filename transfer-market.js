@@ -69,10 +69,12 @@ function marketCard(player) {
   name.textContent = player.name;
   const meta = document.createElement("small");
   const displayedClub = typeof signedMarketPlayer === "function" && signedMarketPlayer(player) ? united : player.club;
-  meta.className = "club-label market-card-club";
-  const description = document.createElement("span");
-  description.textContent = displayedClub + " · " + (positions[player.position] ?? "Position unavailable");
-  meta.append(clubTile(displayedClub),description);
+  const [,background,accent] = clubBranding[displayedClub] ?? ["","#263956","#FFFFFF"];
+  card.style.setProperty("--card-club-bg",background);
+  card.style.setProperty("--card-club-accent",accent);
+  card.style.setProperty("--card-club-ink",clubTileInk(background));
+  meta.className = "market-card-club";
+  meta.textContent = displayedClub + " · " + (positions[player.position] ?? "Position unavailable");
   const value = document.createElement("small");
   value.dataset.marketValue = player.marketId;
   value.textContent = marketValueText(player);

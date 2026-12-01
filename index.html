@@ -47,13 +47,18 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 
 .club-tile{display:inline-grid;flex:none;place-items:center;min-width:2.2rem;height:1.8rem;padding:0 .28rem;border-radius:.42rem;background:var(--tile-bg);color:var(--tile-ink);font:700 .7rem/1 "DM Sans",system-ui;letter-spacing:.025em;border:1px solid #ffffff28;box-shadow:inset 0 -3px 0 var(--tile-accent)}
 .club-label,.match-clubs,.match-card-club{display:inline-flex;align-items:center;gap:.45rem}.club-label{white-space:normal}.match-card-club strong{overflow-wrap:anywhere}.match-clubs{display:flex;flex-wrap:wrap;margin:.3rem 0}.match-clubs .club-tile{height:1.35rem;min-width:1.9rem;font-size:.62rem}.competition-tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.06em;color:#FFFFFF;background:#37003C;border-radius:.3rem;padding:.12rem .38rem;margin-right:.25rem;vertical-align:middle}
-.matchcard .club-tile{height:2.2rem;min-width:2.35rem}.market-card-club{margin-top:.3rem}.market-card-club .club-tile{height:1.35rem;min-width:1.9rem;font-size:.62rem}
+.matchcard .club-tile{height:2.2rem;min-width:2.35rem}.market-card-club{margin-top:.3rem}
 @media(max-width:500px){.matchcard .club-tile{height:1.65rem;min-width:1.9rem;font-size:.64rem}.match-card-club{gap:.28rem}}
 
 .calendar button.club-day{grid-template-rows:auto auto 1fr;align-content:start;gap:.15rem;border:1px solid var(--opponent-color);border-top:3px solid var(--opponent-accent);background:var(--opponent-color);color:var(--opponent-ink);padding-top:.18rem}
 .calendar .grid-opponent{display:flex;align-items:center;gap:.28rem;min-width:0}.calendar .club-day .grid-opponent strong,.calendar .club-day .grid-venue,.calendar .club-day .score{color:inherit}.calendar .club-day:hover,.calendar .club-day[aria-pressed="true"]{outline:2px solid #ffafbf;outline-offset:-2px}
 .calendar .grid-venue{font-size:.7rem;color:var(--muted);line-height:1}
 @media(max-width:480px){.calendar .grid-venue{display:none}.calendar button.club-day{gap:.1rem}}
+
+.market-results .target-card{background:var(--card-club-bg);color:var(--card-club-ink);border:1px solid var(--card-club-bg);border-top:3px solid var(--card-club-accent)}
+.market-results .target-card .button,.market-results .target-card small,.market-results .target-card .shortlist-star{color:inherit}
+.market-results .target-card .shortlist-star:hover{border-color:currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
+.market-results .target-card .button:focus-visible,.market-results .target-card .shortlist-star:focus-visible{outline-color:currentColor;outline-offset:1px}
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
@@ -192,7 +197,7 @@ let budget;
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="market-values.js?v=5"></script>
 <script src="transfer-history.js?v=2"></script>
-<script src="transfer-market.js?v=10"></script>
+<script src="transfer-market.js?v=11"></script>
 <script src="negotiation-model.js?v=1"></script>
 <script src="negotiations.js?v=2"></script>
 </html>
