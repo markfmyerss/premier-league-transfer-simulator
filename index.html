@@ -157,9 +157,9 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <p id="budget-message" role="status"></p>
 </form>
 <h3>Realistic budgets by club</h3>
-<p>Summer uses the median of the 2023–25 summer windows. January blends average January spending with a smaller allowance based on summer spending. These are game estimates based on recorded incoming fees, including seasons clubs spent in the Championship.</p>
+<p>Summer uses FC 27 Career Mode starting budgets converted to pounds. January uses historical Premier League spending, with a small allowance based on the summer budget. Clubs without recent Premier League history use the promoted-club January average.</p>
 <div style="overflow:auto"><table><thead><tr><th scope="col">Club</th><th scope="col">January</th><th scope="col">Summer</th></tr></thead><tbody id="club-budgets"></tbody></table></div>
-<p class="source">January 2024–26 and summer 2023–25. Gross reported fees converted at the simulator’s ECB reference rate. <a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener noreferrer">Historical transfer data</a>.</p>
+<p class="source">Game presets in pounds. <a href="https://fifauteam.com/transfer-budget-list-fc-27-career-mode/" target="_blank" rel="noopener noreferrer">FC 27 starting budgets</a> · <a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener noreferrer">January transfer history</a> · <a href="https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/11/20261130.pdf" target="_blank" rel="noopener noreferrer">ECB reference exchange rate</a></p>
 </section>
 <section id="view-shortlist" class="panel stack" aria-labelledby="shortlist-title" hidden>
 <div class="toolbar"><h2 id="shortlist-title" tabindex="-1">My shortlist</h2><a class="button" href="#transfers">Browse players</a></div>
@@ -219,14 +219,14 @@ let budget;
 </script>
 <script src="league-data.js?v=1"></script>
 <script src="league-rosters.js?v=1"></script>
-<script src="budget-history.js?v=1"></script>
-<script src="budgets.js?v=2"></script>
+<script src="market-values.js?v=5"></script>
+<script src="budget-history.js?v=2"></script>
+<script src="budgets.js?v=3"></script>
 <script src="outgoing.js?v=2"></script>
 <script src="team-sheet.js?v=2"></script>
 <script src="club-branding.js?v=3"></script>
 <script src="calendar.js?v=18"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
-<script src="market-values.js?v=5"></script>
 <script src="transfer-history.js?v=2"></script>
 <script src="transfer-market.js?v=15"></script>
 <script src="negotiation-model.js?v=1"></script>

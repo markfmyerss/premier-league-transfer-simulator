@@ -1,4 +1,5 @@
-// Recorded gross incoming fees in GBP millions, oldest window first.
+// January gross incoming fees in GBP millions for Premier League seasons, 2024–26.
+// Summer baselines in EUR millions: https://fifauteam.com/transfer-budget-list-fc-27-career-mode/
 const clubSpendingHistory = {
   "Arsenal": {
     "january": [
@@ -6,11 +7,7 @@ const clubSpendingHistory = {
       0,
       0
     ],
-    "summer": [
-      193.363,
-      89.835,
-      245.962
-    ]
+    "summerEurMillions": 232.46
   },
   "Everton": {
     "january": [
@@ -18,11 +15,7 @@ const clubSpendingHistory = {
       0,
       0
     ],
-    "summer": [
-      31.309,
-      40.242,
-      106.658
-    ]
+    "summerEurMillions": 77.86
   },
   "Liverpool": {
     "january": [
@@ -30,11 +23,7 @@ const clubSpendingHistory = {
       0,
       0
     ],
-    "summer": [
-      143.603,
-      35.066,
-      401.879
-    ]
+    "summerEurMillions": 305.71
   },
   "Tottenham Hotspur": {
     "january": [
@@ -42,11 +31,7 @@ const clubSpendingHistory = {
       17.115,
       45.919
     ],
-    "summer": [
-      206.304,
-      129.284,
-      171.655
-    ]
+    "summerEurMillions": 241.44
   },
   "Manchester City": {
     "january": [
@@ -54,35 +39,19 @@ const clubSpendingHistory = {
       182.008,
       79.316
     ],
-    "summer": [
-      201.294,
-      20.872,
-      172.657
-    ]
+    "summerEurMillions": 233.6
   },
   "Sunderland": {
     "january": [
-      1.503,
-      5.009,
       20.697
     ],
-    "summer": [
-      7.431,
-      4.175,
-      157.504
-    ]
+    "summerEurMillions": 88.39
   },
   "Leeds United": {
     "january": [
-      0,
-      0,
       0
     ],
-    "summer": [
-      29.055,
-      27.067,
-      94.928
-    ]
+    "summerEurMillions": 62.45
   },
   "Aston Villa": {
     "january": [
@@ -90,11 +59,7 @@ const clubSpendingHistory = {
       26.717,
       25.882
     ],
-    "summer": [
-      73.471,
-      147.109,
-      31.309
-    ]
+    "summerEurMillions": 138.34
   },
   "Chelsea": {
     "january": [
@@ -102,23 +67,13 @@ const clubSpendingHistory = {
       12.524,
       0
     ],
-    "summer": [
-      387.477,
-      217.909,
-      281.236
-    ]
+    "summerEurMillions": 208.68
   },
   "Ipswich Town": {
     "january": [
-      0.977,
-      19.787,
-      0
+      19.787
     ],
-    "summer": [
-      2.922,
-      104.354,
-      28.428
-    ]
+    "summerEurMillions": 36.04
   },
   "Nottingham Forest": {
     "january": [
@@ -126,11 +81,7 @@ const clubSpendingHistory = {
       0,
       2.571
     ],
-    "summer": [
-      102.676,
-      88.082,
-      195.283
-    ]
+    "summerEurMillions": 95.62
   },
   "Newcastle United": {
     "january": [
@@ -138,11 +89,7 @@ const clubSpendingHistory = {
       0,
       0
     ],
-    "summer": [
-      125.235,
-      56.94,
-      228.971
-    ]
+    "summerEurMillions": 129.62
   },
   "Crystal Palace": {
     "january": [
@@ -150,11 +97,7 @@ const clubSpendingHistory = {
       11.856,
       74.891
     ],
-    "summer": [
-      32.311,
-      64.872,
-      46.17
-    ]
+    "summerEurMillions": 88.66
   },
   "Fulham": {
     "january": [
@@ -162,11 +105,7 @@ const clubSpendingHistory = {
       0,
       26.049
     ],
-    "summer": [
-      57.166,
-      76.435,
-      33.813
-    ]
+    "summerEurMillions": 49.73
   },
   "Manchester United": {
     "january": [
@@ -174,11 +113,7 @@ const clubSpendingHistory = {
       26.55,
       0
     ],
-    "summer": [
-      169.234,
-      179.086,
-      209.309
-    ]
+    "summerEurMillions": 297.36
   },
   "AFC Bournemouth": {
     "january": [
@@ -186,23 +121,11 @@ const clubSpendingHistory = {
       18.785,
       33.813
     ],
-    "summer": [
-      108.445,
-      92.899,
-      114.047
-    ]
+    "summerEurMillions": 74.87
   },
   "Coventry City": {
-    "january": [
-      0,
-      0,
-      0
-    ],
-    "summer": [
-      7.514,
-      4.759,
-      3.841
-    ]
+    "january": [],
+    "summerEurMillions": 42.76
   },
   "Brentford": {
     "january": [
@@ -210,11 +133,7 @@ const clubSpendingHistory = {
       0,
       8.349
     ],
-    "summer": [
-      54.143,
-      71.718,
-      82.405
-    ]
+    "summerEurMillions": 65.28
   },
   "Brighton & Hove Albion": {
     "january": [
@@ -222,22 +141,12 @@ const clubSpendingHistory = {
       41.954,
       1.67
     ],
-    "summer": [
-      81.57,
-      193.029,
-      65.122
-    ]
+    "summerEurMillions": 89.36
   },
   "Hull City": {
-    "january": [
-      5.844,
-      1.67,
-      0
-    ],
-    "summer": [
-      4.842,
-      9.727,
-      0
-    ]
+    "january": [],
+    "summerEurMillions": 29.62
   }
 };
+// January windows for clubs promoted in 2023–25, based on the same transfer-fee archive.
+const promotedJanuarySpending = [2.63,0,2.09,1.67,4.17,19.79,0,20.7,0];

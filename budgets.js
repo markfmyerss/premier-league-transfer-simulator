@@ -6,11 +6,13 @@ const budgetMessage = document.querySelector("#budget-message");
 const budgetFormat = new Intl.NumberFormat("en-GB", {maximumFractionDigits:2});
 const budgetLabel = amount => "£" + budgetFormat.format(amount) + "m";
 
+const averageSpending = amounts => amounts.reduce((total, amount) => total + amount, 0) / amounts.length;
+const promotedJanuaryAverage = averageSpending(promotedJanuarySpending);
 const clubBudgets = new Map(Object.entries(clubSpendingHistory).map(([club, history]) => {
-  const summer = history.summer.slice().sort((a,b) => a - b)[1];
-  const januaryAverage = history.january.reduce((total, amount) => total + amount, 0) / history.january.length;
+  const summer = history.summerEurMillions * poundsPerEuro;
+  const januaryAverage = history.january.length ? averageSpending(history.january) : promotedJanuaryAverage;
   return [club, {
-    january:Math.round(0.7 * januaryAverage + 0.3 * 0.2 * summer),
+    january:Math.round(Math.max(promotedJanuaryAverage, 0.7 * januaryAverage + 0.06 * summer)),
     summer:Math.round(summer),
   }];
 }));
