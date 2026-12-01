@@ -55,7 +55,9 @@ function renderCalendar() {
       day.append(match);
       if (result) {
         const score = document.createElement("span");
-        score.textContent = result;
+        score.className = "score";
+        score.textContent = "FT " + result.score + " · " + result.outcome;
+        day.dataset.result = result.outcome;
         day.append(score);
       }
     } else if (key === "2027-01-01") {
@@ -72,6 +74,7 @@ function showDate() {
   state.textContent = format({day:"numeric",month:"long",year:"numeric"}).format(simulationDate)
     + " · £" + budget + "m transfer budget";
   renderCalendar();
+  updateTransfers();
 }
 
 function pause() {
@@ -92,8 +95,10 @@ function tick() {
       : active.fixture.opponent + " " + active.opponent + "–" + active.united + " United";
     live.textContent = (active.minute === 90 ? "Full time" : active.minute + "′") + " · " + score;
     if (active.minute === 90) {
-      results.set(active.fixture.date, "FT " + (active.fixture.home
-        ? active.united + "–" + active.opponent : active.opponent + "–" + active.united));
+      results.set(active.fixture.date, {
+        score: active.fixture.home ? active.united + "–" + active.opponent : active.opponent + "–" + active.united,
+        outcome: active.united > active.opponent ? "Win" : active.united < active.opponent ? "Loss" : "Draw",
+      });
       active = null;
       renderCalendar();
     }
@@ -109,9 +114,7 @@ function tick() {
   simulationDate.setUTCDate(simulationDate.getUTCDate() + 1);
   showDate();
   const date = iso(simulationDate);
-  offer.hidden = signed || date < "2027-01-01" || date > "2027-02-01";
   if (date === "2027-01-01") {
-    outcome.textContent = "January window open. Make an offer or resume the simulation.";
     pause();
     return false;
   }
@@ -144,4 +147,35 @@ for (const [selector, delta] of [["#previous", -1], ["#next", 1]]) {
     renderCalendar();
   });
 }
+function updateTransfers() {
+  const today = iso(simulationDate);
+  const open = today >= "2027-01-01" && today <= "2027-02-01";
+  document.querySelector("#window-link").hidden = !open;
+  document.querySelector("#target").hidden = !open || signed;
+  document.querySelector("#window-status").textContent = open
+    ? (signed ? "Alex Mercer has joined United." : "January window open · £" + budget + "m available")
+    : "Transfer window closed. January deals are available from 1 January to 1 February.";
+  document.querySelector("#negotiation-budget").textContent = "Transfer budget · £" + budget + "m";
+  offer.hidden = !open || signed;
+  if (!open) outcome.textContent = "Negotiations open during the January window.";
+  else if (!signed && outcome.textContent === "Negotiations open during the January window.") outcome.textContent = "";
+}
+
+function route() {
+  const candidate = location.hash.slice(1);
+  const pages = ["calendar", "squad", "transfers", "negotiate"];
+  const selected = pages.includes(candidate) ? candidate : "calendar";
+  for (const page of pages) {
+    document.querySelector("#view-" + page).hidden = page !== selected;
+  }
+  for (const link of document.querySelectorAll(".nav a")) {
+    const current = selected === "negotiate" ? "transfers" : selected;
+    if (link.hash === "#" + current) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  if (selected !== "calendar") pause();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
 showDate();
+route();

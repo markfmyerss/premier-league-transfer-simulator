@@ -2,44 +2,47 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manchester United · Transfer Simulator</title>
+<title>Manchester United · Transfer Simulator</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
-:root{color-scheme:dark;font:100%/1.5 system-ui;background:#141414;color:#f8f4ee}
-body{margin:0}header{background:#851e2c;padding:3rem max(1rem,calc((100% - 64rem)/2))}
-h1{margin:0;font-size:clamp(2rem,6vw,4rem);line-height:1.1}header p{margin:.5rem 0 0}
-main{max-width:64rem;margin:auto;padding:2rem 1rem 4rem}
-h2{margin:0}p{color:#e4dcd2}.controls{display:flex;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}
-label{flex:1;min-width:12rem}input,select{display:block;box-sizing:border-box;width:100%;padding:.65rem;margin-top:.3rem;font:inherit;border:1px solid #777;border-radius:.3rem;background:#252525;color:inherit}
-input:focus-visible,select:focus-visible{outline:2px solid #ffc574;outline-offset:2px}
-button{font:inherit;padding:.55rem .85rem;border:1px solid #ffc574;border-radius:.3rem;background:#ffc574;color:#141414}form input{max-width:12rem;margin-bottom:.6rem}.monthbar{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:1rem 0}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.weekday{text-align:center}.day{min-height:5rem;padding:.35rem;background:#252525;overflow-wrap:anywhere}.day strong,.day span{display:block}.day strong{font-size:.85rem}.today{outline:2px solid #ffc574;outline-offset:-2px}#match{font-size:1.2rem;font-weight:bold;color:#ffc574}@media(max-width:550px){.day{padding:.2rem;min-height:4rem}.day strong,.day span{font-size:.72rem}}table{width:100%;border-collapse:collapse}td,th{padding:.65rem;text-align:left;border-bottom:1px solid #414141}
-caption{text-align:left;padding:.5rem 0;color:#e4dcd2}
+:root{color-scheme:dark;--bg:#101216;--panel:#191c23;--line:#30343f;--text:#f4f5f9;--muted:#b1b8c7;--accent:#ff626c;font:100%/1.5 "DM Sans",system-ui;background:var(--bg);color:var(--text)}
+*{box-sizing:border-box}body{margin:0}a{color:inherit}button,input,select{font:inherit}button,.button{border:1px solid var(--line);background:#252934;color:var(--text);border-radius:.6rem;padding:.55rem .9rem;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.55;cursor:default}.primary{background:var(--accent);color:#201014;border-color:transparent;font-weight:700}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ff9da4;outline-offset:3px}
+.chrome,.hero-inner,main{max-width:76rem;margin:auto;padding-inline:clamp(.85rem,3vw,2rem)}.chrome{display:flex;gap:1rem;align-items:center;justify-content:space-between;min-height:4rem;flex-wrap:wrap;padding-block:.5rem}.brand{font-weight:700;white-space:nowrap}.brand-mark{display:inline-grid;place-items:center;background:#a02a38;border-radius:.45rem;width:2.15rem;height:2.15rem;margin-right:.55rem}.nav{display:flex;gap:.25rem}.nav a{padding:.5rem .65rem;text-decoration:none;color:var(--muted);border-radius:.55rem}.nav a[aria-current]{color:var(--text);background:#282c36}header{border-bottom:1px solid var(--line);background:linear-gradient(105deg,#331d28,#191c23 65%)}.hero-inner{padding-block:1.5rem}.hero-inner p{margin:0}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15}h1{font:700 clamp(2.3rem,6vw,4rem)/1 "Barlow Condensed",system-ui}h2{font-size:1.6rem}h3{font-size:1.2rem}p{color:var(--muted)}main{padding-block:1.5rem 3rem}.stack{display:grid;gap:1rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.9rem;padding:clamp(.85rem,2vw,1.35rem)}.toolbar,.monthbar{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap}.toolbar .actions{display:flex;gap:.5rem;flex-wrap:wrap}#match{font-variant-numeric:tabular-nums;font-size:1.2rem;font-weight:700;color:var(--text)}#state{font-variant-numeric:tabular-nums}.monthbar{margin-bottom:1rem}.calendar-scroll{overflow:auto}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;min-width:35rem}.weekday{text-align:center;color:var(--muted);font-size:.875rem}.day{min-height:5.6rem;padding:.45rem;background:#20232b;border-radius:.45rem;overflow-wrap:anywhere;color:var(--muted)}.day strong,.day span{display:block}.day strong{font-size:.875rem;color:var(--text)}.day .score{margin-top:.25rem;font-weight:700;font-variant-numeric:tabular-nums;color:#fff}.day[data-result="Win"]{background:#17392d}.day[data-result="Draw"]{background:#39301f}.day[data-result="Loss"]{background:#492630}.day.today{outline:2px solid var(--accent);outline-offset:-2px}.source{font-size:.875rem;color:var(--muted)}
+.controls{display:flex;gap:1rem;flex-wrap:wrap}.controls label{flex:1;min-width:12rem}input,select{display:block;width:100%;padding:.65rem;margin-top:.3rem;border:1px solid var(--line);border-radius:.45rem;background:#20232b;color:var(--text)}form input{max-width:12rem}table{width:100%;border-collapse:collapse}td,th{padding:.7rem .4rem;text-align:left;border-bottom:1px solid var(--line)}caption{text-align:left;padding:.5rem 0;color:var(--muted)}[hidden]{display:none!important}@media(max-width:600px){.chrome{gap:.4rem}.nav a{padding:.45rem}.hero-inner{padding-block:1rem}main{padding-top:1rem}}
 </style>
-<header><h1>Manchester United</h1><p>Transfer simulator preview</p></header>
+<div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">MU</span>Transfer Simulator</a>
+<nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
+<header><div class="hero-inner"><h1>Manchester United</h1><p>Premier League · 2026/27</p></div></header>
 <main>
-<section>
-<h2>Season calendar</h2>
-<p>United’s 2026/27 league fixtures. Scores are simulated from November 30. The demo budget and transfer target are fictional.</p>
-<p id="state" role="status">November 30, 2026 · £45m transfer budget</p>
-<button type="button" id="advance">Play simulation</button>
-<button type="button" id="step">Step</button>
+<section id="view-calendar" class="stack" aria-labelledby="calendar-title">
+<div class="panel stack"><div class="toolbar"><div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status">November 30, 2026 · £45m transfer budget</p></div>
+<div class="actions"><button class="primary" type="button" id="advance">Play simulation</button><button type="button" id="step">Step</button></div></div>
 <p id="match" aria-live="polite">Awaiting kick-off</p>
-<div class="monthbar"><button type="button" id="previous" aria-label="Previous month">Previous</button><h3 id="month"></h3><button type="button" id="next" aria-label="Next month">Next</button></div>
-<div class="calendar" id="calendar"></div>
-<p><a style="color:#ffc574" href="https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-2026-27">Premier League fixture dates</a></p>
-<form id="offer" hidden>
-<p>Alex Mercer · Centre-forward · Northbridge FC · Asking price £30m</p>
-<label>Offer in £m <input id="fee" type="number" min="1" max="45" value="30" required></label>
-<button type="submit">Submit offer</button>
-</form>
-<p id="outcome" role="status"></p>
+<a class="button" id="window-link" href="#transfers" hidden>Open transfer window</a></div>
+<div class="panel"><div class="monthbar"><button type="button" id="previous" aria-label="Previous month">Previous</button><h3 id="month"></h3><button type="button" id="next" aria-label="Next month">Next</button></div>
+<div class="calendar-scroll"><div class="calendar" id="calendar"></div></div></div>
+<p class="source">United league fixtures. Scores are simulated. <a href="https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-2026-27">Fixture source</a></p>
 </section>
-<h2>United squad</h2>
-<p>September 3, 2026 registration baseline. This preview contains United’s senior squad and selected U21s.</p>
+<section id="view-squad" class="panel stack" aria-labelledby="squad-title" hidden>
+<h2 id="squad-title">United squad</h2><p>September 2026 baseline with signings from this session.</p>
 <div class="controls">
 <label>Search players <input id="query" type="search" placeholder="Player name"></label>
 <label>Position <select id="position"><option value="">All positions</option><option value="GK">Goalkeeper</option><option value="DEF">Defender</option><option value="MID">Midfielder</option><option value="FWD">Forward</option></select></label>
 </div>
-<table><caption id="count" aria-live="polite"></caption><thead><tr><th scope="col">Player</th><th scope="col">Position</th><th scope="col">Registration</th></tr></thead><tbody id="players"></tbody></table>
+<table><caption id="count" aria-live="polite"></caption><thead><tr><th scope="col">Player</th><th scope="col">Position</th><th scope="col">Registration</th></tr></thead><tbody id="players"></tbody></table></section>
+<section id="view-transfers" class="panel stack" aria-labelledby="transfers-title" hidden>
+<h2 id="transfers-title">Transfers</h2><p id="window-status"></p>
+<div id="target" class="stack" hidden><h3>Alex Mercer</h3><p>Centre-forward · Northbridge FC · Demo player</p><div><a class="button primary" href="#negotiate">Negotiate transfer</a></div></div>
+</section>
+<section id="view-negotiate" class="panel stack" aria-labelledby="negotiation-title" hidden>
+<div><a href="#transfers">Back to transfers</a></div>
+<h2 id="negotiation-title">Negotiate with Northbridge FC</h2>
+<p>Alex Mercer · Centre-forward · Demo player</p>
+<p id="negotiation-budget"></p>
+<form id="offer" class="stack" hidden><p>Asking price £30m</p>
+<label>Offer in £m <input id="fee" type="number" min="1" max="45" value="30" required></label>
+<div><button class="primary" type="submit">Submit offer</button></div></form>
+<p id="outcome" role="status"></p>
+</section>
 </main>
 <script>
 function normalize(text) {
@@ -109,5 +112,5 @@ query.addEventListener("input", render);
 position.addEventListener("change", render);
 render();
 </script>
-<script src="calendar.js?v=1"></script>
+<script src="calendar.js?v=2"></script>
 </html>
