@@ -85,6 +85,11 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .target-card .crest-market img{filter:drop-shadow(0 1px 1px #0006)}.target-card .crest-market .club-tile{width:2.75rem;height:2.75rem;font-size:.8rem}
 .market-results .target-card .shortlist-star{position:absolute;right:.22rem;top:.22rem;z-index:1}
 @media(max-width:420px){.market-results .target-card .market-player-link{grid-template-columns:3.2rem minmax(0,1fr);gap:.55rem}.market-results .target-card .crest-market{width:3.2rem;height:3.2rem}}
+
+.target-card[data-crest-outline="light"] .crest-market img{
+  filter:drop-shadow(1px 0 0 #fff5e9) drop-shadow(-1px 0 0 #fff5e9)
+    drop-shadow(0 1px 0 #fff5e9) drop-shadow(0 -1px 0 #fff5e9) drop-shadow(0 2px 2px #29001180);
+}
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
@@ -223,7 +228,7 @@ let budget;
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="market-values.js?v=5"></script>
 <script src="transfer-history.js?v=2"></script>
-<script src="transfer-market.js?v=14"></script>
+<script src="transfer-market.js?v=15"></script>
 <script src="negotiation-model.js?v=1"></script>
 <script src="negotiations.js?v=2"></script>
 </html>

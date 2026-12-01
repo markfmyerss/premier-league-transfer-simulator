@@ -180,6 +180,7 @@ function marketCard(player) {
   const displayedClub = typeof signedMarketPlayer === "function" && signedMarketPlayer(player) ? united : player.club;
   const [,clubColor,clubAccent] = clubBranding[displayedClub] ?? ["","#263956","#FFFFFF"];
   const kit = homeKitThemes[displayedClub];
+  if (displayedClub === "Liverpool") card.dataset.crestOutline = "light";
   const background = kit?.base ?? clubColor;
   card.style.setProperty("--card-club-bg",background);
   card.style.setProperty("--card-club-accent",kit?.trim ?? clubAccent);
