@@ -253,16 +253,20 @@ function renderCalendar() {
         + ", " + key + (result ? ", full time " + result.score + ", " + result.outcome : ""));
       day.dataset.fixture = fixture.date;
       day.addEventListener("click", () => selectFixture(fixture));
-      const [,primary] = clubBranding[fixture.opponent];
+      const [code,primary,accent] = clubBranding[fixture.opponent];
       day.classList.add("club-day");
       day.style.setProperty("--opponent-color",primary);
+      day.style.setProperty("--opponent-accent",accent);
+      day.style.setProperty("--opponent-ink",clubTileInk(primary));
       const opponent = document.createElement("span");
       opponent.className = "grid-opponent";
       const venue = document.createElement("small");
       venue.className = "grid-venue";
       venue.textContent = fixture.home ? "H" : "A";
       venue.setAttribute("aria-hidden","true");
-      opponent.append(clubTile(fixture.opponent),venue);
+      const opponentCode = document.createElement("strong");
+      opponentCode.textContent = code;
+      opponent.append(opponentCode,venue);
       day.append(opponent);
       if (result) {
         const score = document.createElement("span");

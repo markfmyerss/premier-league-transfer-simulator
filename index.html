@@ -50,10 +50,10 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .matchcard .club-tile{height:2.2rem;min-width:2.35rem}.market-card-club{margin-top:.3rem}.market-card-club .club-tile{height:1.35rem;min-width:1.9rem;font-size:.62rem}
 @media(max-width:500px){.matchcard .club-tile{height:1.65rem;min-width:1.9rem;font-size:.64rem}.match-card-club{gap:.28rem}}
 
-.calendar button.club-day{grid-template-rows:auto auto 1fr;align-content:start;gap:.15rem;border-top:3px solid var(--opponent-color);background-image:linear-gradient(color-mix(in srgb,var(--opponent-color) 20%,transparent),transparent 80%);padding-top:.18rem}
-.calendar .grid-opponent{display:flex;align-items:center;gap:.28rem;min-width:0}.grid-opponent .club-tile{display:inline-grid;min-width:1.8rem;height:1.25rem;font-size:.64rem;box-shadow:inset 0 -2px 0 var(--tile-accent)}
+.calendar button.club-day{grid-template-rows:auto auto 1fr;align-content:start;gap:.15rem;border:1px solid var(--opponent-color);border-top:3px solid var(--opponent-accent);background:var(--opponent-color);color:var(--opponent-ink);padding-top:.18rem}
+.calendar .grid-opponent{display:flex;align-items:center;gap:.28rem;min-width:0}.calendar .club-day .grid-opponent strong,.calendar .club-day .grid-venue,.calendar .club-day .score{color:inherit}.calendar .club-day:hover,.calendar .club-day[aria-pressed="true"]{outline:2px solid #ffafbf;outline-offset:-2px}
 .calendar .grid-venue{font-size:.7rem;color:var(--muted);line-height:1}
-@media(max-width:480px){.calendar .grid-venue{display:none}.grid-opponent .club-tile{min-width:0;width:100%;padding:0 .08rem}.calendar button.club-day{gap:.1rem}}
+@media(max-width:480px){.calendar .grid-venue{display:none}.calendar button.club-day{gap:.1rem}}
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
@@ -188,7 +188,7 @@ let budget;
 <script src="outgoing.js?v=2"></script>
 <script src="team-sheet.js?v=2"></script>
 <script src="club-branding.js?v=2"></script>
-<script src="calendar.js?v=16"></script>
+<script src="calendar.js?v=17"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="market-values.js?v=5"></script>
 <script src="transfer-history.js?v=2"></script>
