@@ -27,12 +27,15 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 
 .view-switch{display:flex;gap:.4rem;margin-bottom:.9rem}.view-switch [aria-pressed="true"]{background:#ef5765;border-color:#ef5765;color:#19121b;font-weight:700}
 .matchdays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem}
-.matchcard{min-height:8rem;text-align:left;display:grid;grid-template-rows:auto 1fr auto;gap:.45rem;background:linear-gradient(155deg,#223b62,#15233c);border:1px solid #4b6590}
-.matchcard:hover,.matchcard[aria-pressed="true"]{border-color:#b9d3ff}.matchcard small{color:#cad8ef}.matchcard strong{line-height:1.1}.matchcard .result{font:700 1.65rem/1 "Barlow Condensed",system-ui;font-variant-numeric:tabular-nums}
-.matchcard[data-result="Win"]{background:linear-gradient(155deg,#175240,#112b2d);border-color:#49ad8b}
-.matchcard[data-result="Draw"]{background:linear-gradient(155deg,#60452a,#2b272a);border-color:#c3933a}
-.matchcard[data-result="Loss"]{background:linear-gradient(155deg,#683148,#322337);border-color:#d8738c}
-.matchcard.is-live{border-color:#ff939b;box-shadow:inset 0 0 0 1px #ff939b}.matchcard.is-live small{color:#ffc1c7}
+.matchcard{min-height:8rem;text-align:left;display:grid;grid-template-rows:auto 1fr auto;gap:.45rem}
+.matchcard small{color:inherit}.matchcard strong{line-height:1.1}
+.matchcard-scoreline{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.matchcard .result{font:700 1.65rem/1 "Barlow Condensed",system-ui;font-variant-numeric:tabular-nums}
+.matchcard-status{background:#141a28;color:#f4f5f9;border-radius:.35rem;padding:.16rem .4rem;font-size:.75rem;font-weight:700}
+.matchcard[data-result="Win"] .matchcard-status{background:#133b2b;color:#b2f9d3}
+.matchcard[data-result="Draw"] .matchcard-status{background:#513b1d;color:#ffdfa0}
+.matchcard[data-result="Loss"] .matchcard-status,.matchcard.is-live .matchcard-status{background:#53283c;color:#ffd4df}
+.matchcard.is-live{box-shadow:inset 0 0 0 2px var(--opponent-ink)}
 @media(max-width:500px){.matchdays{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #standings tr.united{background:#573045;font-weight:700}#goal-events:empty{display:none}#goal-events{padding-left:1.4rem;margin:.65rem 0}#match-players table{max-width:30rem}#league-ticker{color:#c4dcff;font-variant-numeric:tabular-nums}#league-results a{color:#c4dcff}#report-lineups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}#report-lineups caption{color:var(--text);font-weight:700}.market-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.6rem}.market-results a{min-width:0}.market-results strong,.market-results small{display:block}.market-results small{color:var(--muted)}.target-card{min-width:0;display:grid;align-content:start;gap:.5rem;padding:.65rem;border:1px solid var(--line);border-radius:.7rem;background:#172944}.target-card .button{width:100%}.target-card button{justify-self:start}#shortlist-feedback:empty{display:none}.controls.market-controls{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));align-items:end}.market-controls label{min-width:0}.market-controls input,.market-controls select{height:2.85rem;margin-top:.4rem}@media(max-width:560px){.controls.market-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.market-controls label:first-child{grid-column:1 / -1}}.target-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem}.target-card .button{border:0;background:transparent;padding:.3rem}.target-card .button:hover{text-decoration:underline}.target-card button{justify-self:end}.player-title-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.shortlist-star{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:1px solid transparent;color:#bed0ee;font-size:1.65rem;line-height:1}.shortlist-star:hover{border-color:var(--line);background:#213653}.shortlist-star[aria-pressed="true"]{color:#ffcd70}.contract-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.55rem}.contract-facts>div{padding:.65rem .75rem;border:1px solid var(--line);background:#172944;border-radius:.5rem}.contract-facts strong{display:block;margin-top:.2rem;font-variant-numeric:tabular-nums}#budget-mode{max-width:24rem}#club-budgets .united{background:#573045;font-weight:700}#outgoing-log:empty{display:none}#players td:last-child .button{margin:.15rem .3rem .15rem 0;white-space:nowrap}#outgoing-destination{max-width:27rem}#incoming-log:empty{display:none}#offer-preset{max-width:28rem}
 .united-sheet{--kit:#DA291C;--kit-light:#FBE122;--pitch-line:#b4e8d862;background:linear-gradient(145deg,#222337 0%,#171e31 60%);border-top:3px solid var(--kit)}
@@ -50,8 +53,11 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .matchcard .club-tile{height:2.2rem;min-width:2.35rem}.market-card-club{margin-top:.3rem}
 @media(max-width:500px){.matchcard .club-tile{height:1.65rem;min-width:1.9rem;font-size:.64rem}.match-card-club{gap:.28rem}}
 
-.calendar button.club-day{grid-template-rows:auto auto 1fr;align-content:start;gap:.15rem;border:1px solid var(--opponent-color);border-top:3px solid var(--opponent-accent);background:var(--opponent-color);color:var(--opponent-ink);padding-top:.18rem}
-.calendar .grid-opponent{display:flex;align-items:center;gap:.28rem;min-width:0}.calendar .club-day .grid-opponent strong,.calendar .club-day .grid-venue,.calendar .club-day .score{color:inherit}.calendar .club-day:hover,.calendar .club-day[aria-pressed="true"]{outline:2px solid #ffafbf;outline-offset:-2px}
+button.club-day{position:relative;isolation:isolate;border:1px solid var(--opponent-color);border-top:3px solid var(--opponent-accent);background:var(--opponent-color);color:var(--opponent-ink)}
+button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--opponent-pattern,none);opacity:calc(var(--opponent-pattern-opacity,.22) * .72);mask-image:linear-gradient(90deg,transparent,#000 92%)}
+.calendar button.club-day::before{inset-inline-start:36%;opacity:calc(var(--opponent-pattern-opacity,.22) * .56)}
+.calendar button.club-day{grid-template-rows:auto auto 1fr;align-content:start;gap:.15rem;padding-top:.18rem}
+.calendar .grid-opponent{display:flex;align-items:center;gap:.28rem;min-width:0}.calendar .club-day .grid-opponent strong,.calendar .club-day .grid-venue,.calendar .club-day .score{color:inherit}.club-day:hover,.club-day[aria-pressed="true"]{outline:2px solid #ffafbf;outline-offset:-2px}
 .calendar .grid-venue{font-size:.7rem;color:var(--muted);line-height:1}
 @media(max-width:480px){.calendar .grid-venue{display:none}.calendar button.club-day{gap:.1rem}}
 
@@ -86,7 +92,7 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .market-results .target-card .shortlist-star{position:absolute;right:.22rem;top:.22rem;z-index:1}
 @media(max-width:420px){.market-results .target-card .market-player-link{grid-template-columns:3.2rem minmax(0,1fr);gap:.55rem}.market-results .target-card .crest-market{width:3.2rem;height:3.2rem}}
 
-.target-card[data-crest-outline="light"] .crest-market img{
+.target-card[data-crest-outline="light"] .crest-market img, .club-day[data-crest-outline="light"] .crest-box img{
   filter:drop-shadow(1px 0 0 #fff5e9) drop-shadow(-1px 0 0 #fff5e9)
     drop-shadow(0 1px 0 #fff5e9) drop-shadow(0 -1px 0 #fff5e9) drop-shadow(0 2px 2px #29001180);
 }
@@ -269,11 +275,11 @@ let budget;
 <script src="budgets.js?v=5"></script>
 <script src="outgoing.js?v=2"></script>
 <script src="team-sheet.js?v=2"></script>
-<script src="club-branding.js?v=3"></script>
-<script src="calendar.js?v=18"></script>
+<script src="club-branding.js?v=4"></script>
+<script src="calendar.js?v=19"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=2"></script>
-<script src="transfer-market.js?v=15"></script>
+<script src="transfer-market.js?v=16"></script>
 <script src="negotiation-model.js?v=1"></script>
 <script src="negotiations.js?v=2"></script>
 </html>

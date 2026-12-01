@@ -183,6 +183,22 @@ function selectFixture(fixture) {
   }
 }
 
+function applyFixtureBranding(button, opponent) {
+  const [code, primary, accent] = clubBranding[opponent];
+  const kit = homeKitThemes[opponent];
+  const background = kit?.base ?? primary;
+  button.classList.add("club-day");
+  button.style.setProperty("--opponent-color", background);
+  button.style.setProperty("--opponent-accent", kit?.trim ?? accent);
+  button.style.setProperty("--opponent-ink", clubTileInk(background));
+  if (kit) {
+    button.style.setProperty("--opponent-pattern", kit.motif);
+    button.style.setProperty("--opponent-pattern-opacity", kit.opacity);
+  }
+  if (opponent === "Liverpool") button.dataset.crestOutline = "light";
+  return code;
+}
+
 function renderMatchdays() {
   const monthKey = iso(month).slice(0, 7);
   const container = document.querySelector("#matchdays");
@@ -193,26 +209,33 @@ function renderMatchdays() {
     const date = format({day:"numeric",month:"short"}).format(new Date(fixture.date));
     button.type = "button";
     button.className = liveMatch ? "matchcard is-live" : "matchcard";
+    applyFixtureBranding(button, fixture.opponent);
     button.dataset.fixture = fixture.date;
     button.setAttribute("aria-pressed", String(selectedFixture === fixture));
     const label = document.createElement("small");
     label.textContent = date + (fixture.home ? " · Home" : " · Away") + (liveMatch ? " · Live" : "");
     const opponent = document.createElement("strong");
     opponent.textContent = fixture.opponent;
-    const score = document.createElement("span");
+    const scoreline = document.createElement("span");
+    scoreline.className = "matchcard-scoreline";
+    const status = document.createElement("span");
+    status.className = "matchcard-status";
     if (result || liveMatch) {
+      const score = document.createElement("strong");
       score.className = "result";
-      score.textContent = result ? result.score + " · " + result.outcome
-        : (fixture.home ? active.united + "–" + active.opponent : active.opponent + "–" + active.united)
-          + " · " + active.minute + "′";
+      score.textContent = result ? result.score
+        : fixture.home ? active.united + "–" + active.opponent : active.opponent + "–" + active.united;
+      scoreline.append(score);
+      status.textContent = result ? result.outcome : active.minute + "′";
     } else {
-      score.textContent = "Scheduled";
+      status.textContent = "Scheduled";
     }
+    scoreline.append(status);
     if (result) button.dataset.result = result.outcome;
     const club = document.createElement("span");
     club.className = "match-card-club";
-    club.append(clubCrest(fixture.opponent),opponent);
-    button.append(label,club,score);
+    club.append(clubCrest(fixture.opponent), opponent);
+    button.append(label, club, scoreline);
     button.addEventListener("click", () => selectFixture(fixture));
     return button;
   });
@@ -253,11 +276,7 @@ function renderCalendar() {
         + ", " + key + (result ? ", full time " + result.score + ", " + result.outcome : ""));
       day.dataset.fixture = fixture.date;
       day.addEventListener("click", () => selectFixture(fixture));
-      const [code,primary,accent] = clubBranding[fixture.opponent];
-      day.classList.add("club-day");
-      day.style.setProperty("--opponent-color",primary);
-      day.style.setProperty("--opponent-accent",accent);
-      day.style.setProperty("--opponent-ink",clubTileInk(primary));
+      const code = applyFixtureBranding(day, fixture.opponent);
       const opponent = document.createElement("span");
       opponent.className = "grid-opponent";
       const venue = document.createElement("small");
