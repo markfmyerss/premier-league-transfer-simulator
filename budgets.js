@@ -18,21 +18,22 @@ let budgetPlan = {...clubBudgets.get("Manchester United"), mode:"realistic"};
 
 function renderBudgetSettings() {
   const custom = budgetMode.value === "custom";
+  const locked = signed || outgoingDeals.length > 0;
   document.querySelector("#custom-budgets").hidden = !custom;
-  januaryInput.disabled = !custom || signed;
-  summerInput.disabled = !custom || signed;
-  budgetMode.disabled = signed;
-  document.querySelector("#save-budget").disabled = signed;
+  januaryInput.disabled = !custom || locked;
+  summerInput.disabled = !custom || locked;
+  budgetMode.disabled = locked;
+  document.querySelector("#save-budget").disabled = locked;
   document.querySelector("#active-budget-plan").textContent =
     (budgetPlan.mode === "realistic" ? "Realistic" : "Custom")
     + " · January " + budgetLabel(budgetPlan.january) + " · Summer " + budgetLabel(budgetPlan.summer);
-  if (signed) budgetMessage.textContent = "Budget settings are locked after your first completed deal.";
+  if (locked) budgetMessage.textContent = "Budget settings are locked after your first completed deal.";
 }
 
 budgetMode.addEventListener("change", renderBudgetSettings);
 budgetForm.addEventListener("submit", event => {
   event.preventDefault();
-  if (signed) return;
+  if (signed || outgoingDeals.length > 0) return;
   if (budgetMode.value === "custom") {
     const january = januaryInput.valueAsNumber;
     const summer = summerInput.valueAsNumber;

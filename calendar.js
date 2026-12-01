@@ -109,7 +109,7 @@ function chooseLineup(team) {
   const squad = team === united
     ? snapshot.players.filter(player => player.currentClubId === "manchester-united")
     : leagueRosters[team];
-  return [["GK",1],["DEF",4],["MID",3],["FWD",3]].flatMap(([position, count]) => {
+  const lineup = [["GK",1],["DEF",4],["MID",3],["FWD",3]].flatMap(([position, count]) => {
     const candidates = squad.filter(player => player.position === position);
     for (let index = candidates.length - 1; index > 0; index--) {
       const other = Math.floor(Math.random() * (index + 1));
@@ -117,6 +117,7 @@ function chooseLineup(team) {
     }
     return candidates.slice(0,count);
   });
+  return [...lineup, ...squad.filter(player => player.position !== "GK" && !lineup.includes(player))].slice(0,11);
 }
 
 const calendar = document.querySelector("#calendar");
@@ -278,7 +279,7 @@ function renderCalendar() {
 function showDate() {
   month = new Date(Date.UTC(simulationDate.getUTCFullYear(), simulationDate.getUTCMonth(), 1));
   state.textContent = format({day:"numeric",month:"long",year:"numeric"}).format(simulationDate)
-    + " · " + budgetLabel(budget) + (atEnd ? " summer planning budget" : " January transfer budget");
+    + " · " + budgetLabel(budget) + (atEnd ? " summer transfer budget" : " January transfer budget");
   renderCalendar();
   updateTransfers();
 }
@@ -338,6 +339,7 @@ function tick() {
   }
   if (iso(simulationDate) === "2027-05-30") {
     atEnd = true;
+    returnJanuaryLoans();
     budget = budgetPlan.summer;
     showDate();
     step.disabled = true;
@@ -386,19 +388,18 @@ for (const [selector, delta] of [["#previous", -1], ["#next", 1]]) {
   });
 }
 function updateTransfers() {
-  const today = iso(simulationDate);
-  const open = today >= "2027-01-01" && today <= "2027-02-01";
+  const window = activeTransferWindow();
+  const open = window !== null;
   document.querySelector("#window-link").hidden = !open;
   document.querySelector("#target").hidden = !open || signed;
-  document.querySelector("#window-status").textContent = atEnd
-    ? "Summer planning budget · " + budgetLabel(budget)
-    : open
-      ? (signed ? "Alex Mercer has joined United." : "January window open · " + budgetLabel(budget) + " available")
-      : "Transfer window closed. January deals are available from 1 January to 1 February.";
+  document.querySelector("#window-status").textContent = open
+    ? (window === "summer" ? "Summer" : "January") + " window open · " + budgetLabel(budget) + " available"
+    : "Transfer window closed. January deals are available from 1 January to 1 February.";
   document.querySelector("#negotiation-budget").textContent = "Transfer budget · " + budgetLabel(budget);
   offer.hidden = !open || signed;
-  if (!open) outcome.textContent = "Negotiations open during the January window.";
-  else if (!signed && outcome.textContent === "Negotiations open during the January window.") outcome.textContent = "";
+  if (!open) outcome.textContent = "Negotiations open during a transfer window.";
+  else if (!signed && outcome.textContent === "Negotiations open during a transfer window.") outcome.textContent = "";
+  updateOutgoingWindow(window);
 }
 
 function renderReport(report) {
@@ -432,19 +433,20 @@ reportPicker.addEventListener("change", () => {
 });
 
 function route() {
-  const [candidate, id] = location.hash.slice(1).split("/");
-  const pages = ["calendar", "table", "report", "squad", "transfers", "budgets", "shortlist", "player", "negotiate"];
+  const [candidate, id, playerId] = location.hash.slice(1).split("/");
+  const pages = ["calendar", "table", "report", "squad", "outgoing", "transfers", "budgets", "shortlist", "player", "negotiate"];
   const selected = pages.includes(candidate) ? candidate : "calendar";
   for (const page of pages) {
     document.querySelector("#view-" + page).hidden = page !== selected;
   }
   for (const link of document.querySelectorAll(".nav a")) {
-    const current = (selected === "negotiate" || selected === "player" || selected === "shortlist" || selected === "budgets") ? "transfers" : selected === "report" ? "table" : selected;
+    const current = (selected === "negotiate" || selected === "player" || selected === "shortlist" || selected === "budgets") ? "transfers" : selected === "report" ? "table" : selected === "outgoing" ? "squad" : selected;
     if (link.hash === "#" + current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   if (selected !== "calendar" && selected !== "table") pause();
   if (selected === "report") renderReport(reports.get(id));
+  if (selected === "outgoing") renderOutgoing(id, playerId);
   window.scrollTo(0, 0);
 }
 for (const [id, view] of [["#matchday-view","matchdays"],["#grid-view","grid"]]) {
