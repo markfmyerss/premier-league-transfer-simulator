@@ -9,6 +9,10 @@ const standings = new Map(startingTable.map(([club, played, wins, draws, losses,
 const recent = [];
 const reports = new Map();
 const reportPicker = document.querySelector("#report-picker");
+const simulatedOptions = document.querySelector("#simulated-report-options");
+const realReports = new Map(realLeagueResults.map(([date, home, away, homeGoals, awayGoals]) => [
+  "real-" + clubBranding[home][0] + "-" + clubBranding[away][0], {date, label:home + " " + homeGoals + "–" + awayGoals + " " + away, real:true},
+]));
 let otherMatches = [];
 
 function setCells(row, values) {
@@ -27,6 +31,13 @@ function renderStandings() {
     return row;
   }));
   return sorted.findIndex(club => club.club === united) + 1;
+}
+
+function reportOption(id, date, label) {
+  const option = document.createElement("option");
+  option.value = id;
+  option.textContent = date + " · " + label;
+  return option;
 }
 
 function finishLeagueMatch(home, away, homeGoals, awayGoals, events, lineups, teamSheet = null) {
@@ -50,10 +61,7 @@ function finishLeagueMatch(home, away, homeGoals, awayGoals, events, lineups, te
   link.href = "#report/" + id;
   link.textContent = label;
   item.append(link);
-  const option = document.createElement("option");
-  option.value = id;
-  option.textContent = date + " · " + label;
-  reportPicker.append(option);
+  simulatedOptions.append(reportOption(id, date, label));
   recent.unshift(item);
   if (recent.length > 12) recent.pop();
   document.querySelector("#league-results").replaceChildren(...recent);
@@ -464,7 +472,9 @@ function updateTransfers() {
 
 function renderReport(report) {
   document.querySelector("#report-title").textContent = report?.label ?? "Match report";
-  document.querySelector("#report-date").textContent = report ? report.date + " · Simulated" : "Select a completed result from the league table.";
+  document.querySelector("#report-date").textContent = report
+    ? report.date + (report.real ? " · Real result" : " · Simulated")
+    : "Select a completed result from the league table.";
   document.querySelector("#report-events").replaceChildren(...(report?.events ?? []).map(event => {
     const item = document.createElement("li");
     item.textContent = event.minute + "′ · " + event.scorer.name + " (" + event.team + ")"
@@ -511,7 +521,7 @@ function route() {
   }
   if (selected !== "calendar" && selected !== "table") pause();
   if (selected === "squad") render();
-  if (selected === "report") renderReport(reports.get(id));
+  if (selected === "report") renderReport(reports.get(id) ?? realReports.get(id));
   if (selected === "outgoing") renderOutgoing(id, playerId);
   window.scrollTo(0, 0);
 }
@@ -526,6 +536,9 @@ for (const [id, view] of [["#matchday-view","matchdays"],["#grid-view","grid"]])
 }
 window.addEventListener("hashchange", route);
 mountClubBranding();
+document.querySelector("#real-report-options").replaceChildren(
+  ...[...realReports].reverse().map(([id, report]) => reportOption(id, report.date, report.label))
+);
 const startingRank = renderStandings();
 const finals = realLeagueResults.length + " real results loaded";
 document.querySelector("#start-snapshot").textContent = behind
