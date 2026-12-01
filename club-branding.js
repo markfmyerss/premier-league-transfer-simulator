@@ -98,14 +98,26 @@ function clubCrest(club, size = "crest-standard") {
 }
 
 function mountClubBranding() {
-  document.querySelector("#united-crest").replaceChildren(clubCrest("Manchester United","crest-large"));
+  const club = "Manchester United";
+  const banner = document.querySelector("#club-banner");
+  const [, primary, accent] = clubBranding[club];
+  const kit = homeKitThemes[club];
+  const background = kit?.base ?? primary;
+  banner.style.setProperty("--hero-kit-base", background);
+  banner.style.setProperty("--hero-kit-ink", clubTileInk(background));
+  banner.style.setProperty("--hero-kit-trim", kit?.trim ?? accent);
+  if (kit) {
+    banner.style.setProperty("--hero-kit-pattern", kit.motif);
+    banner.style.setProperty("--hero-kit-opacity", kit.opacity);
+  }
+  document.querySelector("#united-crest").replaceChildren(clubCrest(club, "crest-large"));
   const fallback = document.createElement("span");
   fallback.className = "competition-tag";
   fallback.textContent = "ENG 1";
   document.querySelector("#league-crest").replaceChildren(crestImage(leagueCrestUrl,fallback,"crest-league"));
 }
 
-// Abstract accents based on the 2026/27 home shirts, used on player and fixture cards.
+// Abstract accents based on the 2026/27 home shirts, used on club banners, player cards, and fixtures.
 const homeKitThemes = {
   "AFC Bournemouth": {
     "trim": "#F2C252",

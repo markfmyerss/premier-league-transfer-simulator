@@ -104,7 +104,15 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .market-results .target-card .shortlist-star:hover{border-color:currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
 .market-results .target-card .button:focus-visible,.market-results .target-card .shortlist-star:focus-visible{outline-color:currentColor;outline-offset:1px}
 
-.club-hero{display:flex;align-items:center;gap:.9rem}.club-hero p{display:flex;align-items:center;gap:.4rem;margin-top:.3rem}
+.club-banner{position:relative;isolation:isolate;background:var(--hero-kit-base,#a82128);border-color:var(--hero-kit-trim,#fff);color:var(--hero-kit-ink,#fff)}
+.club-banner::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--hero-kit-pattern,none);opacity:var(--hero-kit-opacity,.68)}
+.club-hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(.5rem,2vw,1rem)}
+.club-hero h1{line-height:1.02}
+.club-hero .crest-large{background:#fff5e9;box-shadow:0 2px 10px #24080e55}
+.club-hero .hero-competition{display:flex;justify-self:end;align-items:center;gap:.4rem;padding:.25rem .55rem .25rem .35rem;border-radius:.45rem;background:#fff8fa;color:#32132f;font-size:.8rem;font-weight:700;white-space:nowrap}
+.hero-competition .crest-league{background:transparent}
+@media(max-width:600px){.club-hero{grid-template-columns:auto minmax(0,1fr);row-gap:.35rem}.club-hero #united-crest{grid-row:span 2}.club-hero .hero-competition{justify-self:start}}
+
 .crest-box{display:inline-grid;place-items:center;flex:none;width:2.15rem;height:2.15rem;padding:.2rem;border-radius:.5rem;background:#f5f7fc;vertical-align:middle}
 .crest-box img{display:block;width:100%;height:100%;object-fit:contain}.crest-box .club-tile{min-width:0;width:100%;padding:0;font-size:.58rem}
 .crest-large{width:clamp(3rem,8vw,5rem);height:clamp(3rem,8vw,5rem);padding:.35rem;border-radius:.8rem}.crest-large .club-tile{font-size:.85rem}
@@ -169,7 +177,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
-<header><div class="hero-inner club-hero"><div id="united-crest"></div><div><h1>Manchester United</h1><p><span id="league-crest"></span> Premier League · 2026/27</p></div></div></header>
+<header id="club-banner" class="club-banner"><div class="hero-inner club-hero"><div id="united-crest"></div><h1>Manchester United</h1><p class="hero-competition"><span id="league-crest"></span>Premier League · 2026/27</p></div></header>
 <main>
 <section id="view-calendar" class="stack" aria-labelledby="calendar-title">
 <div class="panel stack"><div class="toolbar"><div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status"></p><p class="source" id="start-snapshot"></p></div>
@@ -313,7 +321,7 @@ let budget;
 <script src="budgets.js?v=5"></script>
 <script src="outgoing.js?v=2"></script>
 <script src="team-sheet.js?v=3"></script>
-<script src="club-branding.js?v=4"></script>
+<script src="club-branding.js?v=5"></script>
 <script src="calendar.js?v=22"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=2"></script>
