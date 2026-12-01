@@ -50,7 +50,7 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 <header><div class="hero-inner"><h1>Manchester United</h1><p>Premier League · 2026/27</p></div></header>
 <main>
 <section id="view-calendar" class="stack" aria-labelledby="calendar-title">
-<div class="panel stack"><div class="toolbar"><div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status">November 30, 2026</p></div>
+<div class="panel stack"><div class="toolbar"><div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status">December 1, 2026</p></div>
 <div class="actions"><button class="primary" type="button" id="advance">Play simulation</button><button type="button" id="step">Step</button></div></div>
 <p id="match" aria-live="polite">Awaiting kick-off</p><p id="league-ticker">Matchweek 12 complete · United 19th, 8 pts</p>
 <a class="button" id="window-link" href="#transfers" hidden>Open transfer window</a></div>
@@ -59,7 +59,7 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 <p class="source">United league fixtures. Scores are simulated. <a href="https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-2026-27">Fixture source</a></p>
 </section>
 <section id="view-table" class="panel stack" aria-labelledby="table-title" hidden>
-<h2 id="table-title">Premier League table</h2><p>Starts from the November 30 standings and updates at every simulated full time.</p>
+<h2 id="table-title">Premier League table</h2><p>Starts from the standings after Matchweek 12 and updates after each simulated result.</p>
 <div style="overflow:auto"><table><thead><tr><th scope="col">#</th><th scope="col">Club</th><th scope="col">P</th><th scope="col">W</th><th scope="col">D</th><th scope="col">L</th><th scope="col">GF</th><th scope="col">GA</th><th scope="col">GD</th><th scope="col">Pts</th></tr></thead><tbody id="standings"></tbody></table></div>
 <h3>Latest results</h3><ol id="league-results"></ol>
 <label>Open any completed match <select id="report-picker"><option value="">Select a result</option></select></label>
@@ -177,7 +177,7 @@ let budget;
 <script src="budgets.js?v=2"></script>
 <script src="outgoing.js?v=2"></script>
 <script src="team-sheet.js?v=2"></script>
-<script src="calendar.js?v=13"></script>
+<script src="calendar.js?v=14"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="market-values.js?v=5"></script>
 <script src="transfer-history.js?v=2"></script>

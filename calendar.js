@@ -124,9 +124,9 @@ const live = document.querySelector("#match");
 const step = document.querySelector("#step");
 const iso = date => date.toISOString().slice(0, 10);
 const format = options => new Intl.DateTimeFormat("en-GB", {...options, timeZone:"UTC"});
-const simulationDate = new Date("2026-11-30T00:00:00Z");
+const simulationDate = new Date("2026-12-01T00:00:00Z");
 const results = new Map();
-let month = new Date("2026-11-01T00:00:00Z");
+let month;
 let running = false;
 let timer;
 let active;
@@ -290,6 +290,10 @@ function pause() {
   advance.disabled = atEnd;
 }
 
+function queueOtherMatches(date) {
+  otherMatches = leagueFixtures.filter(([day,home,away]) => day === date && home !== united && away !== united);
+}
+
 function tick() {
   if (active) {
     active.minute = Math.min(90, active.minute + 15);
@@ -352,7 +356,7 @@ function tick() {
   simulationDate.setUTCDate(simulationDate.getUTCDate() + 1);
   showDate();
   const date = iso(simulationDate);
-  otherMatches = leagueFixtures.filter(([day,home,away]) => day === date && home !== united && away !== united);
+  queueOtherMatches(date);
   if (date === "2027-01-01") {
     pause();
     return false;
@@ -469,5 +473,6 @@ for (const [id, view] of [["#matchday-view","matchdays"],["#grid-view","grid"]])
 window.addEventListener("hashchange", route);
 renderStandings();
 initializeBudgets();
+queueOtherMatches(iso(simulationDate));
 showDate();
 route();
