@@ -59,10 +59,21 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .market-results .target-card .button,.market-results .target-card small,.market-results .target-card .shortlist-star{color:inherit}
 .market-results .target-card .shortlist-star:hover{border-color:currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
 .market-results .target-card .button:focus-visible,.market-results .target-card .shortlist-star:focus-visible{outline-color:currentColor;outline-offset:1px}
+
+.club-hero{display:flex;align-items:center;gap:.9rem}.club-hero p{display:flex;align-items:center;gap:.4rem;margin-top:.3rem}
+.crest-box{display:inline-grid;place-items:center;flex:none;width:2.15rem;height:2.15rem;padding:.2rem;border-radius:.5rem;background:#f5f7fc;vertical-align:middle}
+.crest-box img{display:block;width:100%;height:100%;object-fit:contain}.crest-box .club-tile{min-width:0;width:100%;padding:0;font-size:.58rem}
+.crest-large{width:clamp(3rem,8vw,5rem);height:clamp(3rem,8vw,5rem);padding:.35rem;border-radius:.8rem}.crest-large .club-tile{font-size:.85rem}
+.crest-league{width:1.45rem;height:1.45rem;padding:.1rem;border-radius:.3rem}.crest-league .competition-tag{font-size:.42rem;margin:0;padding:0}
+.match-card-club .crest-box{width:2.45rem;height:2.45rem}.match-clubs .crest-box{width:1.75rem;height:1.75rem}
+.calendar button.club-day{position:relative}.calendar button.club-day>div:first-child{padding-right:1rem}
+.crest-calendar{position:absolute;top:.22rem;right:.22rem;width:1.15rem;height:1.15rem;padding:.08rem;border-radius:.25rem}.crest-calendar .club-tile{height:100%;font-size:.38rem}
+.market-card-club{display:flex;align-items:center;gap:.3rem}.market-card-club .crest-box{width:1.4rem;height:1.4rem;padding:.1rem;border-radius:.25rem}
+@media(max-width:480px){.match-card-club .crest-box{width:1.9rem;height:1.9rem}.crest-calendar{width:.85rem;height:.85rem;top:.1rem;right:.1rem}}
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
-<header><div class="hero-inner"><h1>Manchester United</h1><p><span class="competition-tag">ENG 1</span> Premier League · 2026/27</p></div></header>
+<header><div class="hero-inner club-hero"><div id="united-crest"></div><div><h1>Manchester United</h1><p><span id="league-crest"></span> Premier League · 2026/27</p></div></div></header>
 <main>
 <section id="view-calendar" class="stack" aria-labelledby="calendar-title">
 <div class="panel stack"><div class="toolbar"><div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status">December 1, 2026</p></div>
@@ -192,12 +203,12 @@ let budget;
 <script src="budgets.js?v=2"></script>
 <script src="outgoing.js?v=2"></script>
 <script src="team-sheet.js?v=2"></script>
-<script src="club-branding.js?v=2"></script>
-<script src="calendar.js?v=17"></script>
+<script src="club-branding.js?v=3"></script>
+<script src="calendar.js?v=18"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="market-values.js?v=5"></script>
 <script src="transfer-history.js?v=2"></script>
-<script src="transfer-market.js?v=11"></script>
+<script src="transfer-market.js?v=12"></script>
 <script src="negotiation-model.js?v=1"></script>
 <script src="negotiations.js?v=2"></script>
 </html>

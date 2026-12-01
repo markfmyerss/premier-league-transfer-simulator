@@ -47,6 +47,60 @@ function labeledClub(club) {
   group.className = "club-label";
   const name = document.createElement("span");
   name.textContent = club;
-  group.append(clubTile(club),name);
+  group.append(clubCrest(club),name);
   return group;
+}
+
+const clubCrestUrls = {
+  "AFC Bournemouth": "https://a.espncdn.com/i/teamlogos/soccer/500/349.png",
+  "Arsenal": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+  "Aston Villa": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
+  "Brentford": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
+  "Brighton & Hove Albion": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
+  "Chelsea": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+  "Coventry City": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
+  "Crystal Palace": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
+  "Everton": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
+  "Fulham": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+  "Hull City": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
+  "Ipswich Town": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
+  "Leeds United": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
+  "Liverpool": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+  "Manchester City": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+  "Manchester United": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+  "Newcastle United": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
+  "Nottingham Forest": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png",
+  "Sunderland": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png",
+  "Tottenham Hotspur": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png"
+};
+const leagueCrestUrl = "https://a.espncdn.com/i/leaguelogos/soccer/500/23.png";
+
+function crestImage(url, fallback, size) {
+  if (!url) return fallback;
+  const shell = document.createElement("span");
+  shell.className = "crest-box " + size;
+  shell.setAttribute("aria-hidden","true");
+  const img = document.createElement("img");
+  img.alt = "";
+  img.decoding = "async";
+  img.referrerPolicy = "no-referrer";
+  img.hidden = true;
+  img.addEventListener("load", () => { fallback.hidden = true; img.hidden = false; });
+  img.addEventListener("error", () => { img.hidden = true; fallback.hidden = false; });
+  shell.append(fallback,img);
+  img.src = url;
+  if (img.complete && img.naturalWidth) { fallback.hidden = true; img.hidden = false; }
+  return shell;
+}
+
+function clubCrest(club, size = "crest-standard") {
+  return crestImage(clubCrestUrls[club],clubTile(club),size);
+}
+
+function mountClubBranding() {
+  document.querySelector("#united-crest").replaceChildren(clubCrest("Manchester United","crest-large"));
+  const fallback = document.createElement("span");
+  fallback.className = "competition-tag";
+  fallback.textContent = "ENG 1";
+  document.querySelector("#league-crest").replaceChildren(crestImage(leagueCrestUrl,fallback,"crest-league"));
 }

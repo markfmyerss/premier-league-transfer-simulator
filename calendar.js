@@ -142,7 +142,7 @@ function showFixture(fixture) {
   const teams = fixture.home ? ["Manchester United", fixture.opponent] : [fixture.opponent, "Manchester United"];
   document.querySelector("#fixture-title").textContent = teams.join(result ? " " + result.score + " " : " v ");
   const marks = document.querySelector("#fixture-clubs");
-  marks.replaceChildren(...teams.map(clubTile));
+  marks.replaceChildren(...teams.map(club => clubCrest(club)));
   marks.hidden = false;
   const date = format({day:"numeric", month:"long", year:"numeric"}).format(new Date(fixture.date));
   const status = result ? "Full time · United " + result.outcome.toLowerCase()
@@ -211,7 +211,7 @@ function renderMatchdays() {
     if (result) button.dataset.result = result.outcome;
     const club = document.createElement("span");
     club.className = "match-card-club";
-    club.append(clubTile(fixture.opponent),opponent);
+    club.append(clubCrest(fixture.opponent),opponent);
     button.append(label,club,score);
     button.addEventListener("click", () => selectFixture(fixture));
     return button;
@@ -267,7 +267,7 @@ function renderCalendar() {
       const opponentCode = document.createElement("strong");
       opponentCode.textContent = code;
       opponent.append(opponentCode,venue);
-      day.append(opponent);
+      day.append(opponent,clubCrest(fixture.opponent,"crest-calendar"));
       if (result) {
         const score = document.createElement("span");
         score.className = "score";
@@ -484,6 +484,7 @@ for (const [id, view] of [["#matchday-view","matchdays"],["#grid-view","grid"]])
   });
 }
 window.addEventListener("hashchange", route);
+mountClubBranding();
 renderStandings();
 initializeBudgets();
 queueOtherMatches(iso(simulationDate));

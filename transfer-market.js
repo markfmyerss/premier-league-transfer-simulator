@@ -74,7 +74,9 @@ function marketCard(player) {
   card.style.setProperty("--card-club-accent",accent);
   card.style.setProperty("--card-club-ink",clubTileInk(background));
   meta.className = "market-card-club";
-  meta.textContent = displayedClub + " · " + (positions[player.position] ?? "Position unavailable");
+  const description = document.createElement("span");
+  description.textContent = displayedClub + " · " + (positions[player.position] ?? "Position unavailable");
+  meta.append(clubCrest(displayedClub),description);
   const value = document.createElement("small");
   value.dataset.marketValue = player.marketId;
   value.textContent = marketValueText(player);
