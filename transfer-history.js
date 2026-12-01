@@ -1,5 +1,6 @@
 const transferHistorySource = "https://raw.githubusercontent.com/oladeeayo/pl-catalogue/main/data/2026-27/transfers.csv";
 let transferHistoryRequest;
+let transferArchiveRequest;
 let historyRender = 0;
 
 function playerTransfermarktId(player) {
@@ -15,7 +16,25 @@ async function loadTransferHistory() {
   return marketCsvRows(await response.text(), ["tm_id", "from_club", "to_club", "saison_id"]);
 }
 
-function playerMoves(rows, id) {
+async function loadTransferArchive() {
+  const response = await fetch("transfer-history-archive.txt?v=1", {signal:AbortSignal.timeout(15000)});
+  if (!response.ok) throw new Error("Historical archive unavailable.");
+  const bytes = Uint8Array.from(atob((await response.text()).trim()), char => char.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).json();
+}
+
+function moveClub(name) {
+  const key = valuationClub(name);
+  return ({westham:"westhamunited", manunited:"manchesterunited", nforest:"nottinghamforest",
+    wolves:"wolverhamptonwanderers", brightonandhovealbion:"brightonhovealbion"})[key] ?? key;
+}
+
+function movePair(row) {
+  return [row.saison_id,moveClub(row.from_club),moveClub(row.to_club)].join("|");
+}
+
+function playerMoves(rows, id, archive = []) {
   const unique = new Map();
   for (const row of rows) {
     if (!row.tm_id || String(Number(row.tm_id)) !== id || !row.from_club || !row.to_club) continue;
@@ -26,18 +45,41 @@ function playerMoves(rows, id) {
     const existing = unique.get(key);
     if (!existing || (!existing.row.fee_eur && row.fee_eur)) unique.set(key, {row,iso});
   }
-  return [...unique.values()].sort((a,b) =>
+  const moves = [...unique.values()];
+  const recent = new Map();
+  for (const move of moves) {
+    const pair = movePair(move.row);
+    const group = recent.get(pair) ?? [];
+    group.push(move);
+    recent.set(pair, group);
+  }
+
+  for (const [iso, from, to, fee] of archive) {
+    const year = Number(iso.slice(0,4)) - Number(Number(iso.slice(5,7)) < 7);
+    const row = {saison_id:String(year),from_club:from,to_club:to,
+      fee_eur:fee,fee_type:fee === 0 ? "free" : "unknown"};
+    const candidates = recent.get(movePair(row)) ?? [];
+    const match = candidates.find(entry => entry.iso === iso)
+      ?? (candidates.length === 1 && !candidates[0].iso ? candidates[0] : null);
+    if (match) {
+      match.iso = iso;
+      if (!match.row.fee_eur && fee > 0) match.row = {...match.row,fee_eur:fee};
+    } else if (!moves.some(entry => entry.iso === iso && movePair(entry.row) === movePair(row))) {
+      moves.push({row,iso});
+    }
+  }
+  return moves.sort((a,b) =>
     Number(b.row.saison_id) - Number(a.row.saison_id) || b.iso.localeCompare(a.iso));
 }
 
-function reportedFee(row, englishMove) {
+function reportedFee(row) {
   if (row.fee_type === "free") return "Free transfer";
   const amount = Number(row.fee_eur);
   if (Number.isFinite(amount) && amount > 0) {
-    return new Intl.NumberFormat(englishMove ? "en-GB" : "en-IE", {
-      style:"currency", currency:englishMove ? "GBP" : "EUR",
-      notation:"compact", maximumFractionDigits:0,
-    }).format(englishMove ? amount * poundsPerEuro : amount);
+    const pounds = amount * poundsPerEuro;
+    return new Intl.NumberFormat("en-GB", {
+      style:"currency", currency:"GBP", notation:"compact", maximumFractionDigits:0,
+    }).format(pounds);
   }
   return row.fee_type === "loan" || row.fee_type === "end_loan" ? "—" : "Undisclosed";
 }
@@ -61,17 +103,26 @@ async function renderTransferHistory(player) {
   source.href = "https://www.transfermarkt.com/s/transfers/spieler/" + id;
   source.hidden = false;
   try {
-    const rows = await (transferHistoryRequest ??= loadTransferHistory().catch(error => {
-      transferHistoryRequest = null;
-      throw error;
-    }));
+    const [recent, archived] = await Promise.allSettled([
+      transferHistoryRequest ??= loadTransferHistory().catch(error => {
+        transferHistoryRequest = null;
+        throw error;
+      }),
+      transferArchiveRequest ??= loadTransferArchive().catch(error => {
+        transferArchiveRequest = null;
+        throw error;
+      }),
+    ]);
     if (token !== historyRender) return;
-    const moves = playerMoves(rows, id);
-    status.textContent = moves.length ? "" : "No moves in the available dataset.";
+    if (recent.status === "rejected" && archived.status === "rejected") throw new Error("History unavailable.");
+    const moves = playerMoves(recent.value ?? [], id, archived.value?.[id] ?? []);
+    status.textContent = recent.status === "rejected" || archived.status === "rejected"
+      ? "One source couldn’t load. Showing available records."
+      : moves.length ? "" : "No moves in the available datasets.";
     if (!moves.length) return;
     const table = document.createElement("table");
     const header = table.insertRow();
-    for (const label of ["Season", "From", "To", "Move", "Reported fee"]) {
+    for (const label of ["Date / season", "From", "To", "Move", "Reported fee"]) {
       const heading = document.createElement("th");
       heading.scope = "col";
       heading.textContent = label;
@@ -81,9 +132,7 @@ async function renderTransferHistory(player) {
       const year = Number(row.saison_id);
       const season = Number.isInteger(year) && year >= 1900 ? year + "/" + String(year + 1).slice(-2) : "—";
       const kind = ({loan:"Loan", end_loan:"Loan return", free:"Free transfer", loan_fee:"Loan"})[row.fee_type] ?? "Transfer";
-      const inEngland = Object.keys(leagueRosters).some(club =>
-        [row.from_club,row.to_club].some(team => valuationClub(team) === valuationClub(club)));
-      const cells = [iso || season,row.from_club,row.to_club,kind,reportedFee(row,inEngland)];
+      const cells = [iso || season,row.from_club,row.to_club,kind,reportedFee(row)];
       const line = table.insertRow();
       for (const cell of cells) line.insertCell().textContent = cell;
     }
