@@ -54,19 +54,35 @@ function finishLeagueMatch(home, away, homeGoals, awayGoals, events, lineups) {
   document.querySelector("#league-results").replaceChildren(...recent);
 }
 
-function simulateOtherMatch(home, away) {
-  const strength = team => (startingTable.find(row => row[0] === team)[7] - 16) / 24;
-  function goals(mean) {
-    let score = 0;
-    let product = Math.random();
-    while (product > Math.exp(-mean) && score < 10) {
-      score++;
-      product *= Math.random();
-    }
-    return score;
+const leagueGoalMean = startingTable.reduce((sum, row) => sum + row[5], 0)
+  / startingTable.reduce((sum, row) => sum + row[1], 0);
+const ratings = new Map(startingTable.map(([club, played, , , , gf, ga]) => [
+  club, { attack:(gf + 8 * leagueGoalMean) / (played + 8),
+    defence:(ga + 8 * leagueGoalMean) / (played + 8) },
+]));
+
+function expectedGoals(home, away, hasSigning = false) {
+  const homeRating = ratings.get(home);
+  const awayRating = ratings.get(away);
+  return [
+    1.12 * homeRating.attack * awayRating.defence / leagueGoalMean + (hasSigning && home === united ? 0.08 : 0),
+    0.88 * awayRating.attack * homeRating.defence / leagueGoalMean + (hasSigning && away === united ? 0.08 : 0),
+  ];
+}
+
+function sampleGoals(mean) {
+  const limit = Math.exp(-mean);
+  let goals = 0;
+  let product = Math.random();
+  while (product > limit) {
+    goals++;
+    product *= Math.random();
   }
-  const homeGoals = goals(1.45 + strength(home) - strength(away));
-  const awayGoals = goals(1.15 + strength(away) - strength(home));
+  return goals;
+}
+
+function simulateOtherMatch(home, away) {
+  const [homeGoals, awayGoals] = expectedGoals(home, away).map(sampleGoals);
   const lineups = [[home, chooseLineup(home)], [away, chooseLineup(away)]];
   const events = lineups.flatMap(([team, lineup], index) =>
     Array.from({length:index === 0 ? homeGoals : awayGoals}, () => goalEvent(team, lineup, 1 + Math.floor(Math.random() * 90))));
@@ -277,13 +293,15 @@ function pause() {
 function tick() {
   if (active) {
     active.minute = Math.min(90, active.minute + 15);
-    const chance = active.fixture.home ? 0.25 : 0.20;
-    if (Math.random() < chance + (active.hasSigning ? 0.03 : 0)) {
-      active.united++;
+    const [unitedMean, opponentMean] = active.means;
+    const unitedGoals = sampleGoals(unitedMean / 6);
+    const opponentGoals = sampleGoals(opponentMean / 6);
+    active.united += unitedGoals;
+    active.opponent += opponentGoals;
+    for (let i = 0; i < unitedGoals; i++) {
       active.events.push(goalEvent(united, active.lineup, active.minute - Math.floor(Math.random() * 15)));
     }
-    if (Math.random() < 0.22) {
-      active.opponent++;
+    for (let i = 0; i < opponentGoals; i++) {
       active.events.push(goalEvent(active.fixture.opponent, active.opponentLineup, active.minute - Math.floor(Math.random() * 15)));
     }
     active.events.sort((a,b) => a.minute - b.minute);
@@ -334,7 +352,10 @@ function tick() {
   }
   const fixture = fixtures.find(match => match.date === date);
   if (fixture) {
-    active = {fixture, minute:0, united:0, opponent:0, events:[], lineup:chooseLineup(united), opponentLineup:chooseLineup(fixture.opponent), hasSigning:signed};
+    const [home, away] = fixture.home ? [united, fixture.opponent] : [fixture.opponent, united];
+    const rates = expectedGoals(home, away, signed);
+    active = {fixture, minute:0, united:0, opponent:0, events:[], lineup:chooseLineup(united),
+      opponentLineup:chooseLineup(fixture.opponent), means:fixture.home ? rates : rates.slice().reverse()};
     renderMatchdays();
     live.textContent = "Kick-off · " + (fixture.home ? "United v " + fixture.opponent : fixture.opponent + " v United");
   }
