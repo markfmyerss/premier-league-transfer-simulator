@@ -1,33 +1,42 @@
-// Original text tiles with club-inspired palettes. No crest artwork is bundled.
+// Original text tiles with 2026/27 club colors. Palette: https://tightknit.ai/team-colors/premier-league/
+// Brentford, Ipswich and Sunderland use published approximations. Hull uses amber as the tile fill.
 const clubBranding = {
-  "AFC Bournemouth": ["BOU","#9c1c36","#ffe3e8"],
-  Arsenal: ["ARS","#bc243c","#fff0e0"],
-  "Aston Villa": ["AVL","#743750","#bce7ff"],
-  Brentford: ["BRE","#b52137","#fff2e1"],
-  "Brighton & Hove Albion": ["BHA","#235ab0","#e3f1ff"],
-  Chelsea: ["CHE","#164caf","#f0f5ff"],
-  "Coventry City": ["COV","#73c8f0","#10294a"],
-  "Crystal Palace": ["CRY","#2458a4","#ffe0e6"],
-  Everton: ["EVE","#2057ba","#e8f0ff"],
-  Fulham: ["FUL","#e6e8ec","#1d222c"],
-  "Hull City": ["HUL","#fabc54","#20190f"],
-  "Ipswich Town": ["IPS","#2555a7","#e4edff"],
-  "Leeds United": ["LEE","#f2e26c","#142c57"],
-  Liverpool: ["LIV","#a31f41","#ffebe9"],
-  "Manchester City": ["MCI","#85cbef","#123359"],
-  "Manchester United": ["MUN","#b42542","#fff0c3"],
-  "Newcastle United": ["NEW","#313844","#ffffff"],
-  "Nottingham Forest": ["NFO","#aa2546","#fff2eb"],
-  Sunderland: ["SUN","#a52f49","#fff1ee"],
-  "Tottenham Hotspur": ["TOT","#e0e9ff","#1b2c51"],
+  "AFC Bournemouth": ["BOU","#DA291C","#000000"],
+  Arsenal: ["ARS","#EF0107","#FFFFFF"],
+  "Aston Villa": ["AVL","#670E36","#95BFE5"],
+  Brentford: ["BRE","#E30613","#FFFFFF"],
+  "Brighton & Hove Albion": ["BHA","#0057B8","#FFCD00"],
+  Chelsea: ["CHE","#034694","#FFFFFF"],
+  "Coventry City": ["COV","#059DD9","#FFFFFF"],
+  "Crystal Palace": ["CRY","#1B458F","#C4122E"],
+  Everton: ["EVE","#003399","#FFFFFF"],
+  Fulham: ["FUL","#000000","#FFFFFF"],
+  "Hull City": ["HUL","#F18A01","#000000"],
+  "Ipswich Town": ["IPS","#0033A0","#FFFFFF"],
+  "Leeds United": ["LEE","#1D428A","#FFCD00"],
+  Liverpool: ["LIV","#C8102E","#FFFFFF"],
+  "Manchester City": ["MCI","#6CABDD","#1C2C5B"],
+  "Manchester United": ["MUN","#DA291C","#FBE122"],
+  "Newcastle United": ["NEW","#241F20","#FFFFFF"],
+  "Nottingham Forest": ["NFO","#DD0000","#FFFFFF"],
+  Sunderland: ["SUN","#EB172B","#FFFFFF"],
+  "Tottenham Hotspur": ["TOT","#132257","#FFFFFF"],
 };
 
+function clubTileInk(hex) {
+  const rgb = [1,3,5].map(index => parseInt(hex.slice(index,index + 2),16) / 255)
+    .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  const luminance = rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  return luminance > 0.179 ? "#000000" : "#FFFFFF";
+}
+
 function clubTile(club) {
-  const [code,background,ink] = clubBranding[club] ?? [club.slice(0,3).toUpperCase(),"#263956","#fff"];
+  const [code,background,accent] = clubBranding[club] ?? [club.slice(0,3).toUpperCase(),"#263956","#fff"];
   const badge = document.createElement("span");
   badge.className = "club-tile";
   badge.style.setProperty("--tile-bg",background);
-  badge.style.setProperty("--tile-ink",ink);
+  badge.style.setProperty("--tile-accent",accent);
+  badge.style.setProperty("--tile-ink",clubTileInk(background));
   badge.textContent = code;
   badge.setAttribute("aria-hidden","true");
   return badge;
