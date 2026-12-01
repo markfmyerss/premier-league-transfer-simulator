@@ -59,6 +59,114 @@ function updateShortlistButton(button) {
   button.textContent = saved ? "★" : "☆";
 }
 
+// Abstract accents based on the 2026/27 home shirts, kept away from player text.
+const homeKitThemes = {
+  "AFC Bournemouth": {
+    "trim": "#F2C252",
+    "motif": "repeating-linear-gradient(90deg,#050505 0 18px,transparent 18px 35px)",
+    "opacity": 0.42
+  },
+  "Arsenal": {
+    "trim": "#FFFFFF",
+    "motif": "linear-gradient(90deg,transparent 0 53%,#FFFFFF 53% 78%,transparent 78% 83%,#FFFFFF 83%)",
+    "opacity": 0.55
+  },
+  "Aston Villa": {
+    "trim": "#95BFE5",
+    "motif": "linear-gradient(90deg,transparent 0 55%,#95BFE5 55% 89%,transparent 89% 94%,#95BFE5 94%)",
+    "opacity": 0.42
+  },
+  "Brentford": {
+    "trim": "#F6D000",
+    "motif": "repeating-linear-gradient(90deg,#FFFFFF 0 9px,transparent 9px 20px)",
+    "opacity": 0.44
+  },
+  "Brighton & Hove Albion": {
+    "trim": "#FFFFFF",
+    "motif": "repeating-linear-gradient(90deg,#FFFFFF 0 2px,transparent 2px 10px)",
+    "opacity": 0.48
+  },
+  "Chelsea": {
+    "trim": "#F5CE43",
+    "motif": "radial-gradient(ellipse at 100% 65%,#2C72CF 0 28%,transparent 29%),linear-gradient(120deg,transparent 42%,#2465BC 43% 70%,transparent 71%)",
+    "opacity": 0.72
+  },
+  "Coventry City": {
+    "trim": "#FFFFFF",
+    "motif": "repeating-linear-gradient(90deg,#FFFFFF 0 3px,#92D8F0 3px 8px,#0276AF 8px 12px,transparent 12px 19px)",
+    "opacity": 0.65
+  },
+  "Crystal Palace": {
+    "base": "#FFFFFF",
+    "trim": "#1B458F",
+    "motif": "linear-gradient(133deg,transparent 35%,#C4122E 35% 47%,#1B458F 47% 59%,transparent 59%)",
+    "opacity": 0.66
+  },
+  "Everton": {
+    "trim": "#FFB547",
+    "motif": "linear-gradient(90deg,transparent 0 78%,#FFB547 78% 82%,#FFFFFF 82% 87%,transparent 87%)",
+    "opacity": 0.78
+  },
+  "Fulham": {
+    "base": "#FFFFFF",
+    "trim": "#000000",
+    "motif": "linear-gradient(90deg,transparent 0 82%,#111111 82% 89%,#B41F36 89% 92%,transparent 92%)",
+    "opacity": 0.56
+  },
+  "Hull City": {
+    "trim": "#FFFFFF",
+    "motif": "repeating-linear-gradient(90deg,#000000 0 24px,transparent 24px 49px)",
+    "opacity": 0.62
+  },
+  "Ipswich Town": {
+    "trim": "#FFFFFF",
+    "motif": "repeating-linear-gradient(45deg,transparent 0 11px,#90A6E0 11px 12px,transparent 12px 22px),repeating-linear-gradient(-45deg,transparent 0 11px,#90A6E0 11px 12px,transparent 12px 22px)",
+    "opacity": 0.53
+  },
+  "Leeds United": {
+    "base": "#FFFFFF",
+    "trim": "#1D428A",
+    "motif": "linear-gradient(90deg,transparent 0 82%,#1D428A 82% 86%,transparent 86% 90%,#1D428A 90% 94%,transparent 94% 98%,#1D428A 98%)",
+    "opacity": 0.5
+  },
+  "Liverpool": {
+    "trim": "#FFFFFF",
+    "motif": "repeating-linear-gradient(135deg,transparent 0 9px,#F67E92 9px 17px,transparent 17px 25px),repeating-linear-gradient(45deg,transparent 0 14px,#A60A29 14px 22px,transparent 22px 28px)",
+    "opacity": 0.42
+  },
+  "Manchester City": {
+    "trim": "#1C2C5B",
+    "motif": "linear-gradient(180deg,#2469A8 0%,#8CC9EC 56%,#DBF2FF 100%)",
+    "opacity": 0.78
+  },
+  "Manchester United": {
+    "trim": "#FFFFFF",
+    "motif": "linear-gradient(90deg,transparent 0 80%,#151515 80% 85%,#FFFFFF 85% 89%,#151515 89% 92%,transparent 92%)",
+    "opacity": 0.68
+  },
+  "Newcastle United": {
+    "trim": "#FFFFFF",
+    "motif": "repeating-linear-gradient(90deg,#FFFFFF 0 2px,transparent 2px 5px,#C7CBD1 5px 9px,transparent 9px 13px,#FFFFFF 13px 20px,transparent 20px 35px)",
+    "opacity": 0.71
+  },
+  "Nottingham Forest": {
+    "trim": "#FFFFFF",
+    "motif": "radial-gradient(ellipse at 75% 25%,#FFA2AB 0%,transparent 38%),radial-gradient(ellipse at 95% 80%,#680F1F 0%,transparent 57%),radial-gradient(ellipse at 49% 55%,#FF7585,transparent 46%)",
+    "opacity": 0.5
+  },
+  "Sunderland": {
+    "trim": "#FFFFFF",
+    "motif": "repeating-linear-gradient(90deg,#FFFFFF 0 15px,transparent 15px 31px)",
+    "opacity": 0.55
+  },
+  "Tottenham Hotspur": {
+    "base": "#FFFFFF",
+    "trim": "#132257",
+    "motif": "repeating-linear-gradient(133deg,transparent 0 14px,#132257 14px 16px,transparent 16px 24px)",
+    "opacity": 0.27
+  }
+};
+
 function marketCard(player) {
   const card = document.createElement("article");
   card.className = "target-card";
@@ -70,14 +178,15 @@ function marketCard(player) {
   name.textContent = player.name;
   const meta = document.createElement("small");
   const displayedClub = typeof signedMarketPlayer === "function" && signedMarketPlayer(player) ? united : player.club;
-  const [,background,accent] = clubBranding[displayedClub] ?? ["","#263956","#FFFFFF"];
+  const [,clubColor,clubAccent] = clubBranding[displayedClub] ?? ["","#263956","#FFFFFF"];
+  const kit = homeKitThemes[displayedClub];
+  const background = kit?.base ?? clubColor;
   card.style.setProperty("--card-club-bg",background);
-  card.style.setProperty("--card-club-accent",accent);
+  card.style.setProperty("--card-club-accent",kit?.trim ?? clubAccent);
   card.style.setProperty("--card-club-ink",clubTileInk(background));
-  if (["AFC Bournemouth","Brentford","Crystal Palace","Hull City","Newcastle United","Sunderland"].includes(displayedClub)) {
-    card.dataset.pattern = "stripes";
-  } else if (["Fulham","Tottenham Hotspur","Leeds United"].includes(displayedClub)) {
-    card.dataset.pattern = "hoops";
+  if (kit) {
+    card.style.setProperty("--card-kit-pattern",kit.motif);
+    card.style.setProperty("--card-kit-opacity",kit.opacity);
   }
   meta.className = "market-card-club";
   meta.textContent = displayedClub + " · " + (positions[player.position] ?? "Position unavailable");

@@ -73,9 +73,7 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 
 .market-results{grid-template-columns:repeat(auto-fill,minmax(min(100%,17.5rem),1fr));gap:.75rem}
 .market-results .target-card{position:relative;isolation:isolate;overflow:hidden;display:block;min-height:7.4rem;padding:0;border-radius:.8rem;border:1px solid color-mix(in srgb,var(--card-club-accent) 42%,var(--card-club-bg));background:var(--card-club-bg);color:var(--card-club-ink)}
-.target-card::before{content:"";position:absolute;inset:0 0 0 56%;pointer-events:none;z-index:-1;opacity:.22;mask-image:linear-gradient(90deg,transparent,#000 78%);background:repeating-linear-gradient(120deg,transparent 0 11px,var(--card-club-accent) 11px 14px)}
-.target-card[data-pattern="stripes"]::before{background:repeating-linear-gradient(90deg,transparent 0 13px,var(--card-club-accent) 13px 17px)}
-.target-card[data-pattern="hoops"]::before{background:repeating-linear-gradient(0deg,transparent 0 12px,var(--card-club-accent) 12px 15px)}
+.target-card::before{content:"";position:absolute;inset:0 0 0 63%;pointer-events:none;z-index:-1;opacity:var(--card-kit-opacity,.22);mask-image:linear-gradient(90deg,transparent,#000 84%);background:var(--card-kit-pattern,none)}
 .market-results .target-card .market-player-link{display:grid;grid-template-columns:3.6rem minmax(0,1fr);align-items:center;gap:.75rem;min-height:7.4rem;padding:1rem .8rem;width:100%;border-radius:inherit;text-decoration:none}
 .market-results .target-card:has(.shortlist-star) .market-player-link{padding-right:2.55rem}
 .market-results .target-card .market-player-link:hover .market-player-name{text-decoration:underline;text-underline-offset:.18em}
@@ -225,7 +223,7 @@ let budget;
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="market-values.js?v=5"></script>
 <script src="transfer-history.js?v=2"></script>
-<script src="transfer-market.js?v=13"></script>
+<script src="transfer-market.js?v=14"></script>
 <script src="negotiation-model.js?v=1"></script>
 <script src="negotiations.js?v=2"></script>
 </html>
