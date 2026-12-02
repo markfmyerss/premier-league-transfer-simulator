@@ -1,4 +1,6 @@
 let squadStatsRequest;
+const statsSquadSort = {column:"goals", direction:-1};
+bindSquadSort("#squad-stats", statsSquadSort, renderSquadStats);
 const statsNameAliases = {
   olivermcburnie:"olimcburnie",
   charalamboskostoulas:"charalamposkostoulas",
@@ -89,7 +91,7 @@ function statsForSquad(real) {
   }
   return [...rows.values()].map(row => ({
     ...row, goals:row.real[0] + row.sim[0], assists:row.real[1] + row.sim[1],
-  })).sort((a, b) => b.goals - a.goals || b.assists - a.assists || a.player.name.localeCompare(b.player.name, "en-GB"));
+  })).sort((a, b) => compareSquadValues(a, b, statsSquadSort));
 }
 
 async function renderSquadStats() {
@@ -99,7 +101,7 @@ async function renderSquadStats() {
   const hash = location.hash;
   let data;
   if (count) {
-    status.textContent = "Loading real goals and assists…";
+    if (!squadStatsRequest) status.textContent = "Loading season totals…";
     try {
       data = await loadRealPlayerStats();
     } catch {
@@ -110,19 +112,17 @@ async function renderSquadStats() {
 
   const real = realStatsForSave(data);
   const season = seasonYear + "/" + String(seasonYear + 1).slice(-2);
-  const summary = season + " Premier League · ";
-  status.textContent = !count ? summary + "Goals and assists from completed simulated matches."
-    : real.covered === count ? summary + "Real goals and assists through " + format({day:"numeric", month:"short",year:"numeric"}).format(new Date(latestResultDate))
-      + " (ESPN), plus completed simulated matches."
-    : summary + "Real player data covers " + real.covered + " of " + count + " starting results. Totals may be incomplete.";
+  const summary = season + " Premier League";
+  status.textContent = !count || real.covered === count ? summary
+    : summary + " · Starting player records are incomplete. Some totals may be low.";
 
-  body.replaceChildren(...statsForSquad(real).map(({player, real, sim, goals, assists}) => {
+  body.replaceChildren(...statsForSquad(real).map(({player, goals, assists}) => {
     const row = document.createElement("tr");
     const name = document.createElement("th");
     name.scope = "row";
     name.append(squadPlayerLink(player, "stats"));
     row.append(name);
-    setCells(row, [goals, assists, count && !data ? "Unavailable" : real.join(" / "), sim.join(" / ")]);
+    setCells(row, [goals, assists]);
     row.cells[1].className = row.cells[2].className = "squad-stat-total";
     return row;
   }));

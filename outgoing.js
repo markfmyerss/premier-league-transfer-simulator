@@ -116,16 +116,55 @@ const weeklyWageFormat = new Intl.NumberFormat("en-GB", {
   style:"currency", currency:"GBP", maximumFractionDigits:0,
 });
 
+function bindSquadSort(selector, state, redraw) {
+  const buttons = document.querySelectorAll(selector + " [data-squad-sort]");
+  function updateHeadings() {
+    for (const button of buttons) {
+      const column = button.dataset.squadSort;
+      const heading = button.closest("th");
+      if (column === state.column) heading.setAttribute("aria-sort", state.direction === -1 ? "descending" : "ascending");
+      else heading.removeAttribute("aria-sort");
+    }
+  }
+  updateHeadings();
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const column = button.dataset.squadSort;
+      state.direction = column === state.column ? -state.direction : -1;
+      state.column = column;
+      updateHeadings();
+      redraw();
+    });
+  }
+}
+
+function compareSquadValues(a, b, state) {
+  const name = () => a.player.name.localeCompare(b.player.name, "en-GB");
+  if (!state.column) return name();
+  const first = a[state.column];
+  const second = b[state.column];
+  if (first == null || second == null) return (first == null ? 1 : 0) - (second == null ? 1 : 0) || name();
+  return state.direction * (first - second) || name();
+}
+
+const financialSquadSort = {column:null, direction:-1};
+bindSquadSort("#squad-financial", financialSquadSort, renderSquadFinancial);
+
 function renderSquadFinancial() {
-  const window = activeTransferWindow();
-  document.querySelector("#squad-moves-status").textContent = window
-    ? "Choose an eligible player to sell or loan."
-    : "Sales and loans open during transfer windows.";
-  const rows = sortedSquad().map(player => {
+  document.querySelector("#squad-financial-note").hidden = !activeTransferWindow();
+  const financials = managedPlayers().map(player => {
     const profile = squadProfilePlayer(encodeURIComponent(player.id));
-    const contract = playerContractEnd(profile);
     const waiting = !profile.promoted && !profile.transfermarktId
       && (marketValueState === "idle" || marketValueState === "loading");
+    const contract = playerContractEnd(profile);
+    return {
+      player, profile, waiting, contract,
+      value:playerMarketValueEur(profile) || null,
+      wage:waiting ? null : estimateWeeklyWageGbp(profile),
+      expiry:contract ? Date.parse(contractExpiryForOffers(contract)) : null,
+    };
+  }).sort((a, b) => compareSquadValues(a, b, financialSquadSort));
+  const rows = financials.map(({player, profile, waiting, contract, wage}) => {
     const row = document.createElement("tr");
     const name = document.createElement("th");
     name.scope = "row";
@@ -133,12 +172,9 @@ function renderSquadFinancial() {
     row.append(name);
     setCells(row, [
       marketValueText(profile),
-      waiting ? "Loading…" : weeklyWageFormat.format(estimateWeeklyWageGbp(profile)),
+      waiting ? "Loading…" : weeklyWageFormat.format(wage),
       waiting ? "Loading…" : contract ? contractDateText(contract[0]) : "Unavailable",
     ]);
-    const moves = row.insertCell();
-    if (window) moves.append(squadMoveActions(player));
-    else moves.textContent = "Window closed";
     return row;
   });
   document.querySelector("#squad-financial-rows").replaceChildren(...rows);

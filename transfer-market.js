@@ -357,6 +357,10 @@ function renderMarketProfile() {
   const valueDate = document.querySelector("#profile-market-value-date");
   valueDate.hidden = !player?.promoted || !player.valueEur;
   renderContractFacts(player);
+  const moveActions = document.querySelector("#profile-squad-moves");
+  const ownedPlayer = fromSquad && activeTransferWindow() && managedPlayers().find(entry => encodeURIComponent(entry.id) === id);
+  moveActions.hidden = !ownedPlayer;
+  moveActions.replaceChildren(...(ownedPlayer ? [squadMoveActions(ownedPlayer)] : []));
   const actions = document.querySelector("#profile-shortlist");
   actions.replaceChildren(...(player && club !== managedClub && !signedMarketPlayer(player) ? [shortlistButton(player)] : []));
   const signed = player && typeof signedMarketPlayer === "function" && signedMarketPlayer(player);
