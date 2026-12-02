@@ -116,6 +116,10 @@ function mountClubBranding() {
   document.querySelector("#managed-club-name").textContent = club;
   const banner = document.querySelector("#club-banner");
   applyHomeKit(banner, club, "--hero-kit");
+  const [, primary, accent] = clubBranding[club];
+  const backdrop = document.querySelector(".career-backdrop");
+  backdrop.style.setProperty("--career-primary", primary);
+  backdrop.style.setProperty("--career-secondary", homeKitThemes[club]?.trim ?? accent);
   document.querySelector("#view-team-sheet").style.setProperty("--kit-light", homeKitThemes[club]?.trim ?? clubBranding[club][2]);
   document.querySelector("#united-crest").replaceChildren(clubCrest(club, "crest-large"));
   const fallback = document.createElement("span");

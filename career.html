@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transfer Simulator</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Condensed:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="site-backdrop.css?v=1">
 <style>
 :root{color-scheme:dark;--bg:#101216;--panel:#191c23;--line:#30343f;--text:#f4f5f9;--muted:#b1b8c7;--accent:#ff626c;--font-ui:"IBM Plex Sans",system-ui,sans-serif;--font-display:"IBM Plex Sans Condensed",var(--font-ui);font:100%/1.5 var(--font-ui);background:var(--bg);color:var(--text)}
 *{box-sizing:border-box}body{margin:0}a{color:inherit}button,input,select{font:inherit}button,.button{border:1px solid var(--line);background:#252934;color:var(--text);border-radius:.6rem;padding:.55rem .9rem;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.55;cursor:default}.primary{background:var(--accent);color:#201014;border-color:transparent;font-weight:700}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ff9da4;outline-offset:3px}
@@ -10,7 +11,7 @@
 .controls{display:flex;gap:1rem;flex-wrap:wrap}.controls label{flex:1;min-width:12rem}input,select{display:block;width:100%;padding:.65rem;margin-top:.3rem;border:1px solid var(--line);border-radius:.45rem;background:#20232b;color:var(--text)}form input{max-width:12rem}table{width:100%;border-collapse:collapse}td,th{padding:.7rem .4rem;text-align:left;border-bottom:1px solid var(--line)}caption{text-align:left;padding:.5rem 0;color:var(--muted)}[hidden]{display:none!important}@media(max-width:600px){.chrome{gap:.4rem}.nav a{padding:.45rem}.hero-inner{padding-block:1rem}main{padding-top:1rem}}
 
 :root{--bg:#0b1424;--panel:#13223a;--line:#304563;--muted:#bacbe4;--accent:#ff646e}
-body{background:radial-gradient(ellipse at 80% 0%,#23395f 0%,transparent 50%),var(--bg)}
+
 header{background:linear-gradient(105deg,#8c1834,#b32242 46%,#2b2952);border-color:#bd4560}
 .hero-inner p{color:#ffe3e9}.nav a[aria-current]{background:#263d5f}.brand-mark{background:#c32b4b}
 button,.button{background:#213653}.primary{background:var(--accent);border-color:transparent}
@@ -232,6 +233,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .transfer-deal-totals{margin:0;padding:.65rem .75rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem .7rem;border-bottom:1px solid var(--line);background:#172943}
 .transfer-deal-totals dt{color:var(--muted);font-size:.8rem}
 .transfer-deal-totals dd{margin:.12rem 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.career-chrome{background:#111a2bd9;border-bottom:1px solid #b1c3e033}
 .career-saves-link{margin-left:auto;white-space:nowrap}
 @media(max-width:720px){.chrome .nav{order:1;flex-basis:100%}}
 @view-transition{navigation:auto}
@@ -243,8 +245,9 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 }
 @media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s}}
 </style>
-<div class="chrome"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
-<nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#team-sheet">Team Sheet</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav><a class="button career-saves-link" href="./#my-saves">My saves</a></div>
+<div class="site-backdrop career-backdrop" aria-hidden="true"></div>
+<div class="career-chrome"><div class="chrome"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
+<nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#team-sheet">Team Sheet</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav><a class="button career-saves-link" href="./#my-saves">My saves</a></div></div>
 <header id="club-banner" class="club-banner"><div class="hero-inner club-hero"><div id="united-crest"></div><h1 id="managed-club-name"></h1><p class="hero-competition"><span id="league-crest"></span><span id="season-label">Premier League · 2026/27</span></p></div></header>
 <main>
 <section id="view-calendar" class="stack" aria-labelledby="calendar-title">
@@ -436,7 +439,7 @@ const europeanScouting = [];
 <script src="budgets.js?v=9"></script>
 <script src="outgoing.js?v=17"></script>
 <script src="team-sheet.js?v=10"></script>
-<script src="club-branding.js?v=8"></script>
+<script src="club-branding.js?v=9"></script>
 <script src="simulation-values.js?v=2"></script>
 <script src="cpu-selection-data.js?v=1"></script>
 <script src="promotion-rosters.js?v=1"></script>

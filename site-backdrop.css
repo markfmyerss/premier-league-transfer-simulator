@@ -1,0 +1,58 @@
+body {isolation:isolate;min-height:100vh}
+.site-backdrop {
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  z-index:-1;
+  pointer-events:none;
+  view-transition-name:site-backdrop;
+}
+.home-backdrop {
+  background:
+    radial-gradient(ellipse at 84% 16%, #50338a 0%, transparent 60%),
+    radial-gradient(ellipse at 0% 26%, #174579 0%, transparent 66%),
+    linear-gradient(150deg, #122644, #241940 62%, #131627);
+}
+.pitch-markings {
+  position:absolute;
+  inset:clamp(4rem,10vw,8rem) max(1rem,calc((100% - 73rem)/2)) auto;
+  height:clamp(27rem,53vw,44rem);
+  border:1px solid currentColor;
+  color:#b6c8ff24;
+  background:linear-gradient(90deg,transparent calc(50% - .5px),currentColor 50%,transparent calc(50% + .5px));
+  mask-image:linear-gradient(#000 10%,#000a 58%,transparent);
+}
+.pitch-markings::before {
+  content:"";
+  position:absolute;
+  inset:50% auto auto 50%;
+  width:clamp(7rem,16vw,13rem);
+  aspect-ratio:1;
+  border:1px solid currentColor;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+}
+.pitch-markings::after {
+  content:"";
+  position:absolute;
+  inset:25% -1px;
+  background:
+    linear-gradient(currentColor,currentColor) left top / 13% 1px,
+    linear-gradient(currentColor,currentColor) left bottom / 13% 1px,
+    linear-gradient(currentColor,currentColor) right top / 13% 1px,
+    linear-gradient(currentColor,currentColor) right bottom / 13% 1px,
+    linear-gradient(currentColor,currentColor) 13% center / 1px 100%,
+    linear-gradient(currentColor,currentColor) 87% center / 1px 100%;
+  background-repeat:no-repeat;
+}
+.career-backdrop {
+  background:#111a30;
+  background:
+    radial-gradient(ellipse at -7% 26%,color-mix(in oklab,var(--career-primary,#496dc0) 50%, #18203b),transparent 61%),
+    radial-gradient(ellipse at 105% 20%,color-mix(in oklab,var(--career-secondary,#7056a8) 28%,#18203b),transparent 59%),
+    linear-gradient(155deg,#141e34,#10192b 74%);
+}
+::view-transition-group(site-backdrop) {animation-duration:450ms}
+@media(prefers-reduced-motion:reduce) {
+  ::view-transition-group(site-backdrop) {animation-duration:0s}
+}
