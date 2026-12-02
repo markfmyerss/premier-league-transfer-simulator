@@ -39,9 +39,6 @@ const marketPlayers = [...premierMarketPlayers, ...overseasMarketPlayers]
   .sort((a, b) => a.name.localeCompare(b.name));
 const marketQuery = document.querySelector("#market-query");
 const marketClub = document.querySelector("#market-club");
-const clubMenu = document.querySelector("#market-club-menu");
-const clubOptions = document.querySelector("#market-club-options");
-const currentClubLabel = document.querySelector("#market-club-current");
 const marketLeague = document.querySelector("#market-league");
 const marketPosition = document.querySelector("#market-position");
 const marketPrevious = document.querySelector("#market-prev");
@@ -157,59 +154,73 @@ function selectOption(value, label = value) {
   return option;
 }
 
-const primaryPositionOptions = document.createElement("optgroup");
-primaryPositionOptions.label = "Primary positions";
-primaryPositionOptions.append(...Object.entries(specificPositions).map(([code, [label]]) => selectOption(code, label)));
-marketPosition.append(primaryPositionOptions);
+function setupFilterMenu(select, key, onChange) {
+  const menu = document.querySelector("#market-" + key + "-menu");
+  const options = document.querySelector("#market-" + key + "-options");
+  const current = document.querySelector("#market-" + key + "-current");
+  const close = () => {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  };
+  const refresh = () => {
+    for (const option of options.children) {
+      const active = option.dataset.value === select.value;
+      option.setAttribute("aria-pressed", String(active));
+      if (active) current.textContent = option.textContent;
+    }
+  };
+  menu.addEventListener("toggle", () => {
+    if (menu.open) options.scrollTop = 0;
+  });
+  menu.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !menu.open) return;
+    event.preventDefault();
+    close();
+  });
+  window.addEventListener("click", event => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  });
 
-marketLeague.append(...[premierLeagueName, ...europeanScouting.map(entry => entry.league)]
-  .map(league => selectOption(league)));
+  return items => {
+    const selected = select.value;
+    select.replaceChildren(...items.map(([value, label]) => selectOption(value, label)));
+    select.value = items.some(([value]) => value === selected) ? selected : "";
+    options.replaceChildren(...items.map(([value, label]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.value = value;
+      button.textContent = label;
+      button.addEventListener("click", () => {
+        select.value = value;
+        refresh();
+        close();
+        onChange?.();
+        marketPage = 0;
+        renderMarket();
+      });
+      return button;
+    }));
+    refresh();
+  };
+}
+
+const populateClubMenu = setupFilterMenu(marketClub, "club");
+const populateLeagueMenu = setupFilterMenu(marketLeague, "league", renderMarketClubFilter);
+const populatePositionMenu = setupFilterMenu(marketPosition, "position");
+populateLeagueMenu([["", "All leagues"], ...[premierLeagueName, ...europeanScouting.map(entry => entry.league)]
+  .map(league => [league, league])]);
+populatePositionMenu([["", "All positions"], ...Object.entries(positions),
+  ...Object.entries(specificPositions).map(([code, [label]]) => [code, label])]);
 
 function renderMarketClubFilter() {
-  const selected = marketClub.value;
   const allClubs = [
     ...Object.keys(leagueRosters).map(club => [club, premierLeagueName]),
     ...[...europeanClubs].map(([club, record]) => [club, record.league]),
   ];
   const clubs = allClubs.filter(([, league]) => !marketLeague.value || league === marketLeague.value)
     .map(([club]) => club).sort((a, b) => a.localeCompare(b));
-  marketClub.replaceChildren(selectOption("", "All clubs"), ...clubs.map(club => selectOption(club)));
-  marketClub.value = clubs.includes(selected) ? selected : "";
-  clubOptions.replaceChildren(...["", ...clubs].map(club => {
-    const option = document.createElement("button");
-    option.type = "button";
-    option.dataset.club = club;
-    option.textContent = club || "All clubs";
-    option.addEventListener("click", () => {
-      marketClub.value = club;
-      updateClubMenuSelection();
-      clubMenu.open = false;
-      clubMenu.querySelector("summary").focus();
-      marketPage = 0;
-      renderMarket();
-    });
-    return option;
-  }));
-  updateClubMenuSelection();
+  populateClubMenu([["", "All clubs"], ...clubs.map(club => [club, club])]);
 }
-function updateClubMenuSelection() {
-  currentClubLabel.textContent = marketClub.value || "All clubs";
-  for (const option of clubOptions.children) {
-    option.setAttribute("aria-pressed", String(option.dataset.club === marketClub.value));
-  }
-}
-clubMenu.addEventListener("toggle", () => {
-  if (clubMenu.open) clubOptions.scrollTop = 0;
-});
-clubMenu.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || !clubMenu.open) return;
-  event.preventDefault();
-  clubMenu.open = false;
-  clubMenu.querySelector("summary").focus();
-});
-window.addEventListener("click", event => {
-  if (clubMenu.open && !clubMenu.contains(event.target)) clubMenu.open = false;
-});
 renderMarketClubFilter();
 
 function renderMarket() {
