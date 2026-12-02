@@ -14,6 +14,27 @@ const overseasMarketPlayers = europeanScouting.flatMap(({league, key, clubs}) =>
     marketId:"tm-" + transfermarktId,
   })))
 );
+const specificPositions = {
+  CB:["Centre-back", "DEF"], LB:["Left-back", "DEF"], RB:["Right-back", "DEF"],
+  DM:["Defensive midfielder", "MID"], CM:["Central midfielder", "MID"], AM:["Attacking midfielder", "MID"],
+  LM:["Left midfielder", "MID"], RM:["Right midfielder", "MID"],
+  LW:["Left winger", "FWD"], RW:["Right winger", "FWD"], ST:["Centre-forward", "FWD"], SS:["Second striker", "FWD"],
+};
+
+function primaryPosition(player) {
+  return player.transfermarktId ? primaryPositions.abroad[player.transfermarktId]
+    : primaryPositions.premier[player.club]?.[player.name];
+}
+
+function marketPositionLabel(player) {
+  return specificPositions[primaryPosition(player)]?.[0] ?? positions[player.position] ?? "Position unavailable";
+}
+
+function matchesMarketPosition(player, filter) {
+  const primary = primaryPosition(player);
+  return !filter || player.position === filter || primary === filter || specificPositions[primary]?.[1] === filter;
+}
+
 const marketPlayers = [...premierMarketPlayers, ...overseasMarketPlayers]
   .sort((a, b) => a.name.localeCompare(b.name));
 const marketQuery = document.querySelector("#market-query");
@@ -99,7 +120,7 @@ function marketCard(player) {
   }
   meta.className = "market-card-club";
   meta.textContent = displayedClub + (overseas ? " · " + overseas.league : "")
-    + " · " + (positions[player.position] ?? "Position unavailable");
+    + " · " + marketPositionLabel(player);
   const value = document.createElement("small");
   value.className = "market-card-value";
   value.dataset.marketValue = player.marketId;
@@ -133,6 +154,11 @@ function selectOption(value, label = value) {
   return option;
 }
 
+const primaryPositionOptions = document.createElement("optgroup");
+primaryPositionOptions.label = "Primary positions";
+primaryPositionOptions.append(...Object.entries(specificPositions).map(([code, [label]]) => selectOption(code, label)));
+marketPosition.append(primaryPositionOptions);
+
 marketLeague.append(...[premierLeagueName, ...europeanScouting.map(entry => entry.league)]
   .map(league => selectOption(league)));
 
@@ -155,7 +181,7 @@ function renderMarket() {
     (typeof signedMarketPlayer !== "function" || !signedMarketPlayer(player)) &&
     (!marketLeague.value || player.league === marketLeague.value)
     && (!marketClub.value || player.club === marketClub.value)
-    && (!marketPosition.value || player.position === marketPosition.value)
+    && matchesMarketPosition(player, marketPosition.value)
     && terms.every(term => normalize(player.name + " " + player.club).includes(term)));
   const first = marketPage * marketPageSize;
   const visible = matches.slice(first, first + marketPageSize);
@@ -176,7 +202,7 @@ function renderMarketProfile() {
   if (player && !player.transfermarktId) loadMarketValues();
   document.querySelector("#player-title").textContent = player?.name ?? "Player unavailable";
   document.querySelector("#player-details").textContent = player
-    ? player.club + " · " + player.league + " · " + (positions[player.position] ?? "Position unavailable") : "";
+    ? player.club + " · " + player.league + " · " + marketPositionLabel(player) : "";
   renderTransferHistory(player);
   const value = document.querySelector("#profile-market-value");
   value.dataset.marketValue = player?.marketId ?? "";
