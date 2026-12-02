@@ -123,7 +123,6 @@ async function renderOutgoing(kind, id) {
 
   const fee = kind === "sale" ? saleFeeInMillions(player) : 0;
   outgoingSelection = {player, kind, window, fee};
-  document.querySelector("#outgoing-league-field").hidden = kind !== "sale";
   outgoingLeague.value = premierLeagueName;
   updateOutgoingDestinations();
   outgoingConfirm.textContent = kind === "sale" ? "Confirm sale" : "Confirm loan";
@@ -155,7 +154,7 @@ outgoingForm.addEventListener("submit", event => {
   const {player,kind,window,fee} = outgoingSelection;
   const club = outgoingDestination.value;
   const premierClub = Object.hasOwn(leagueRosters, club);
-  const overseasClub = kind === "sale" && europeanClubs.has(club);
+  const overseasClub = europeanClubs.has(club);
   if ((!premierClub && !overseasClub) || club === united
     || window !== activeTransferWindow() || !canDepart(player)) return;
   const clubId = "outgoing:" + club;
@@ -186,7 +185,7 @@ function returnWindowLoans(window) {
   for (const deal of outgoingDeals) {
     if (deal.kind !== "loan" || deal.window !== window || deal.returned) continue;
     const roster = leagueRosters[deal.club];
-    const index = roster.findIndex(player => player.id === deal.player.id);
+    const index = roster?.findIndex(player => player.id === deal.player.id) ?? -1;
     if (index >= 0) roster.splice(index,1);
     deal.player.currentClubId = "manchester-united";
     deal.returned = true;
@@ -197,8 +196,7 @@ function returnWindowLoans(window) {
 }
 
 function updateOutgoingDestinations() {
-  const sales = outgoingSelection?.kind === "sale";
-  const domestic = !sales || outgoingLeague.value === premierLeagueName;
+  const domestic = outgoingLeague.value === premierLeagueName;
   const clubs = domestic ? Object.keys(leagueRosters).filter(club => club !== united)
     : [...europeanClubs].filter(([, club]) => club.league === outgoingLeague.value).map(([name]) => name);
   clubs.sort((a, b) => a.localeCompare(b, "en-GB"));
