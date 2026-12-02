@@ -107,3 +107,21 @@ downloaded scoreboard and match JSON while developing locally.
 The browser reads this file on the Stats tab and uses only the fixtures recorded
 as real results in the current season of the save. Simulated stats are compiled
 from completed saved match reports.
+
+### Weekly wages
+
+`scouting/wages.js` uses Capology's 2026/27 gross fixed weekly estimates in GBP,
+excluding bonuses. Its sources are the public Capology and Capology-attributed
+FBref wage pages. The importer does not download either provider.
+
+To refresh from reviewed figures, pass a JSON file with `asOf` (ISO date) and
+`clubs`, keyed by the simulator's club names. Each club requires a `source`
+URL and `players` pairs of `[name, grossWeeklyGbp]`.
+
+```sh
+node refresh-wages.mjs path/to/capology-snapshot.json
+```
+
+Player profiles and the Financial table show whether an amount comes from
+Capology or from the game's fallback formula. Transfermarkt remains the source
+for player market valuations.

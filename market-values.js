@@ -111,6 +111,21 @@ function estimateWeeklyWageGbp(player) {
   return Math.round(baseline * multiplier / 1000) * 1000;
 }
 
+const weeklyWageFormat = new Intl.NumberFormat("en-GB", {
+  style:"currency", currency:"GBP", maximumFractionDigits:0,
+});
+
+function playerWeeklyWage(player, waiting = false) {
+  const club = valuationClub(player.club);
+  const name = valuationKey(player.name);
+  const key = club + ":" + name;
+  const alias = key === "manchesterunited:amad" ? "amaddiallo" : valuationKey(valuationAliases[key]);
+  const source = capologyWageSnapshot.clubs[club];
+  const pounds = source?.wages[name] ?? source?.wages[alias];
+  if (pounds != null) return {pounds, source:source.source};
+  return {pounds:waiting ? null : estimateWeeklyWageGbp(player), source:null};
+}
+
 function playerContractEnd(player) {
   if (!player) return null;
   if (player.promoted) return player.promotedContract ?? null;
@@ -139,8 +154,14 @@ function contractExpiryForOffers(contract) {
 function renderContractFacts(player) {
   const waiting = player && !player.promoted && !player.transfermarktId && (marketValueState === "idle" || marketValueState === "loading");
   const contract = playerContractEnd(player);
-  document.querySelector("#profile-weekly-wage").textContent = !player ? "Unavailable" : waiting ? "Loading…"
-    : new Intl.NumberFormat("en-GB", {style:"currency", currency:"GBP", maximumFractionDigits:0}).format(estimateWeeklyWageGbp(player)) + " / week";
+  const wage = player && playerWeeklyWage(player, waiting);
+  document.querySelector("#profile-weekly-wage").textContent = !wage ? "Unavailable" : wage.pounds === null ? "Loading…"
+    : weeklyWageFormat.format(wage.pounds) + " / week";
+  const wageSource = document.querySelector("#profile-wage-source");
+  const wageFallback = document.querySelector("#profile-wage-fallback");
+  wageSource.hidden = !wage?.source;
+  if (wage?.source) wageSource.href = wage.source;
+  wageFallback.hidden = !wage || wage.pounds === null || Boolean(wage.source);
   document.querySelector("#profile-contract-end").textContent = waiting ? "Loading…"
     : contract ? contractDateText(contract[0]) : "Contract end unavailable";
   const sourceLink = document.querySelector("#profile-contract-source");

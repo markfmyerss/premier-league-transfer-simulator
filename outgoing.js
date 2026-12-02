@@ -112,10 +112,6 @@ function squadMoveActions(player) {
   return actions;
 }
 
-const weeklyWageFormat = new Intl.NumberFormat("en-GB", {
-  style:"currency", currency:"GBP", maximumFractionDigits:0,
-});
-
 function bindSquadSort(selector, state, redraw) {
   const buttons = document.querySelectorAll(selector + " [data-squad-sort]");
   function updateHeadings() {
@@ -157,14 +153,15 @@ function renderSquadFinancial() {
     const waiting = !profile.promoted && !profile.transfermarktId
       && (marketValueState === "idle" || marketValueState === "loading");
     const contract = playerContractEnd(profile);
+    const weekly = playerWeeklyWage(profile, waiting);
     return {
       player, profile, waiting, contract,
       value:playerMarketValueEur(profile) || null,
-      wage:waiting ? null : estimateWeeklyWageGbp(profile),
+      wage:weekly.pounds, wageSource:weekly.source,
       expiry:contract ? Date.parse(contractExpiryForOffers(contract)) : null,
     };
   }).sort((a, b) => compareSquadValues(a, b, financialSquadSort));
-  const rows = financials.map(({player, profile, waiting, contract, wage}) => {
+  const rows = financials.map(({player, profile, waiting, contract, wage, wageSource}) => {
     const row = document.createElement("tr");
     const name = document.createElement("th");
     name.scope = "row";
@@ -172,9 +169,15 @@ function renderSquadFinancial() {
     row.append(name);
     setCells(row, [
       marketValueText(profile),
-      waiting ? "Loading…" : weeklyWageFormat.format(wage),
+      wage === null ? "Loading…" : weeklyWageFormat.format(wage),
       waiting ? "Loading…" : contract ? contractDateText(contract[0]) : "Unavailable",
     ]);
+    if (wage !== null) {
+      const label = document.createElement("small");
+      label.className = "source squad-wage-source";
+      label.textContent = wageSource ? "Capology" : "Game estimate";
+      row.cells[2].append(label);
+    }
     return row;
   });
   document.querySelector("#squad-financial-rows").replaceChildren(...rows);

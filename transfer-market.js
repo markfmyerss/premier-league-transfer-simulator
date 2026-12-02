@@ -236,6 +236,7 @@ const populateLeagueMenu = setupFilterMenu(marketLeague, "league", renderMarketC
 const populatePositionMenu = setupFilterMenu(marketPosition, "position");
 const scoutingSources = [
   "scouting/contracts.js?v=1",
+  "scouting/wages.js?v=1",
   "scouting/la-liga.js?v=1",
   "scouting/serie-a.js?v=1",
   "scouting/bundesliga.js?v=1",
