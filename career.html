@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transfer Simulator</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Condensed:wght@600;700&amp;display=swap">
-<link rel="stylesheet" href="site-backdrop.css?v=1">
+<link rel="stylesheet" href="site-backdrop.css?v=2">
 <style>
 :root{color-scheme:dark;--bg:#101216;--panel:#191c23;--line:#30343f;--text:#f4f5f9;--muted:#b1b8c7;--accent:#ff626c;--font-ui:"IBM Plex Sans",system-ui,sans-serif;--font-display:"IBM Plex Sans Condensed",var(--font-ui);font:100%/1.5 var(--font-ui);background:var(--bg);color:var(--text)}
 *{box-sizing:border-box}body{margin:0}a{color:inherit}button,input,select{font:inherit}button,.button{border:1px solid var(--line);background:#252934;color:var(--text);border-radius:.6rem;padding:.55rem .9rem;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.55;cursor:default}.primary{background:var(--accent);color:#201014;border-color:transparent;font-weight:700}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ff9da4;outline-offset:3px}
@@ -238,11 +238,6 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 @media(max-width:720px){.chrome .nav{order:1;flex-basis:100%}}
 @view-transition{navigation:auto}
 #club-banner{view-transition-name:club-handoff}
-::view-transition-group(club-handoff){animation-duration:360ms}
-@media(prefers-reduced-motion:no-preference){
-  html.career-start #view-calendar{animation:calendar-in 420ms ease-out both}
-  @keyframes calendar-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s}}
 </style>
 <div class="site-backdrop career-backdrop" aria-hidden="true"></div>
@@ -250,6 +245,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#team-sheet">Team Sheet</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav><a class="button career-saves-link" href="./#my-saves">My saves</a></div></div>
 <header id="club-banner" class="club-banner"><div class="hero-inner club-hero"><div id="united-crest"></div><h1 id="managed-club-name"></h1><p class="hero-competition"><span id="league-crest"></span><span id="season-label">Premier League · 2026/27</span></p></div></header>
 <main>
+<p id="scouting-load-status" class="source" role="status" hidden></p>
 <section id="view-calendar" class="stack" aria-labelledby="calendar-title">
 <div class="panel calendar-control">
 <div class="calendar-control-head">
@@ -431,7 +427,6 @@ const europeanScouting = [];
 </script>
 <script src="league-data.js?v=2"></script>
 <script src="league-rosters.js?v=1"></script>
-<script src="scouting/contracts.js?v=1"></script>
 <script src="market-values.js?v=9"></script>
 <script src="budget-history.js?v=3"></script>
 <script src="career-clubs.js?v=2"></script>
@@ -444,32 +439,19 @@ const europeanScouting = [];
 <script src="cpu-selection-data.js?v=1"></script>
 <script src="promotion-rosters.js?v=1"></script>
 <script src="promotion.js?v=1"></script>
-<script src="calendar.js?v=34"></script>
+<script src="calendar.js?v=35"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
-<script src="scouting/la-liga.js?v=1"></script>
-<script src="scouting/serie-a.js?v=1"></script>
-<script src="scouting/bundesliga.js?v=1"></script>
-<script src="scouting/ligue-1.js?v=1"></script>
-<script src="scouting/home-kit-themes.js?v=1"></script>
-<script src="scouting/primary-positions.js?v=1"></script>
-<script src="transfer-market.js?v=29"></script>
+<script src="transfer-market.js?v=30"></script>
 <script src="negotiation-model.js?v=2"></script>
-<script src="negotiations.js?v=14"></script>
+<script src="negotiations.js?v=15"></script>
 <script>
 if (!managedClub) {
   location.replace("./");
 } else {
-  initializeOutgoingDestinations();
   initializeSeason();
   removeSignedShortlistTargets();
-  renderMarket();
-  renderMarketProfile();
-  routeNegotiation();
-  if (!restoredSeason) {
-    document.documentElement.classList.add("career-start");
-    storeSeason();
-  }
+  if (!restoredSeason) storeSeason();
 }
 </script>
 </html>

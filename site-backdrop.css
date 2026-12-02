@@ -52,7 +52,9 @@ body {isolation:isolate;min-height:100vh}
     radial-gradient(ellipse at 105% 20%,color-mix(in oklab,var(--career-secondary,#7056a8) 28%,#18203b),transparent 59%),
     linear-gradient(155deg,#141e34,#10192b 74%);
 }
-::view-transition-group(site-backdrop) {animation-duration:450ms}
+::view-transition-group(root),
+::view-transition-group(site-backdrop),
+::view-transition-group(club-handoff) {animation-duration:190ms}
 @media(prefers-reduced-motion:reduce) {
-  ::view-transition-group(site-backdrop) {animation-duration:0s}
+  ::view-transition-group(*) {animation-duration:0s}
 }

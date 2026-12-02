@@ -6,9 +6,7 @@ const promotedClubs = seasonOpening.promoted ?? [];
 const relegatedClubs = seasonOpening.relegated ?? [];
 const domesticLeague = club => relegatedClubs.includes(club) ? championshipName : premierLeagueName;
 const domesticLeagues = relegatedClubs.length ? [premierLeagueName, championshipName] : [premierLeagueName];
-const europeanClubs = new Map(europeanScouting.flatMap(({league, clubs}) =>
-  clubs.map(club => [club.name, {...club, league}])
-));
+const europeanClubs = new Map();
 const premierMarketPlayers = Object.entries(leagueRosters)
   .flatMap(([club, roster]) => roster.map(player => ({...player, club, league:domesticLeague(club)})))
   .map((player, index) => ({...player, marketId:String(index + 1)}))
@@ -16,12 +14,6 @@ const premierMarketPlayers = Object.entries(leagueRosters)
 const promotedMarketPlayers = promotedClubs.flatMap(club => promotionRosters[club].map(player => ({
   ...player, club, league:premierLeagueName, marketId:player.id,
 })));
-const overseasMarketPlayers = europeanScouting.flatMap(({league, key, clubs}) =>
-  clubs.flatMap(club => club.players.map(([transfermarktId, name, position, birthDate, valueEur]) => ({
-    club:club.name, league, archiveKey:key, transfermarktId, name, position, birthDate, valueEur,
-    marketId:"tm-" + transfermarktId,
-  })))
-);
 const specificPositions = {
   CB:["Centre-back", "DEF"], LB:["Left-back", "DEF"], RB:["Right-back", "DEF"],
   DM:["Defensive midfielder", "MID"], CM:["Central midfielder", "MID"], AM:["Attacking midfielder", "MID"],
@@ -44,8 +36,7 @@ function matchesMarketPosition(player, filter) {
   return !filter || player.position === filter || primary === filter || specificPositions[primary]?.[1] === filter;
 }
 
-const marketPlayers = [...premierMarketPlayers, ...promotedMarketPlayers, ...overseasMarketPlayers]
-  .sort((a, b) => a.name.localeCompare(b.name));
+const marketPlayers = [...premierMarketPlayers, ...promotedMarketPlayers];
 const marketQuery = document.querySelector("#market-query");
 const marketClub = document.querySelector("#market-club");
 const marketLeague = document.querySelector("#market-league");
@@ -243,10 +234,63 @@ function setupFilterMenu(select, key, onChange) {
 const populateClubMenu = setupFilterMenu(marketClub, "club");
 const populateLeagueMenu = setupFilterMenu(marketLeague, "league", renderMarketClubFilter);
 const populatePositionMenu = setupFilterMenu(marketPosition, "position");
-populateLeagueMenu([["", "All leagues"], ...[...domesticLeagues, ...europeanScouting.map(entry => entry.league)]
-  .map(league => [league, league])]);
-populatePositionMenu([["", "All positions"], ...Object.entries(positions),
-  ...Object.entries(specificPositions).map(([code, [label]]) => [code, label])]);
+const scoutingSources = [
+  "scouting/contracts.js?v=1",
+  "scouting/la-liga.js?v=1",
+  "scouting/serie-a.js?v=1",
+  "scouting/bundesliga.js?v=1",
+  "scouting/ligue-1.js?v=1",
+  "scouting/home-kit-themes.js?v=1",
+  "scouting/primary-positions.js?v=1",
+];
+const scoutingScripts = new Map();
+let scoutingReady = false;
+let scoutingRequest;
+
+function loadScoutingScript(source) {
+  if (scoutingScripts.has(source)) return scoutingScripts.get(source);
+  const request = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = source;
+    script.onload = resolve;
+    script.onerror = () => {
+      scoutingScripts.delete(source);
+      script.remove();
+      reject(new Error("Scouting data failed to load."));
+    };
+    document.head.append(script);
+  });
+  scoutingScripts.set(source, request);
+  return request;
+}
+
+function loadScoutingData() {
+  return scoutingRequest ??= Promise.all(scoutingSources.map(loadScoutingScript)).then(() => {
+    const scoutingOrder = ["La Liga", "Serie A", "Bundesliga", "Ligue 1"];
+    europeanScouting.sort((a, b) => scoutingOrder.indexOf(a.league) - scoutingOrder.indexOf(b.league));
+    for (const {league, clubs} of europeanScouting) {
+      for (const club of clubs) europeanClubs.set(club.name, {...club, league});
+    }
+    const overseasMarketPlayers = europeanScouting.flatMap(({league, key, clubs}) =>
+      clubs.flatMap(club => club.players.map(([transfermarktId, name, position, birthDate, valueEur]) => ({
+        club:club.name, league, archiveKey:key, transfermarktId, name, position, birthDate, valueEur,
+        marketId:"tm-" + transfermarktId,
+      })))
+    );
+    marketPlayers.push(...overseasMarketPlayers);
+    marketPlayers.sort((a, b) => a.name.localeCompare(b.name));
+    populateLeagueMenu([["", "All leagues"], ...[...domesticLeagues, ...europeanScouting.map(entry => entry.league)]
+      .map(league => [league, league])]);
+    populatePositionMenu([["", "All positions"], ...Object.entries(positions),
+      ...Object.entries(specificPositions).map(([code, [label]]) => [code, label])]);
+    renderMarketClubFilter();
+    initializeOutgoingDestinations();
+    scoutingReady = true;
+  }).catch(error => {
+    scoutingRequest = null;
+    throw error;
+  });
+}
 
 function renderMarketClubFilter() {
   const allClubs = [
@@ -257,9 +301,8 @@ function renderMarketClubFilter() {
     .map(([club]) => club).sort((a, b) => a.localeCompare(b));
   populateClubMenu([["", "All clubs"], ...clubs.map(club => [club, club])]);
 }
-renderMarketClubFilter();
-
 function renderMarket() {
+  if (!scoutingReady || document.querySelector("#view-transfers").hidden) return;
   const terms = normalize(marketQuery.value).trim().split(/\s+/).filter(Boolean);
   const matches = marketPlayers.filter(player => {
     const club = currentMarketClub(player);
@@ -337,4 +380,3 @@ for (const control of [marketQuery, marketLeague, marketClub, marketPosition]) {
 }
 marketPrevious.addEventListener("click", () => { if (marketPage > 0) { marketPage--; renderMarket(); } });
 marketNext.addEventListener("click", () => { if (!marketNext.disabled) { marketPage++; renderMarket(); } });
-window.addEventListener("hashchange", renderMarketProfile);

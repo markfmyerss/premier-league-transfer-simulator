@@ -174,4 +174,3 @@ function routeNegotiation() {
   if (page === "negotiate") openNegotiation(id);
 }
 
-window.addEventListener("hashchange", routeNegotiation);

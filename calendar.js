@@ -590,8 +590,9 @@ reportPicker.addEventListener("change", () => {
   if (reportPicker.value) location.hash = "#report/" + reportPicker.value;
 });
 
-function route() {
-  const [candidate, id, playerId] = location.hash.slice(1).split("/");
+async function route() {
+  const hash = location.hash;
+  const [candidate, id, playerId] = hash.slice(1).split("/");
   const pages = ["calendar", "table", "report", "team-sheet", "squad", "outgoing", "transfers", "budgets", "shortlist", "player", "negotiate"];
   const selected = candidate === "squad-moves" ? "squad"
     : candidate === "squad-player" ? "player"
@@ -605,11 +606,30 @@ function route() {
     else link.removeAttribute("aria-current");
   }
   if (selected !== "calendar" && selected !== "table") pause();
-  if (selected === "team-sheet") render();
-  if (selected === "squad") renderSquad();
-  if (selected === "report") renderReport(reports.get(id) ?? realReports.get(id));
-  if (selected === "outgoing") renderOutgoing(id, playerId);
   window.scrollTo(0, 0);
+  const scoutingStatus = document.querySelector("#scouting-load-status");
+  scoutingStatus.hidden = true;
+  if (selected === "team-sheet") render();
+  if (selected === "report") renderReport(reports.get(id) ?? realReports.get(id));
+
+  if (!["transfers", "shortlist", "player", "squad", "outgoing", "negotiate"].includes(selected)) return;
+  if (!scoutingReady) {
+    scoutingStatus.textContent = "Loading player data…";
+    scoutingStatus.hidden = false;
+    try {
+      await loadScoutingData();
+    } catch {
+      if (location.hash === hash) scoutingStatus.textContent = "Player data could not load. Open another tab in the simulator and come back to try again.";
+      return;
+    }
+    if (location.hash !== hash) return;
+    scoutingStatus.hidden = true;
+  }
+  if (selected === "transfers") renderMarket();
+  if (selected === "squad") renderSquad();
+  if (selected === "outgoing") renderOutgoing(id, playerId);
+  renderMarketProfile();
+  routeNegotiation();
 }
 for (const [id, view] of [["#matchday-view","matchdays"],["#grid-view","grid"]]) {
   document.querySelector(id).addEventListener("click", () => {
