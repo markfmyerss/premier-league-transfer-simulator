@@ -112,7 +112,7 @@ function applyHomeKit(element, club, prefix) {
 
 function mountClubBranding() {
   const club = managedClub;
-  document.title = club + " · Transfer Simulator";
+  document.title = club + " · Save Your Season";
   document.querySelector("#managed-club-name").textContent = club;
   const banner = document.querySelector("#club-banner");
   applyHomeKit(banner, club, "--hero-kit");
