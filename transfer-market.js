@@ -323,13 +323,18 @@ function renderMarket() {
   document.querySelector("#market-results").replaceChildren(...visible.map(marketCard));
 }
 
+function managedPlayerByProfileId(id) {
+  return managedPlayers().find(player => encodeURIComponent(player.id) === id);
+}
+
 function squadProfilePlayer(id) {
-  const record = managedPlayers().find(player => encodeURIComponent(player.id) === id);
+  const record = managedPlayerByProfileId(id);
   if (!record) return null;
   const signing = negotiatedSignings.get(record.id.replace(/^market-signing-/, ""));
   const marketRecord = signing?.player ?? premierMarketPlayers.find(player =>
     player.club === managedClub && valuationKey(player.name) === valuationKey(record.name));
-  return marketRecord ?? {...record, club:managedClub, league:premierLeagueName, marketId:"squad-" + id};
+  return marketRecord ? {...marketRecord, careerContract:record.careerContract}
+    : {...record, club:managedClub, league:premierLeagueName, marketId:"squad-" + id};
 }
 
 function marketPlayerById(id) {
@@ -359,9 +364,11 @@ function renderMarketProfile() {
   valueDate.hidden = !player?.promoted || !player.valueEur;
   renderContractFacts(player);
   const moveActions = document.querySelector("#profile-squad-moves");
-  const ownedPlayer = fromSquad && activeTransferWindow() && managedPlayers().find(entry => encodeURIComponent(entry.id) === id);
-  moveActions.hidden = !ownedPlayer;
-  moveActions.replaceChildren(...(ownedPlayer ? [squadMoveActions(ownedPlayer)] : []));
+  const ownedPlayer = fromSquad ? managedPlayerByProfileId(id) : null;
+  const canMove = ownedPlayer && activeTransferWindow();
+  moveActions.hidden = !canMove;
+  moveActions.replaceChildren(...(canMove ? [squadMoveActions(ownedPlayer)] : []));
+  resetContractExtension(ownedPlayer);
   const actions = document.querySelector("#profile-shortlist");
   actions.replaceChildren(...(player && club !== managedClub && !signedMarketPlayer(player) ? [shortlistButton(player)] : []));
   const signed = player && typeof signedMarketPlayer === "function" && signedMarketPlayer(player);

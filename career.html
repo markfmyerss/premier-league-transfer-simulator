@@ -248,6 +248,13 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .squad-table tbody tr:hover{background:#263d5f65}
 #squad-stats .squad-table{min-width:0}
 #profile-squad-moves .squad-move-actions{justify-content:flex-start}
+.profile-squad-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.profile-squad-actions:has(> :not([hidden])){margin-block:.1rem}
+.profile-squad-actions:not(:has(> :not([hidden]))){display:none}
+#contract-extension{padding:.85rem;border:1px solid var(--line);border-radius:.65rem}
+#contract-extension .controls{align-items:start}
+#contract-extension label{flex:0 1 14rem}
+#contract-extension input{max-width:none}
 .squad-table [data-squad-sort]{background:none;color:inherit;border:none;border-radius:.2rem;padding:.15rem 0;text-align:left}
 .squad-table [data-squad-sort]:hover{text-decoration:underline}
 .squad-table [data-squad-sort]::after{content:"↕";margin-left:.4rem;opacity:.75}
@@ -412,11 +419,25 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <div class="player-title-row"><h2 id="player-title">Player profile</h2><div id="profile-shortlist"></div></div>
 <p id="player-details"></p><div class="contract-facts">
 <div><p>Estimated market value</p><strong id="profile-market-value"></strong><small id="profile-market-value-date" hidden>Transfermarkt · July 2026</small></div>
-<div><p>Estimated gross weekly wage</p><strong id="profile-weekly-wage"></strong><a id="profile-wage-source" class="source" target="_blank" rel="noopener noreferrer" hidden>Capology estimate</a><small id="profile-wage-fallback" class="source" hidden>Game estimate</small></div>
-<div><p>Existing contract ends</p><strong id="profile-contract-end"></strong><a class="source" id="profile-contract-source" target="_blank" rel="noopener noreferrer" hidden></a></div>
+<div><p>Gross weekly wage</p><strong id="profile-weekly-wage"></strong><a id="profile-wage-source" class="source" target="_blank" rel="noopener noreferrer" hidden>Capology estimate</a><small id="profile-wage-fallback" class="source" hidden>Game estimate</small><small id="profile-wage-agreed" class="source" hidden>Agreed in this save</small></div>
+<div><p>Existing contract ends</p><strong id="profile-contract-end"></strong><a class="source" id="profile-contract-source" target="_blank" rel="noopener noreferrer" hidden></a><small id="profile-contract-agreed" class="source" hidden>Extended in this save</small></div>
 </div>
-<p class="source">Weekly wages are gross base pay estimates, excluding bonuses. Premier League contract dates are reported by Transfermarkt via <a href="https://github.com/oladeeayo/pl-catalogue" target="_blank" rel="noopener noreferrer">pl-catalogue</a>. Where an overseas source reports only the month, offers use the last day of that month.</p>
-<p id="player-market-status"></p><div id="profile-squad-moves" hidden></div><div><a class="button primary" id="player-negotiate" hidden>Make an offer</a></div><section class="stack" aria-labelledby="history-title"><h3 id="history-title">Transfer history</h3><p id="history-status" role="status"></p><div id="history-results" style="overflow:auto"></div><p class="source">Transfermarkt records via <a href="https://github.com/oladeeayo/pl-catalogue" target="_blank" rel="noopener noreferrer">pl-catalogue</a> and <a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener noreferrer">Transfermarkt Datasets</a>. Reported fees use the simulator’s reference exchange rate.</p><p><a id="history-source" target="_blank" rel="noopener noreferrer" hidden>Full Transfermarkt history</a></p></section>
+<p class="source">Published weekly wages are gross base pay estimates, excluding bonuses. Premier League contract dates are reported by Transfermarkt via <a href="https://github.com/oladeeayo/pl-catalogue" target="_blank" rel="noopener noreferrer">pl-catalogue</a>. Where an overseas source reports only the month, offers use the last day of that month.</p>
+<p id="player-market-status"></p>
+<div class="profile-squad-actions">
+  <div id="profile-squad-moves" hidden></div>
+  <button id="open-contract-extension" type="button" aria-expanded="false" aria-controls="contract-extension" hidden>Extend contract</button>
+</div>
+<form id="contract-extension" class="stack" hidden>
+  <div class="controls">
+    <label>Years to add <select id="contract-extension-years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option></select></label>
+    <label>Gross weekly wage (£) <input id="contract-extension-wage" type="number" inputmode="numeric" min="1" step="1" required></label>
+  </div>
+  <p id="contract-extension-expiry" class="source"></p>
+  <div><button type="submit" class="primary">Confirm extension</button> <button type="button" id="cancel-contract-extension">Cancel</button></div>
+</form>
+<p id="contract-extension-status" role="status" hidden></p>
+<div><a class="button primary" id="player-negotiate" hidden>Make an offer</a></div><section class="stack" aria-labelledby="history-title"><h3 id="history-title">Transfer history</h3><p id="history-status" role="status"></p><div id="history-results" style="overflow:auto"></div><p class="source">Transfermarkt records via <a href="https://github.com/oladeeayo/pl-catalogue" target="_blank" rel="noopener noreferrer">pl-catalogue</a> and <a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener noreferrer">Transfermarkt Datasets</a>. Reported fees use the simulator’s reference exchange rate.</p><p><a id="history-source" target="_blank" rel="noopener noreferrer" hidden>Full Transfermarkt history</a></p></section>
 </section>
 <section id="view-outgoing" class="panel stack" aria-labelledby="outgoing-title" hidden>
 <div><a href="#squad/financial">Back to Financial</a></div>
@@ -462,12 +483,12 @@ const europeanScouting = [];
 </script>
 <script src="league-data.js?v=2"></script>
 <script src="league-rosters.js?v=1"></script>
-<script src="market-values.js?v=10"></script>
+<script src="market-values.js?v=11"></script>
 <script src="budget-history.js?v=3"></script>
 <script src="career-clubs.js?v=2"></script>
 <script src="season-save.js?v=7"></script>
 <script src="budgets.js?v=9"></script>
-<script src="outgoing.js?v=20"></script>
+<script src="outgoing.js?v=21"></script>
 <script src="team-sheet.js?v=10"></script>
 <script src="club-branding.js?v=10"></script>
 <script src="simulation-values.js?v=2"></script>
@@ -477,10 +498,11 @@ const europeanScouting = [];
 <script src="calendar.js?v=36"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
-<script src="transfer-market.js?v=33"></script>
+<script src="transfer-market.js?v=34"></script>
 <script src="negotiation-model.js?v=2"></script>
 <script src="negotiations.js?v=15"></script>
 <script src="squad-stats.js?v=2"></script>
+<script src="contract-extension.js?v=1"></script>
 <script>
 if (!managedClub) {
   location.replace("./");

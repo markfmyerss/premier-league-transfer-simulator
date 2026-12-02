@@ -157,11 +157,11 @@ function renderSquadFinancial() {
     return {
       player, profile, waiting, contract,
       value:playerMarketValueEur(profile) || null,
-      wage:weekly.pounds, wageSource:weekly.source,
+      wage:weekly.pounds, wageSource:weekly.source, wageAgreed:weekly.agreed,
       expiry:contract ? Date.parse(contractExpiryForOffers(contract)) : null,
     };
   }).sort((a, b) => compareSquadValues(a, b, financialSquadSort));
-  const rows = financials.map(({player, profile, waiting, contract, wage, wageSource}) => {
+  const rows = financials.map(({player, profile, waiting, contract, wage, wageSource, wageAgreed}) => {
     const row = document.createElement("tr");
     const name = document.createElement("th");
     name.scope = "row";
@@ -170,12 +170,12 @@ function renderSquadFinancial() {
     setCells(row, [
       marketValueText(profile),
       wage === null ? "Loading…" : weeklyWageFormat.format(wage),
-      waiting ? "Loading…" : contract ? contractDateText(contract[0]) : "Unavailable",
+      waiting && !profile.careerContract ? "Loading…" : contract ? contractDateText(contract[0]) : "Unavailable",
     ]);
     if (wage !== null) {
       const label = document.createElement("small");
       label.className = "source squad-wage-source";
-      label.textContent = wageSource ? "Capology" : "Game estimate";
+      label.textContent = wageAgreed ? "Agreed in this save" : wageSource ? "Capology" : "Game estimate";
       row.cells[2].append(label);
     }
     return row;

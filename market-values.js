@@ -116,6 +116,7 @@ const weeklyWageFormat = new Intl.NumberFormat("en-GB", {
 });
 
 function playerWeeklyWage(player, waiting = false) {
+  if (player.careerContract) return {pounds:player.careerContract.weeklyGbp, source:null, agreed:true};
   const club = valuationClub(player.club);
   const name = valuationKey(player.name);
   const key = club + ":" + name;
@@ -128,6 +129,7 @@ function playerWeeklyWage(player, waiting = false) {
 
 function playerContractEnd(player) {
   if (!player) return null;
+  if (player.careerContract) return [player.careerContract.expiry, "career"];
   if (player.promoted) return player.promotedContract ?? null;
   if (player.transfermarktId) return overseasContracts[player.transfermarktId] ?? null;
   const date = lookupPlayerMarketData(player, marketContractDates);
@@ -161,11 +163,13 @@ function renderContractFacts(player) {
   const wageFallback = document.querySelector("#profile-wage-fallback");
   wageSource.hidden = !wage?.source;
   if (wage?.source) wageSource.href = wage.source;
-  wageFallback.hidden = !wage || wage.pounds === null || Boolean(wage.source);
-  document.querySelector("#profile-contract-end").textContent = waiting ? "Loading…"
+  wageFallback.hidden = !wage || wage.pounds === null || Boolean(wage.source) || Boolean(wage.agreed);
+  document.querySelector("#profile-wage-agreed").hidden = !wage?.agreed;
+  document.querySelector("#profile-contract-end").textContent = waiting && !player?.careerContract ? "Loading…"
     : contract ? contractDateText(contract[0]) : "Contract end unavailable";
   const sourceLink = document.querySelector("#profile-contract-source");
-  sourceLink.hidden = !player?.transfermarktId || !contract;
+  document.querySelector("#profile-contract-agreed").hidden = contract?.[1] !== "career";
+  sourceLink.hidden = !player?.transfermarktId || !contract || contract[1] === "career";
   if (sourceLink.hidden) return;
   if (contract[1] === "month") {
     sourceLink.href = "https://salarysport.com/football/contracts-expiring-" + contract[0].slice(0, 4) + "/";
