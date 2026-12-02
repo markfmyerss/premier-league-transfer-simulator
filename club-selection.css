@@ -10,7 +10,12 @@ body {margin:0}
 .site-width {width:min(76rem,100%);margin-inline:auto;padding-inline:clamp(1rem,4vw,2.5rem)}
 .site-header {border-bottom:1px solid #a5baff30;background:#101830ad}
 .brand {display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.75rem;font-weight:650}
-.choose-club {padding-block:clamp(1.8rem,5vw,3.75rem) 3rem}
+.choose-club {position:relative;isolation:isolate;padding-block:clamp(1.8rem,5vw,3.75rem) 3rem}
+.choose-club > .pitch-markings {
+  inset:clamp(1.5rem,5.4vw,4.25rem) calc(-1 * clamp(.5rem,1.3vw,1rem)) auto;
+  z-index:-1;
+  pointer-events:none;
+}
 .selection-heading {display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.45rem}
 .competition {margin:0 0 .3rem;font-size:.9rem;font-weight:600;color:#d6dae5}
 .competition span {margin-left:.65rem;color:#adb6c7}
