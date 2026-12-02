@@ -24,3 +24,21 @@ function sellerTerms({ marketValue, age, daysRemaining, playingShare }) {
   const minimum = transferOfferFee(marketValue, Math.max(0.6, Math.min(1.3, ratio)));
   return {minimum,reasons};
 }
+
+// Keep room between the opening counter and the seller's minimum.
+function respondToTransferOffer(amount, minimum, counter = 0, bestOffer = 0) {
+  if (!counter) {
+    return amount >= minimum ? {accepted:true} : {
+      accepted:false, counter:transferOfferFee(minimum, 1.06), bestOffer:amount,
+    };
+  }
+  if (amount >= counter) return {accepted:true};
+  const improvedOffer = amount > bestOffer && amount >= minimum * 0.90;
+  const revisedCounter = improvedOffer
+    ? Math.max(minimum, transferOfferFee(counter - 0.45 * (counter - amount), 1))
+    : counter;
+  if (improvedOffer && amount >= minimum && amount >= revisedCounter * 0.985) {
+    return {accepted:true};
+  }
+  return {accepted:false, counter:revisedCounter, bestOffer:Math.max(bestOffer, amount)};
+}

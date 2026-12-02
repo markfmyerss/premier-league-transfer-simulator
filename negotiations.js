@@ -107,12 +107,18 @@ offer.addEventListener("submit", event => {
     outcome.textContent = "That offer exceeds your remaining transfer budget.";
     return;
   }
-  if (amount < terms.minimum) {
-    sellerCounter = terms.minimum;
+  const previousCounter = sellerCounter;
+  const response = respondToTransferOffer(amount, terms.minimum, sellerCounter, negotiation.bestOffer);
+  if (!response.accepted) {
+    sellerCounter = response.counter;
+    negotiation.bestOffer = response.bestOffer;
     counterButton.hidden = false;
-    outcome.textContent = player.club + " countered at " + feeLabel(sellerCounter) + ". "
-      + (terms.reasons[0] ?? "They want a fee closer to the player’s market value.")
-      + (sellerCounter > Math.round(budget * 1e6) ? " The counter is above your budget." : "");
+    const decision = !previousCounter ? " countered at "
+      : sellerCounter < previousCounter ? " lowered their counter to " : " held their counter at ";
+    outcome.textContent = player.club + decision + feeLabel(sellerCounter) + ". "
+      + (!previousCounter ? (terms.reasons[0] ?? "They want a fee closer to the player’s market value.") + " " : "")
+      + (sellerCounter > Math.round(budget * 1e6) ? "Their counter is above your budget. " : "")
+      + "You can make another offer.";
     return;
   }
 
