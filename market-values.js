@@ -182,7 +182,7 @@ async function fetchMarketValues() {
     note.hidden = false;
   }
   for (const element of document.querySelectorAll("[data-market-value]")) {
-    const player = marketPlayers.find(entry => entry.marketId === element.dataset.marketValue);
+    const player = marketPlayerById(element.dataset.marketValue);
     if (player) element.textContent = marketValueText(player);
     if (element.id === "profile-market-value") renderContractFacts(player);
   }

@@ -28,7 +28,7 @@ function updateOutgoingWindow(window) {
   render();
 }
 
-function renderSquadMoves() {
+function renderSquad() {
   const window = activeTransferWindow();
   document.querySelector("#squad-moves-status").textContent = window
     ? "Choose any eligible player to sell or loan."
@@ -38,7 +38,9 @@ function renderSquadMoves() {
     const row = document.createElement("div");
     row.className = "squad-move";
     const identity = document.createElement("div");
-    const name = document.createElement("strong");
+    const name = document.createElement("a");
+    name.className = "squad-profile-link";
+    name.href = "#squad-player/" + encodeURIComponent(player.id);
     name.textContent = player.name;
     const position = document.createElement("p");
     position.className = "source";

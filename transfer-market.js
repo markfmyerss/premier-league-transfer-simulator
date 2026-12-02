@@ -270,12 +270,29 @@ function renderMarket() {
   document.querySelector("#market-results").replaceChildren(...visible.map(marketCard));
 }
 
+function squadProfilePlayer(id) {
+  const record = unitedPlayers().find(player => encodeURIComponent(player.id) === id);
+  if (!record) return null;
+  const signing = negotiatedSignings.get(record.id.replace(/^market-signing-/, ""));
+  const marketRecord = signing?.player ?? premierMarketPlayers.find(player =>
+    player.club === united && valuationKey(player.name) === valuationKey(record.name));
+  return marketRecord ?? {...record, club:united, league:premierLeagueName, marketId:"squad-" + id};
+}
+
+function marketPlayerById(id) {
+  return id?.startsWith("squad-") ? squadProfilePlayer(id.slice(6)) : marketPlayers.find(player => player.marketId === id);
+}
+
 function renderMarketProfile() {
   const [view, id] = location.hash.slice(1).split("/");
   if (["transfers", "shortlist"].includes(view)) loadMarketValues();
   if (view === "shortlist") renderShortlist();
-  if (view !== "player") return;
-  const player = marketPlayers.find(entry => entry.marketId === id);
+  const fromSquad = view === "squad-player";
+  if (view !== "player" && !fromSquad) return;
+  const back = document.querySelector("#player-back");
+  back.href = fromSquad ? "#squad" : "#transfers";
+  back.textContent = fromSquad ? "Back to squad" : "Back to player search";
+  const player = fromSquad ? squadProfilePlayer(id) : marketPlayerById(id);
   if (player && !player.transfermarktId) loadMarketValues();
   document.querySelector("#player-title").textContent = player?.name ?? "Player unavailable";
   const club = player && currentMarketClub(player);

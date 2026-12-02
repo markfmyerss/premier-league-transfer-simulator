@@ -578,19 +578,21 @@ reportPicker.addEventListener("change", () => {
 
 function route() {
   const [candidate, id, playerId] = location.hash.slice(1).split("/");
-  const pages = ["calendar", "table", "report", "squad", "squad-moves", "outgoing", "transfers", "budgets", "shortlist", "player", "negotiate"];
-  const selected = pages.includes(candidate) ? candidate : "calendar";
+  const pages = ["calendar", "table", "report", "team-sheet", "squad", "outgoing", "transfers", "budgets", "shortlist", "player", "negotiate"];
+  const selected = candidate === "squad-moves" ? "squad"
+    : candidate === "squad-player" ? "player"
+    : pages.includes(candidate) ? candidate : "calendar";
   for (const page of pages) {
     document.querySelector("#view-" + page).hidden = page !== selected;
   }
   for (const link of document.querySelectorAll(".nav a")) {
-    const current = (selected === "negotiate" || selected === "player" || selected === "shortlist" || selected === "budgets") ? "transfers" : selected === "report" ? "table" : ["squad-moves", "outgoing"].includes(selected) ? "squad" : selected;
+    const current = candidate === "squad-player" ? "squad" : (selected === "negotiate" || selected === "player" || selected === "shortlist" || selected === "budgets") ? "transfers" : selected === "report" ? "table" : selected === "outgoing" ? "squad" : selected;
     if (link.hash === "#" + current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   if (selected !== "calendar" && selected !== "table") pause();
-  if (selected === "squad") render();
-  if (selected === "squad-moves") renderSquadMoves();
+  if (selected === "team-sheet") render();
+  if (selected === "squad") renderSquad();
   if (selected === "report") renderReport(reports.get(id) ?? realReports.get(id));
   if (selected === "outgoing") renderOutgoing(id, playerId);
   window.scrollTo(0, 0);
