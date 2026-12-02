@@ -93,3 +93,17 @@ python3 refresh-promotion-rosters.py path/to/rosters path/to/historical-players.
 The generator matches archived player records by name and birth date. Contract months
 use current club, name, and age. Missing matches leave values and expiries unavailable.
 The season rollover records the promotion cohort and its mutable squads in the save.
+
+### Real goals and assists for Squad Stats
+
+The live-start workflow runs `node refresh-player-stats.mjs` after refreshing
+fixture results. The script matches ESPN's completed Premier League reports to
+the published fixture date, participants, and score, checks the scoring event
+count, and stores individual goals and reported assists. Own goals count toward
+the score check but give no player attacking credit. A report that has yet to
+arrive is retried on the next refresh. Pass an optional cache directory to reuse
+downloaded scoreboard and match JSON while developing locally.
+
+The browser reads this file on the Stats tab and uses only the fixtures recorded
+as real results in the current season of the save. Simulated stats are compiled
+from completed saved match reports.

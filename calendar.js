@@ -612,6 +612,12 @@ async function route() {
   if (selected === "team-sheet") render();
   if (selected === "report") renderReport(reports.get(id) ?? realReports.get(id));
 
+  const squad = selected === "squad" ? squadView(id) : null;
+  if (squad) showSquadView(squad);
+  if (squad === "stats") {
+    renderSquadStats();
+    return;
+  }
   if (!["transfers", "shortlist", "player", "squad", "outgoing", "negotiate"].includes(selected)) return;
   if (!scoutingReady) {
     scoutingStatus.textContent = "Loading player data…";
@@ -626,7 +632,15 @@ async function route() {
     scoutingStatus.hidden = true;
   }
   if (selected === "transfers") renderMarket();
-  if (selected === "squad") renderSquad();
+  if (squad === "roster") renderSquad();
+  if (squad === "financial") {
+    renderSquadFinancial();
+    if (marketValueState === "idle" || marketValueState === "loading") {
+      await loadMarketValues();
+      if (location.hash !== hash) return;
+      renderSquadFinancial();
+    }
+  }
   if (selected === "outgoing") renderOutgoing(id, playerId);
   renderMarketProfile();
   routeNegotiation();

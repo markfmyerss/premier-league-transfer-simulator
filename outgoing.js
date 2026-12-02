@@ -28,13 +28,35 @@ function updateOutgoingWindow(window) {
   render();
 }
 
+function squadView(id) {
+  return id === "financial" || id === "stats" ? id : "roster";
+}
+
+function showSquadView(view) {
+  for (const name of ["roster", "financial", "stats"]) {
+    document.querySelector("#squad-" + name).hidden = view !== name;
+  }
+  for (const link of document.querySelectorAll(".squad-tabs a")) {
+    if (link.hash === (view === "roster" ? "#squad" : "#squad/" + view)) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  document.querySelector("#squad-player-count").textContent = managedPlayers().length + " players";
+}
+
+function squadPlayerLink(player, view) {
+  const name = document.createElement("a");
+  name.className = "squad-profile-link";
+  name.href = "#squad-player/" + encodeURIComponent(player.id) + (view === "roster" ? "" : "/" + view);
+  name.textContent = player.name;
+  return name;
+}
+
+function sortedSquad() {
+  return managedPlayers().sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
+}
+
 function renderSquad() {
-  const window = activeTransferWindow();
-  document.querySelector("#squad-moves-status").textContent = window
-    ? "Choose any eligible player to sell or loan."
-    : "Sales and loans open during transfer windows.";
-  const roster = managedPlayers().sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
-  document.querySelector("#squad-player-count").textContent = roster.length + " players";
+  const roster = sortedSquad();
   const groups = {GK:"Goalkeepers", DEF:"Defenders", MID:"Midfielders", FWD:"Forwards", other:"Other players"};
   const sections = [];
   for (const [group, title] of Object.entries(groups)) {
@@ -47,22 +69,18 @@ function renderSquad() {
     heading.textContent = title;
     const list = document.createElement("ul");
     list.className = "squad-group-list";
-    list.append(...players.map(player => squadRosterRow(player, window)));
+    list.append(...players.map(squadRosterRow));
     section.append(heading, list);
     sections.push(section);
   }
-  document.querySelector("#squad-moves-list").replaceChildren(...sections);
+  document.querySelector("#squad-roster").replaceChildren(...sections);
 }
 
-function squadRosterRow(player, window) {
+function squadRosterRow(player) {
   const row = document.createElement("li");
   row.className = "squad-move";
   const identity = document.createElement("div");
-  const name = document.createElement("a");
-  name.className = "squad-profile-link";
-  name.href = "#squad-player/" + encodeURIComponent(player.id);
-  name.textContent = player.name;
-  identity.append(name);
+  identity.append(squadPlayerLink(player, "roster"));
   const profile = squadProfilePlayer(encodeURIComponent(player.id));
   const role = profile && specificPositions[primaryPosition(profile)]?.[0];
   if (role) {
@@ -72,7 +90,10 @@ function squadRosterRow(player, window) {
     identity.append(position);
   }
   row.append(identity);
-  if (!window) return row;
+  return row;
+}
+
+function squadMoveActions(player) {
   const actions = document.createElement("div");
   actions.className = "squad-move-actions";
   if (canDepart(player)) {
@@ -88,8 +109,39 @@ function squadRosterRow(player, window) {
     actions.textContent = "Needed for full XI";
     actions.classList.add("source");
   }
-  row.append(actions);
-  return row;
+  return actions;
+}
+
+const weeklyWageFormat = new Intl.NumberFormat("en-GB", {
+  style:"currency", currency:"GBP", maximumFractionDigits:0,
+});
+
+function renderSquadFinancial() {
+  const window = activeTransferWindow();
+  document.querySelector("#squad-moves-status").textContent = window
+    ? "Choose an eligible player to sell or loan."
+    : "Sales and loans open during transfer windows.";
+  const rows = sortedSquad().map(player => {
+    const profile = squadProfilePlayer(encodeURIComponent(player.id));
+    const contract = playerContractEnd(profile);
+    const waiting = !profile.promoted && !profile.transfermarktId
+      && (marketValueState === "idle" || marketValueState === "loading");
+    const row = document.createElement("tr");
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.append(squadPlayerLink(player, "financial"));
+    row.append(name);
+    setCells(row, [
+      marketValueText(profile),
+      waiting ? "Loading…" : weeklyWageFormat.format(estimateWeeklyWageGbp(profile)),
+      waiting ? "Loading…" : contract ? contractDateText(contract[0]) : "Unavailable",
+    ]);
+    const moves = row.insertCell();
+    if (window) moves.append(squadMoveActions(player));
+    else moves.textContent = "Window closed";
+    return row;
+  });
+  document.querySelector("#squad-financial-rows").replaceChildren(...rows);
 }
 
 function saleFeeInMillions(player) {

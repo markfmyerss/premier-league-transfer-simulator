@@ -336,13 +336,13 @@ function marketPlayerById(id) {
 }
 
 function renderMarketProfile() {
-  const [view, id] = location.hash.slice(1).split("/");
+  const [view, id, fromView] = location.hash.slice(1).split("/");
   if (["transfers", "shortlist"].includes(view)) loadMarketValues();
   if (view === "shortlist") renderShortlist();
   const fromSquad = view === "squad-player";
   if (view !== "player" && !fromSquad) return;
   const back = document.querySelector("#player-back");
-  back.href = fromSquad ? "#squad" : "#transfers";
+  back.href = fromSquad ? (squadView(fromView) === "roster" ? "#squad" : "#squad/" + squadView(fromView)) : "#transfers";
   back.textContent = fromSquad ? "Back to squad" : "Back to player search";
   const player = fromSquad ? squadProfilePlayer(id) : marketPlayerById(id);
   if (player && !player.transfermarktId) loadMarketValues();
