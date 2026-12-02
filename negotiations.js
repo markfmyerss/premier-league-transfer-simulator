@@ -66,7 +66,8 @@ async function openNegotiation(id) {
   const marketValue = transferOfferFee(euroValue ? euroValue * poundsPerEuro : estimateWeeklyWageGbp(player) * 52 * 3, 1);
   const today = negotiationDate(window);
   const facts = player.transfermarktId ? {birthDate:player.birthDate} : lookupPlayerMarketData(player, marketNegotiationFacts);
-  const contractEnd = player.transfermarktId ? null : lookupPlayerMarketData(player, marketContractDates);
+  const contract = playerContractEnd(player);
+  const contractEnd = contractExpiryForOffers(contract);
   const daysRemaining = contractEnd
     ? (Date.parse(contractEnd) - Date.parse(today)) / 86400000 : null;
   const terms = sellerTerms({
@@ -80,7 +81,8 @@ async function openNegotiation(id) {
   };
   negotiation = {player,window,terms,fees};
   negotiationContext.textContent = player.club + " · " + (euroValue ? "Market value" : "Estimated fee baseline")
-    + " " + feeLabel(marketValue);
+    + " " + feeLabel(marketValue)
+    + (contract ? " · Contract ends " + contractDateText(contract[0]) : " · Contract end unavailable");
   for (const [preset,label] of Object.entries({market:"Market value", below:"Below market (−22.5%)", above:"Above market (+22.5%)"})) {
     document.querySelector("#offer-" + preset).textContent = label + " · " + feeLabel(fees[preset]);
   }
@@ -125,7 +127,9 @@ offer.addEventListener("submit", event => {
   budget = (Math.round(budget * 1e6) - amount) / 1e6;
   snapshot.players.push({
     id:"market-signing-" + player.marketId,name:player.name,position:player.position,
-    currentClubId:"manchester-united",impact:playerImpact(player, player.club),selectionProfile:cpuPlayerProfile(player, player.club),registration:{category:"pending",homegrown:null},
+    currentClubId:"manchester-united",impact:playerImpact(player, player.club),
+    selectionProfile:cpuPlayerProfile(player, player.club), registration:{category:"pending",homegrown:null},
+    ...(player.transfermarktId ? {transfermarktId:player.transfermarktId, valueEur:player.valueEur} : {}),
   });
   negotiatedSignings.set(player.marketId, {player,fee:amount});
   storeSeason();

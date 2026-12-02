@@ -46,3 +46,18 @@ Pass the publication date as the second argument for an updated snapshot.
 The build validates league membership, roster coverage, goalkeeper coverage,
 and player IDs before writing the scouting files. Update the source credit
 on the Transfers page when publishing data from a new source.
+
+### Overseas contract expiry
+
+Run `python3 refresh-european-contracts.py INPUT_DIRECTORY` to rebuild the
+contract lookup. Put the November roster CSV (`transfermarkt.csv`),
+[dcaribou's players export](https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz)
+as `historical-players.csv.gz`, and the [Salary Sport expiry pages](https://salarysport.com/football/contracts-expiring/)
+for 2026 through 2031 as `contractsYYYY.html` in that directory.
+
+The exact-date archive is dated July 6, 2026. A date from it requires the same
+Transfermarkt ID, birth date, and club, and a joining date within the archive's
+coverage. Salary Sport matches use league, club, name, and age. When the
+published month disagrees with the older record, the simulator displays the
+published month and uses its last day for offers. Conflicting month reports
+are left unresolved. Player profiles identify which source supplied the date.

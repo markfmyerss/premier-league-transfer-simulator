@@ -111,14 +111,47 @@ function estimateWeeklyWageGbp(player) {
   return Math.round(baseline * multiplier / 1000) * 1000;
 }
 
+function playerContractEnd(player) {
+  if (!player) return null;
+  if (player.transfermarktId) return overseasContracts[player.transfermarktId] ?? null;
+  const date = lookupPlayerMarketData(player, marketContractDates);
+  return validContractDate(date) ? [date, "pl-catalogue"] : null;
+}
+
+function contractDateText(period) {
+  const monthOnly = period.length === 7;
+  const date = monthOnly ? period + "-01" : period;
+  const fields = monthOnly ? {} : {day:"numeric"};
+  return new Intl.DateTimeFormat("en-GB", {...fields, month:"long", year:"numeric", timeZone:"UTC"})
+    .format(new Date(date + "T00:00:00Z"));
+}
+
+function contractExpiryForOffers(contract) {
+  if (!contract) return null;
+  const [period, source] = contract;
+  if (source !== "month") return period;
+  const [year, month] = period.split("-").map(Number);
+  // When a source gives only the month, use its last day so we don't assume an earlier expiry.
+  return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+}
+
 function renderContractFacts(player) {
   const waiting = player && !player.transfermarktId && (marketValueState === "idle" || marketValueState === "loading");
-  const date = player && !player.transfermarktId && lookupPlayerMarketData(player, marketContractDates);
+  const contract = playerContractEnd(player);
   document.querySelector("#profile-weekly-wage").textContent = !player ? "Unavailable" : waiting ? "Loading…"
-    : new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0}).format(estimateWeeklyWageGbp(player)) + " / week";
-  document.querySelector("#profile-contract-end").textContent = waiting && player ? "Loading…" : date
-    ? new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(date))
-    : "Contract end unavailable";
+    : new Intl.NumberFormat("en-GB", {style:"currency", currency:"GBP", maximumFractionDigits:0}).format(estimateWeeklyWageGbp(player)) + " / week";
+  document.querySelector("#profile-contract-end").textContent = waiting ? "Loading…"
+    : contract ? contractDateText(contract[0]) : "Contract end unavailable";
+  const sourceLink = document.querySelector("#profile-contract-source");
+  sourceLink.hidden = !player?.transfermarktId || !contract;
+  if (sourceLink.hidden) return;
+  if (contract[1] === "month") {
+    sourceLink.href = "https://salarysport.com/football/contracts-expiring-" + contract[0].slice(0, 4) + "/";
+    sourceLink.textContent = "Salary Sport · month reported";
+  } else {
+    sourceLink.href = "https://github.com/dcaribou/transfermarkt-datasets/discussions/383";
+    sourceLink.textContent = "Transfermarkt archive · July 2026";
+  }
 }
 
 function marketValueText(player) {

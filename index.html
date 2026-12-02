@@ -297,9 +297,9 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <p id="player-details"></p><div class="contract-facts">
 <div><p>Estimated market value</p><strong id="profile-market-value"></strong></div>
 <div><p>Simulated weekly wage</p><strong id="profile-weekly-wage"></strong></div>
-<div><p>Existing contract ends</p><strong id="profile-contract-end"></strong></div>
+<div><p>Existing contract ends</p><strong id="profile-contract-end"></strong><a class="source" id="profile-contract-source" target="_blank" rel="noopener noreferrer" hidden></a></div>
 </div>
-<p class="source">Weekly wages are game estimates. Premier League contract dates are reported by Transfermarkt via <a href="https://github.com/oladeeayo/pl-catalogue" target="_blank" rel="noopener noreferrer">pl-catalogue</a>.</p>
+<p class="source">Weekly wages are game estimates. Premier League contract dates are reported by Transfermarkt via <a href="https://github.com/oladeeayo/pl-catalogue" target="_blank" rel="noopener noreferrer">pl-catalogue</a>. Where an overseas source reports only the month, offers use the last day of that month.</p>
 <p id="player-market-status"></p><div><a class="button primary" id="player-negotiate" hidden>Make an offer</a></div><section class="stack" aria-labelledby="history-title"><h3 id="history-title">Transfer history</h3><p id="history-status" role="status"></p><div id="history-results" style="overflow:auto"></div><p class="source">Transfermarkt records via <a href="https://github.com/oladeeayo/pl-catalogue" target="_blank" rel="noopener noreferrer">pl-catalogue</a> and <a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener noreferrer">Transfermarkt Datasets</a>. Reported fees use the simulator’s reference exchange rate.</p><p><a id="history-source" target="_blank" rel="noopener noreferrer" hidden>Full Transfermarkt history</a></p></section>
 </section>
 <section id="view-outgoing" class="panel stack" aria-labelledby="outgoing-title" hidden>
@@ -345,7 +345,8 @@ const europeanScouting = [];
 </script>
 <script src="league-data.js?v=2"></script>
 <script src="league-rosters.js?v=1"></script>
-<script src="market-values.js?v=6"></script>
+<script src="scouting/contracts.js?v=1"></script>
+<script src="market-values.js?v=7"></script>
 <script src="budget-history.js?v=3"></script>
 <script src="season-save.js?v=1"></script>
 <script src="budgets.js?v=6"></script>
@@ -363,7 +364,7 @@ const europeanScouting = [];
 <script src="scouting/ligue-1.js?v=1"></script>
 <script src="transfer-market.js?v=18"></script>
 <script src="negotiation-model.js?v=1"></script>
-<script src="negotiations.js?v=6"></script>
+<script src="negotiations.js?v=7"></script>
 <script>
 initializeSeason();
 renderMarket();
