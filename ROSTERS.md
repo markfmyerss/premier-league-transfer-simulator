@@ -61,3 +61,17 @@ coverage. Salary Sport matches use league, club, name, and age. When the
 published month disagrees with the older record, the simulator displays the
 published month and uses its last day for offers. Conflicting month reports
 are left unresolved. Player profiles identify which source supplied the date.
+
+## Premier League simulation refresh
+
+The simulation workflow checks for squad, valuation, starts, minutes, and
+formation updates every Tuesday after the upstream catalogue's weekly export.
+Run `node refresh-simulation-values.mjs [players.csv] [fixtures.csv]` and
+`node refresh-cpu-selection.mjs [cache-directory]` to reproduce the simulation
+data. The cache can contain catalogue CSVs and ESPN match reports.
+
+The workflow publishes both generated files together after validation. CPU
+clubs use the refreshed squad in new seasons, with in-game moves layered on
+top. Saved seasons keep their starting squads and ratings. United's selectable
+squad uses its registration baseline. The transfer catalogue keeps its
+separate player identifiers and update process.

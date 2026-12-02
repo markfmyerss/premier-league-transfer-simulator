@@ -14,6 +14,11 @@ if (!Object.hasOwn(seasonOpening, "cpuSelection")) {
   seasonOpening.cpuSelection = cpuSelectionSnapshot.asOf <= seasonOpening.startDate
     && cpuSelectionSnapshot.matchCount <= seasonOpening.realResults.length ? cpuSelectionSnapshot : null;
 }
+if (!Object.hasOwn(seasonOpening, "cpuRosters")) {
+  const current = simulationRosterSnapshot;
+  seasonOpening.cpuRosters = !restoredSeason && current.asOf <= seasonOpening.startDate
+    && current.matchCount <= seasonOpening.realResults.length ? current : null;
+}
 const seasonPlayerValues = new Map(seasonOpening.playerValues);
 const seasonCpuProfiles = new Map(seasonOpening.cpuSelection?.players);
 const {table: seasonTable, fixtures: seasonFixtures, realResults: seasonRealResults} = seasonOpening;

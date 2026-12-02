@@ -263,8 +263,25 @@ function pickCpuLineup(squad, roles, fits) {
   return {lineup, bench:[...available].slice(0, firstReserve - firstBench)};
 }
 
+function simulationSquad(club) {
+  const published = seasonOpening.cpuRosters?.squads[club];
+  if (!published) return leagueRosters[club];
+
+  const sold = new Set([...negotiatedSignings.values()].filter(({player}) => player.club === club)
+    .map(({player}) => valuationKey(player.name)));
+  const addedIds = new Set(outgoingDeals.filter(deal => deal.club === club && !deal.returned)
+    .map(deal => deal.player.id));
+  const arrivals = leagueRosters[club].filter(player => addedIds.has(player.id));
+  const arrivalNames = new Set(arrivals.map(player => valuationKey(player.name)));
+  const remaining = published.filter(player => {
+    const name = valuationKey(player.name);
+    return !sold.has(name) && !arrivalNames.has(name);
+  });
+  return [...remaining, ...arrivals];
+}
+
 function cpuMatchPlan(club) {
-  const profiles = new Map(leagueRosters[club].map(player => [player, cpuPlayerProfile(player, club)]));
+  const profiles = new Map(simulationSquad(club).map(player => [player, cpuPlayerProfile(player, club)]));
   const squad = [...profiles].map(([player, profile]) => ({
     player,
     // Recent starts and minutes do most of the selection. Valuation still separates similar regulars.
