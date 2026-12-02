@@ -33,39 +33,63 @@ function renderSquad() {
   document.querySelector("#squad-moves-status").textContent = window
     ? "Choose any eligible player to sell or loan."
     : "Sales and loans open during transfer windows.";
-  const roster = unitedPlayers().slice().sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
-  document.querySelector("#squad-moves-list").replaceChildren(...roster.map(player => {
-    const row = document.createElement("div");
-    row.className = "squad-move";
-    const identity = document.createElement("div");
-    const name = document.createElement("a");
-    name.className = "squad-profile-link";
-    name.href = "#squad-player/" + encodeURIComponent(player.id);
-    name.textContent = player.name;
+  const roster = unitedPlayers().sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
+  document.querySelector("#squad-player-count").textContent = roster.length + " players";
+  const groups = {GK:"Goalkeepers", DEF:"Defenders", MID:"Midfielders", FWD:"Forwards", other:"Other players"};
+  const sections = [];
+  for (const [group, title] of Object.entries(groups)) {
+    const players = roster.filter(player => (Object.hasOwn(groups, player.position) ? player.position : "other") === group);
+    if (!players.length) continue;
+    const section = document.createElement("section");
+    section.className = "squad-group";
+    section.dataset.position = group;
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    const list = document.createElement("ul");
+    list.className = "squad-group-list";
+    list.append(...players.map(player => squadRosterRow(player, window)));
+    section.append(heading, list);
+    sections.push(section);
+  }
+  document.querySelector("#squad-moves-list").replaceChildren(...sections);
+}
+
+function squadRosterRow(player, window) {
+  const row = document.createElement("li");
+  row.className = "squad-move";
+  const identity = document.createElement("div");
+  const name = document.createElement("a");
+  name.className = "squad-profile-link";
+  name.href = "#squad-player/" + encodeURIComponent(player.id);
+  name.textContent = player.name;
+  identity.append(name);
+  const profile = squadProfilePlayer(encodeURIComponent(player.id));
+  const role = profile && specificPositions[primaryPosition(profile)]?.[0];
+  if (role) {
     const position = document.createElement("p");
     position.className = "source";
-    position.textContent = positions[player.position] ?? "Position unavailable";
-    identity.append(name, position);
-    row.append(identity);
-    if (!window) return row;
-    const actions = document.createElement("div");
-    actions.className = "squad-move-actions";
-    if (canDepart(player)) {
-      for (const [kind, label] of [["sale", "Sell"], ["loan", "Loan out"]]) {
-        const link = document.createElement("a");
-        link.className = "button";
-        link.href = "#outgoing/" + kind + "/" + encodeURIComponent(player.id);
-        link.textContent = label;
-        link.setAttribute("aria-label", label + " " + player.name);
-        actions.append(link);
-      }
-    } else {
-      actions.textContent = "Needed for full XI";
-      actions.classList.add("source");
+    position.textContent = role;
+    identity.append(position);
+  }
+  row.append(identity);
+  if (!window) return row;
+  const actions = document.createElement("div");
+  actions.className = "squad-move-actions";
+  if (canDepart(player)) {
+    for (const [kind, label] of [["sale", "Sell"], ["loan", "Loan out"]]) {
+      const link = document.createElement("a");
+      link.className = "button";
+      link.href = "#outgoing/" + kind + "/" + encodeURIComponent(player.id);
+      link.textContent = label;
+      link.setAttribute("aria-label", label + " " + player.name);
+      actions.append(link);
     }
-    row.append(actions);
-    return row;
-  }));
+  } else {
+    actions.textContent = "Needed for full XI";
+    actions.classList.add("source");
+  }
+  row.append(actions);
+  return row;
 }
 
 function saleFeeInMillions(player) {
