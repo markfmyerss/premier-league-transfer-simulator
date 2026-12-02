@@ -75,3 +75,21 @@ clubs use the refreshed squad in new seasons, with in-game moves layered on
 top. Saved seasons keep their starting squads and ratings. United's selectable
 squad uses its registration baseline. The transfer catalogue keeps its
 separate player identifiers and update process.
+
+### Fixed 2027/28 promotion cohort
+
+`promotion-rosters.js` captures only the three selected Championship squads as of December 2, 2026.
+Download the ESPN roster feed at
+`https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/teams/{id}/roster?season=2026`
+for IDs 369 (Middlesbrough), 380 (Wolves), and 371 (West Ham). Save the files as
+`369.json`, `380.json`, and `371.json` in one directory. Use the July 2026
+Transfermarkt player archive and the Salary Sport expiry tables listed above.
+Run from the site directory.
+
+```sh
+python3 refresh-promotion-rosters.py path/to/rosters path/to/historical-players.csv.gz > promotion-rosters.js
+```
+
+The generator matches archived player records by name and birth date. Contract months
+use current club, name, and age. Missing matches leave values and expiries unavailable.
+The season rollover records the promotion cohort and its mutable squads in the save.

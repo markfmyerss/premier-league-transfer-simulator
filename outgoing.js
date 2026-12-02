@@ -196,8 +196,8 @@ function returnWindowLoans(window) {
 }
 
 function updateOutgoingDestinations() {
-  const domestic = outgoingLeague.value === premierLeagueName;
-  const clubs = domestic ? Object.keys(leagueRosters).filter(club => club !== united)
+  const domestic = domesticLeagues.includes(outgoingLeague.value);
+  const clubs = domestic ? Object.keys(leagueRosters).filter(club => club !== united && domesticLeague(club) === outgoingLeague.value)
     : [...europeanClubs].filter(([, club]) => club.league === outgoingLeague.value).map(([name]) => name);
   clubs.sort((a, b) => a.localeCompare(b, "en-GB"));
   outgoingDestination.replaceChildren(selectOption("", "Select a club"), ...clubs.map(club => selectOption(club)));
@@ -205,7 +205,7 @@ function updateOutgoingDestinations() {
 }
 
 function initializeOutgoingDestinations() {
-  const leagues = [premierLeagueName, ...europeanScouting.map(entry => entry.league)];
+  const leagues = [...domesticLeagues, ...europeanScouting.map(entry => entry.league)];
   outgoingLeague.replaceChildren(...leagues.map(league => selectOption(league)));
   outgoingLeague.value = premierLeagueName;
 }

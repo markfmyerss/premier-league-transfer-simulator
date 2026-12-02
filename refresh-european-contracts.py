@@ -77,7 +77,7 @@ class ExpiryTable(HTMLParser):
             self.row = None
 
 
-def published_months(directory):
+def published_months(directory, leagues=LEAGUES.values()):
     values = defaultdict(set)
     for year in range(2026, 2032):
         parser = ExpiryTable()
@@ -90,7 +90,7 @@ def published_months(directory):
             player, club, league = (row[index][1] for index in (0, 4, 5))
             match = re.fullmatch(r"([A-Z]{3}) (\d{4})", row[3][0])
             age = row[6][0]
-            if not player or not club or league not in LEAGUES.values() or not match or not age.isdigit():
+            if not player or not club or league not in leagues or not match or not age.isdigit():
                 continue
             month = MONTHS.get(match[1])
             if month and int(match[2]) == year:

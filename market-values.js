@@ -88,7 +88,7 @@ function lookupPlayerMarketData(player, index) {
 }
 
 function playerMarketValueEur(player) {
-  return player.transfermarktId ? player.valueEur : lookupPlayerMarketData(player, marketValues);
+  return player.promoted || player.transfermarktId ? player.valueEur : lookupPlayerMarketData(player, marketValues);
 }
 
 function validContractDate(value) {
@@ -113,6 +113,7 @@ function estimateWeeklyWageGbp(player) {
 
 function playerContractEnd(player) {
   if (!player) return null;
+  if (player.promoted) return player.promotedContract ?? null;
   if (player.transfermarktId) return overseasContracts[player.transfermarktId] ?? null;
   const date = lookupPlayerMarketData(player, marketContractDates);
   return validContractDate(date) ? [date, "pl-catalogue"] : null;
@@ -136,7 +137,7 @@ function contractExpiryForOffers(contract) {
 }
 
 function renderContractFacts(player) {
-  const waiting = player && !player.transfermarktId && (marketValueState === "idle" || marketValueState === "loading");
+  const waiting = player && !player.promoted && !player.transfermarktId && (marketValueState === "idle" || marketValueState === "loading");
   const contract = playerContractEnd(player);
   document.querySelector("#profile-weekly-wage").textContent = !player ? "Unavailable" : waiting ? "Loading…"
     : new Intl.NumberFormat("en-GB", {style:"currency", currency:"GBP", maximumFractionDigits:0}).format(estimateWeeklyWageGbp(player)) + " / week";
@@ -155,7 +156,7 @@ function renderContractFacts(player) {
 }
 
 function marketValueText(player) {
-  if (!player.transfermarktId && (marketValueState === "idle" || marketValueState === "loading")) return "Loading market value…";
+  if (!player.promoted && !player.transfermarktId && (marketValueState === "idle" || marketValueState === "loading")) return "Loading market value…";
   const eur = playerMarketValueEur(player);
   if (!eur) return "Market value unavailable";
   return new Intl.NumberFormat("en-GB", {

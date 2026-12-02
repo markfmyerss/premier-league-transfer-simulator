@@ -74,7 +74,7 @@ function storeSeason(rollover = {}) {
       },
       league: rollover.league ?? {standings: [...standings], results: [...results], reports: [...reports]},
       transfers: {
-        budget: rollover.budget ?? budget, plan: rollover.plan ?? budgetPlan, players: snapshot.players, clubs: snapshot.clubs, rosters: leagueRosters,
+        budget: rollover.budget ?? budget, plan: rollover.plan ?? budgetPlan, players: snapshot.players, clubs: snapshot.clubs, rosters: rollover.rosters ?? leagueRosters,
         outgoing: outgoingDeals, signings: [...negotiatedSignings],
       },
       teamSheet: savedTeamSheet,

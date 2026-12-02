@@ -60,15 +60,15 @@ async function openNegotiation(id) {
   }
 
   outcome.textContent = "Preparing offer options…";
-  if (!player.transfermarktId) await loadMarketValues();
+  if (!player.promoted && !player.transfermarktId) await loadMarketValues();
   if (request !== negotiationRequest || location.hash !== "#negotiate/" + id) return;
   const euroValue = playerMarketValueEur(player);
   const marketValue = transferOfferFee(euroValue ? euroValue * poundsPerEuro : estimateWeeklyWageGbp(player) * 52 * 3, 1);
   const today = negotiationDate(window);
-  const facts = player.transfermarktId ? {birthDate:player.birthDate} : lookupPlayerMarketData(player, marketNegotiationFacts);
+  const facts = player.promoted || player.transfermarktId ? {birthDate:player.birthDate} : lookupPlayerMarketData(player, marketNegotiationFacts);
   const contract = playerContractEnd(player);
   const contractEnd = contractExpiryForOffers(contract);
-  const daysRemaining = contractEnd
+  const daysRemaining = contractEnd && (!player.promoted || contractEnd >= today)
     ? (Date.parse(contractEnd) - Date.parse(today)) / 86400000 : null;
   const terms = sellerTerms({
     marketValue,daysRemaining,age:calculatePlayerAge(facts?.birthDate,today),
@@ -80,7 +80,7 @@ async function openNegotiation(id) {
     above:transferOfferFee(marketValue,1.225),
   };
   negotiation = {player,window,terms,fees};
-  negotiationContext.textContent = player.club + " · " + (euroValue ? "Market value" : "Estimated fee baseline")
+  negotiationContext.textContent = player.club + " · " + (euroValue ? (player.promoted ? "July 2026 market value" : "Market value") : "Estimated fee baseline")
     + " " + feeLabel(marketValue)
     + (contract ? " · Contract ends " + contractDateText(contract[0]) : " · Contract end unavailable");
   for (const [preset,label] of Object.entries({market:"Market value", below:"Below market (−22.5%)", above:"Above market (+22.5%)"})) {
@@ -123,7 +123,7 @@ offer.addEventListener("submit", event => {
   }
 
   if (signedMarketPlayer(player)) return;
-  if (!player.transfermarktId) {
+  if (player.promoted || !player.transfermarktId) {
     const seller = leagueRosters[player.club];
     const index = seller?.findIndex(entry => entry.name === player.name) ?? -1;
     if (index < 0) return;

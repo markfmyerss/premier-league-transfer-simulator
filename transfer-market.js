@@ -1,13 +1,21 @@
 document.querySelector("#market-appearance-week").textContent = typeof marketAppearanceWeek === "number" ? marketAppearanceWeek : 12;
 const inactiveYouthKeys = new Set(inactiveMarketU21s.map(entry => JSON.stringify(entry)));
 const premierLeagueName = "Premier League";
+const championshipName = "Championship";
+const promotedClubs = seasonOpening.promoted ?? [];
+const relegatedClubs = seasonOpening.relegated ?? [];
+const domesticLeague = club => relegatedClubs.includes(club) ? championshipName : premierLeagueName;
+const domesticLeagues = relegatedClubs.length ? [premierLeagueName, championshipName] : [premierLeagueName];
 const europeanClubs = new Map(europeanScouting.flatMap(({league, clubs}) =>
   clubs.map(club => [club.name, {...club, league}])
 ));
 const premierMarketPlayers = Object.entries(leagueRosters)
-  .flatMap(([club, roster]) => roster.map(player => ({...player, club, league:premierLeagueName})))
+  .flatMap(([club, roster]) => roster.map(player => ({...player, club, league:domesticLeague(club)})))
   .map((player, index) => ({...player, marketId:String(index + 1)}))
   .filter(player => !inactiveYouthKeys.has(JSON.stringify([player.club, player.name])));
+const promotedMarketPlayers = promotedClubs.flatMap(club => promotionRosters[club].map(player => ({
+  ...player, club, league:premierLeagueName, marketId:player.id,
+})));
 const overseasMarketPlayers = europeanScouting.flatMap(({league, key, clubs}) =>
   clubs.flatMap(club => club.players.map(([transfermarktId, name, position, birthDate, valueEur]) => ({
     club:club.name, league, archiveKey:key, transfermarktId, name, position, birthDate, valueEur,
@@ -22,6 +30,7 @@ const specificPositions = {
 };
 
 function primaryPosition(player) {
+  if (player.promoted) return player.primaryPosition;
   return player.transfermarktId ? primaryPositions.abroad[player.transfermarktId]
     : primaryPositions.premier[player.club]?.[player.name];
 }
@@ -35,7 +44,7 @@ function matchesMarketPosition(player, filter) {
   return !filter || player.position === filter || primary === filter || specificPositions[primary]?.[1] === filter;
 }
 
-const marketPlayers = [...premierMarketPlayers, ...overseasMarketPlayers]
+const marketPlayers = [...premierMarketPlayers, ...promotedMarketPlayers, ...overseasMarketPlayers]
   .sort((a, b) => a.name.localeCompare(b.name));
 const marketQuery = document.querySelector("#market-query");
 const marketClub = document.querySelector("#market-club");
@@ -102,7 +111,7 @@ function currentMarketClub(player) {
 }
 
 function currentMarketLeague(player, club) {
-  return club === player.club ? player.league : europeanClubs.get(club)?.league ?? premierLeagueName;
+  return club === player.club ? player.league : europeanClubs.get(club)?.league ?? domesticLeague(club);
 }
 
 function removeSignedShortlistTargets() {
@@ -234,14 +243,14 @@ function setupFilterMenu(select, key, onChange) {
 const populateClubMenu = setupFilterMenu(marketClub, "club");
 const populateLeagueMenu = setupFilterMenu(marketLeague, "league", renderMarketClubFilter);
 const populatePositionMenu = setupFilterMenu(marketPosition, "position");
-populateLeagueMenu([["", "All leagues"], ...[premierLeagueName, ...europeanScouting.map(entry => entry.league)]
+populateLeagueMenu([["", "All leagues"], ...[...domesticLeagues, ...europeanScouting.map(entry => entry.league)]
   .map(league => [league, league])]);
 populatePositionMenu([["", "All positions"], ...Object.entries(positions),
   ...Object.entries(specificPositions).map(([code, [label]]) => [code, label])]);
 
 function renderMarketClubFilter() {
   const allClubs = [
-    ...Object.keys(leagueRosters).map(club => [club, premierLeagueName]),
+    ...[...new Set([...Object.keys(leagueRosters), ...promotedClubs])].map(club => [club, domesticLeague(club)]),
     ...[...europeanClubs].map(([club, record]) => [club, record.league]),
   ];
   const clubs = allClubs.filter(([, league]) => !marketLeague.value || league === marketLeague.value)
@@ -302,6 +311,8 @@ function renderMarketProfile() {
   const value = document.querySelector("#profile-market-value");
   value.dataset.marketValue = player?.marketId ?? "";
   value.textContent = player ? marketValueText(player) : "Unavailable";
+  const valueDate = document.querySelector("#profile-market-value-date");
+  valueDate.hidden = !player?.promoted || !player.valueEur;
   renderContractFacts(player);
   const actions = document.querySelector("#profile-shortlist");
   actions.replaceChildren(...(player && club !== united && !signedMarketPlayer(player) ? [shortlistButton(player)] : []));

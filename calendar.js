@@ -46,9 +46,13 @@ function setCells(row, values) {
   for (const value of values) row.insertCell().textContent = value;
 }
 
-function renderStandings() {
-  const sorted = [...standings.values()].sort((a,b) =>
+function rankedStandings() {
+  return [...standings.values()].sort((a, b) =>
     b.points - a.points || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.club.localeCompare(b.club));
+}
+
+function renderStandings() {
+  const sorted = rankedStandings();
   document.querySelector("#standings").replaceChildren(...sorted.map((club, index) => {
     const row = document.createElement("tr");
     if (club.club === united) row.className = "united";
@@ -107,12 +111,15 @@ const leagueGoalMean = ratingTable.reduce((sum, row) => sum + row[5], 0)
   / (ratingTable.reduce((sum, row) => sum + row[1], 0) || 1) || 1.4;
 // Treat early scoring records as noisy. The same bounded squad-strength prior applies to every club.
 const priorMatches = 20;
-const squadValues = seasonTable.map(([club]) => clubSpendingHistory[club].squadValueGbpMillions)
+const squadValueFor = club => (promotionSpendingHistory[club] ?? clubSpendingHistory[club]).squadValueGbpMillions;
+const squadValues = seasonTable.map(([club]) => squadValueFor(club))
   .sort((a, b) => a - b);
 const middle = Math.floor(squadValues.length / 2);
 const medianSquadValue = (squadValues[middle - 1] + squadValues[middle]) / 2;
-const ratings = new Map(ratingTable.map(([club, played, , , , gf, ga]) => {
-  const squadValue = clubSpendingHistory[club].squadValueGbpMillions;
+const priorRatings = new Map(ratingTable.map(([club, played, , , , gf, ga]) => [club, [played, gf, ga]]));
+const ratings = new Map(seasonTable.map(([club]) => {
+  const [played, gf, ga] = priorRatings.get(club) ?? [0, 0, 0];
+  const squadValue = squadValueFor(club);
   const strength = Math.max(0.82, Math.min(1.18, (squadValue / medianSquadValue) ** 0.18));
   const games = played + priorMatches;
   return [club, {
@@ -527,7 +534,14 @@ function updateTransfers() {
   const window = activeTransferWindow();
   const open = window !== null;
   document.querySelector("#window-link").hidden = !open;
-  for (const button of nextSeasonButtons) button.hidden = !atEnd || seasonYear !== 2026;
+  const readyForRollover = atEnd && seasonYear === 2026;
+  const unitedRelegated = readyForRollover && rankedStandings().slice(-3).some(row => row.club === united);
+  for (const button of nextSeasonButtons) button.hidden = !readyForRollover || unitedRelegated;
+  const notice = document.querySelector("#relegation-notice");
+  notice.hidden = !unitedRelegated;
+  notice.textContent = unitedRelegated
+    ? "United were relegated. This save ends after the summer window because Championship seasons are outside the simulator."
+    : "";
   document.querySelector("#window-status").textContent = open
     ? (window === "summer" ? "Summer" : "January") + " window open · " + budgetLabel(budget) + " available"
     : "Transfer window closed. January deals are available from 1 January to 1 February.";
@@ -631,22 +645,27 @@ function generateNextFixtures(clubs, start) {
 }
 
 function finishSummerWindow() {
-  if (!atEnd || seasonYear !== 2026 ||
+  if (!atEnd || seasonYear !== 2026) return;
+  const ranked = rankedStandings();
+  const relegated = ranked.slice(-3).map(({club}) => club);
+  if (relegated.includes(united) ||
       !window.confirm("Close the summer 2027 window and start 2027/28 with your current squad?")) return;
   const startDate = "2027-08-14";
-  const clubs = [...standings.keys()];
-  const ratingTable = [...standings.values()].map(({club, played, wins, draws, losses, gf, ga, points}) =>
+  const promoted = fixedPromotions;
+  const clubs = [...ranked.slice(0, -3).map(({club}) => club), ...promoted];
+  const ratingTable = ranked.map(({club, played, wins, draws, losses, gf, ga, points}) =>
     [club, played, wins, draws, losses, gf, ga, points]);
   const table = clubs.map(club => [club, 0, 0, 0, 0, 0, 0, 0]);
   const fixtures = generateNextFixtures(clubs, startDate + "T00:00:00Z");
-  const followOnBudgets = calculateFollowOnBudgets(ratingTable, true);
+  const followOnBudgets = calculateFollowOnBudgets(ratingTable, true, promoted, relegated);
   const plan = budgetPlan.mode === "custom" ? budgetPlan : realisticPlan(new Map(followOnBudgets));
-  const opening = {...seasonOpening, year:2027, startDate, fixtures, table, ratingTable, followOnBudgets, realResults:[], behind:false};
+  const opening = {...seasonOpening, year:2027, startDate, fixtures, table, ratingTable, followOnBudgets, promoted, relegated, realResults:[], behind:false};
   const clock = {date:startDate, atEnd:false, otherMatches:fixtures.filter(fixture =>
     fixture[0] === startDate && !isUnitedFixture(fixture)), nextUnitedFixture:startDate};
   const league = {standings:table.map(([club]) => [club, {club, played:0, wins:0, draws:0, losses:0, gf:0, ga:0, points:0}]),
     results:[], reports:[]};
-  if (!storeSeason({opening, clock, league, budget:plan.january, plan})) {
+  const rosters = {...leagueRosters, ...promotionRosters};
+  if (!storeSeason({opening, clock, league, rosters, budget:plan.january, plan})) {
     const error = document.querySelector("#season-transition-error");
     error.textContent = seasonSaveError.textContent;
     error.hidden = false;
@@ -671,7 +690,9 @@ function initializeSeason() {
   );
   const startingRank = renderStandings();
   const finals = seasonRealResults.length + " real results loaded";
-  document.querySelector("#start-snapshot").textContent = seasonYear > 2026 ? "Generated 2027/28 fixtures · same 20 clubs" : seasonOpening.behind
+  document.querySelector("#start-snapshot").textContent = seasonYear > 2026
+    ? "Generated 2027/28 fixtures" + (seasonOpening.promoted ? " · Promoted " + seasonOpening.promoted.join(", ") : "")
+    : seasonOpening.behind
     ? "Latest available start · " + finals + ". An earlier fixture still has no confirmed result."
     : "Live start · " + finals + (latestResultDate
       ? " through " + format({day:"numeric", month:"short"}).format(new Date(latestResultDate))

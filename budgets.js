@@ -30,10 +30,11 @@ function clubBudget(history, position = history.priorPosition, summerBalance = h
 
 const clubBudgets = new Map(Object.entries(clubSpendingHistory).map(([club, history]) => [club, clubBudget(history)]));
 
-function calculateFollowOnBudgets(finalTable, includeLegacySales = false) {
-  const ranked = finalTable.slice().sort((a, b) =>
+function calculateFollowOnBudgets(finalTable, includeLegacySales = false, promoted = [], relegated = []) {
+  const ranked = finalTable.filter(([club]) => !relegated.includes(club)).sort((a, b) =>
     b[7] - a[7] || (b[5] - b[6]) - (a[5] - a[6]) || b[5] - a[5] || a[0].localeCompare(b[0]));
-  const balances = new Map(ranked.map(([club]) => [club, 0]));
+  const clubs = [...ranked.map(([club]) => club), ...promoted];
+  const balances = new Map(clubs.map(club => [club, 0]));
   const record = (buyer, seller, fee) => {
     if (balances.has(buyer)) balances.set(buyer, balances.get(buyer) - fee);
     if (balances.has(seller)) balances.set(seller, balances.get(seller) + fee);
@@ -46,8 +47,8 @@ function calculateFollowOnBudgets(finalTable, includeLegacySales = false) {
       record(club, "Manchester United", fee);
     }
   }
-  return ranked.map(([club], index) => [
-    club, clubBudget(clubSpendingHistory[club], index + 1, balances.get(club), true),
+  return clubs.map((club, index) => [
+    club, clubBudget(promotionSpendingHistory[club] ?? clubSpendingHistory[club], index + 1, balances.get(club), true),
   ]);
 }
 
@@ -175,7 +176,7 @@ for (const header of budgetColumns) {
 function initializeBudgets() {
   // Upgrade saves already in 2027/28 while preserving the money in the active window.
   if (seasonYear === 2027 && !seasonOpening.followOnBudgets) {
-    seasonOpening.followOnBudgets = calculateFollowOnBudgets(seasonOpening.ratingTable);
+    seasonOpening.followOnBudgets = calculateFollowOnBudgets(seasonOpening.ratingTable, false, seasonOpening.promoted, seasonOpening.relegated);
     if (budgetPlan.mode === "realistic") {
       budgetPlan = realisticPlan();
       if (!atEnd && iso(simulationDate) < januaryOpening) budget = budgetPlan.january;
