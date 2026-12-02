@@ -151,12 +151,22 @@ offer.addEventListener("submit", event => {
   showDate();
 });
 
+function renderDealTotals() {
+  const sales = outgoingDeals.reduce((total, deal) =>
+    total + (deal.kind === "sale" ? Math.round(deal.fee * 1e6) : 0), 0);
+  const purchases = [...negotiatedSignings.values()].reduce((total, deal) => total + deal.fee, 0);
+  document.querySelector("#deal-total-sales").textContent = feeLabel(sales);
+  document.querySelector("#deal-total-purchases").textContent = feeLabel(purchases);
+  document.querySelector("#deal-net-spend").textContent = feeLabel(purchases - sales);
+}
+
 function renderIncomingLog() {
   negotiationLog.replaceChildren(...[...negotiatedSignings.values()].sort((a, b) => b.fee - a.fee).map(({player, fee}) => {
     const item = document.createElement("li");
     item.textContent = player.name + " · Signed from " + player.club + " · " + feeLabel(fee);
     return item;
   }));
+  renderDealTotals();
 }
 
 function routeNegotiation() {

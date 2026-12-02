@@ -146,6 +146,7 @@ function renderOutgoingLog() {
   }
   document.querySelector("#outgoing-log").replaceChildren(...sales);
   document.querySelector("#loan-log").replaceChildren(...loans);
+  renderDealTotals();
 }
 
 outgoingForm.addEventListener("submit", event => {

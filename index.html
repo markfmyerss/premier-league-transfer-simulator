@@ -229,6 +229,9 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 @media(max-width:640px){.transfer-log-sections{grid-template-columns:1fr}}
 .transfer-log-sections ul{margin:.3rem 0 0;padding-left:1rem}
 .squad-profile-link{font-weight:650;text-decoration:none}.squad-profile-link:hover{text-decoration:underline}
+.transfer-deal-totals{margin:0;padding:.65rem .75rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem .7rem;border-bottom:1px solid var(--line);background:#172943}
+.transfer-deal-totals dt{color:var(--muted);font-size:.8rem}
+.transfer-deal-totals dd{margin:.12rem 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#team-sheet">Team Sheet</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
@@ -288,6 +291,11 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <section id="view-transfers" class="panel stack" aria-labelledby="transfers-title" hidden>
 <h2 id="transfers-title">Transfers</h2><nav class="transfer-shortcuts" aria-label="Transfer shortcuts"><a class="button" href="#squad">United squad</a><a class="button" href="#budgets">Budgets</a><a class="button" href="#shortlist">My shortlist</a></nav><p id="window-status"></p><div class="season-transition"><button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button><p id="season-transition-error" class="source" role="status" hidden></p></div><details class="transfer-log">
 <summary>Completed deals</summary>
+<dl class="transfer-deal-totals">
+<div><dt>Sales income</dt><dd id="deal-total-sales">£0</dd></div>
+<div><dt>Purchase spending</dt><dd id="deal-total-purchases">£0</dd></div>
+<div><dt>Net spend</dt><dd id="deal-net-spend">£0</dd></div>
+</dl>
 <div class="transfer-log-sections">
 <section><h3>Sales</h3><ul id="outgoing-log" aria-label="Completed sales"></ul><p class="transfer-log-empty">No sales yet</p></section>
 <section><h3>Loans</h3><ul id="loan-log" aria-label="Completed loans"></ul><p class="transfer-log-empty">No loans yet</p></section>
@@ -414,7 +422,7 @@ const europeanScouting = [];
 <script src="budget-history.js?v=3"></script>
 <script src="season-save.js?v=3"></script>
 <script src="budgets.js?v=7"></script>
-<script src="outgoing.js?v=13"></script>
+<script src="outgoing.js?v=14"></script>
 <script src="team-sheet.js?v=9"></script>
 <script src="club-branding.js?v=6"></script>
 <script src="simulation-values.js?v=2"></script>
@@ -430,7 +438,7 @@ const europeanScouting = [];
 <script src="scouting/primary-positions.js?v=1"></script>
 <script src="transfer-market.js?v=26"></script>
 <script src="negotiation-model.js?v=2"></script>
-<script src="negotiations.js?v=11"></script>
+<script src="negotiations.js?v=12"></script>
 <script>
 initializeOutgoingDestinations();
 initializeSeason();
