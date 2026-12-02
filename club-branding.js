@@ -98,7 +98,9 @@ function clubCrest(club, size = "crest-standard") {
 }
 
 function mountClubBranding() {
-  const club = "Manchester United";
+  const club = managedClub;
+  document.title = club + " · Transfer Simulator";
+  document.querySelector("#managed-club-name").textContent = club;
   const banner = document.querySelector("#club-banner");
   const [, primary, accent] = clubBranding[club];
   const kit = homeKitThemes[club];
@@ -106,6 +108,7 @@ function mountClubBranding() {
   banner.style.setProperty("--hero-kit-base", background);
   banner.style.setProperty("--hero-kit-ink", clubTileInk(background));
   banner.style.setProperty("--hero-kit-trim", kit?.trim ?? accent);
+  document.querySelector("#view-team-sheet").style.setProperty("--kit-light", kit?.trim ?? accent);
   if (kit) {
     banner.style.setProperty("--hero-kit-pattern", kit.motif);
     banner.style.setProperty("--hero-kit-opacity", kit.opacity);

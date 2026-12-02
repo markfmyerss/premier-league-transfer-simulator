@@ -53,7 +53,7 @@ async function openNegotiation(id) {
   const player = marketPlayers.find(entry => entry.marketId === id);
   negotiationTitle.textContent = player ? "Negotiate for " + player.name : "Negotiate a transfer";
   const window = activeTransferWindow();
-  if (!player || player.club === united || signedMarketPlayer(player) || !window) {
+  if (!player || player.club === managedClub || signedMarketPlayer(player) || !window) {
     outcome.textContent = !window ? "Negotiations open during a transfer window."
       : "This player is unavailable. Return to Transfers to choose another.";
     return;
@@ -133,7 +133,7 @@ offer.addEventListener("submit", event => {
   budget = (Math.round(budget * 1e6) - amount) / 1e6;
   snapshot.players.push({
     id:"market-signing-" + player.marketId,name:player.name,position:player.position,
-    currentClubId:"manchester-united",impact:playerImpact(player, player.club),
+    currentClubId:managedClubId,impact:playerImpact(player, player.club),
     selectionProfile:cpuPlayerProfile(player, player.club), registration:{category:"pending",homegrown:null},
     ...(player.transfermarktId ? {transfermarktId:player.transfermarktId, valueEur:player.valueEur} : {}),
   });
@@ -141,7 +141,7 @@ offer.addEventListener("submit", event => {
   storeSeason();
   renderIncomingLog();
   negotiation = null;
-  outcome.textContent = "Deal accepted. " + player.name + " joins United for " + feeLabel(amount) + ".";
+  outcome.textContent = "Deal accepted. " + player.name + " joins " + managedClub + " for " + feeLabel(amount) + ".";
   counterButton.hidden = true;
   offer.hidden = true;
   renderBudgetSettings();

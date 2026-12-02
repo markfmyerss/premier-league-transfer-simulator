@@ -13,13 +13,13 @@ function activeTransferWindow() {
   return today >= januaryOpening && today <= januaryClosing ? "january" : null;
 }
 
-function unitedPlayers() {
-  return snapshot.players.filter(player => player.currentClubId === "manchester-united");
+function managedPlayers() {
+  return snapshot.players.filter(player => player.currentClubId === managedClubId);
 }
 
 function canDepart(player) {
-  return player?.currentClubId === "manchester-united" && unitedPlayers().length > 11
-    && (player.position !== "GK" || unitedPlayers().filter(entry => entry.position === "GK").length > 1);
+  return player?.currentClubId === managedClubId && managedPlayers().length > 11
+    && (player.position !== "GK" || managedPlayers().filter(entry => entry.position === "GK").length > 1);
 }
 
 function updateOutgoingWindow(window) {
@@ -33,7 +33,7 @@ function renderSquad() {
   document.querySelector("#squad-moves-status").textContent = window
     ? "Choose any eligible player to sell or loan."
     : "Sales and loans open during transfer windows.";
-  const roster = unitedPlayers().sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
+  const roster = managedPlayers().sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
   document.querySelector("#squad-player-count").textContent = roster.length + " players";
   const groups = {GK:"Goalkeepers", DEF:"Defenders", MID:"Midfielders", FWD:"Forwards", other:"Other players"};
   const sections = [];
@@ -93,7 +93,7 @@ function squadRosterRow(player, window) {
 }
 
 function saleFeeInMillions(player) {
-  const record = {...player,club:"Manchester United"};
+  const record = {...player,club:managedClub};
   const euroValue = playerMarketValueEur(record);
   const pounds = euroValue ? euroValue * poundsPerEuro : estimateWeeklyWageGbp(record) * 52 * 3;
   const rounding = pounds >= 1e6 ? 1e6 : 1e3;
@@ -111,7 +111,7 @@ async function renderOutgoing(kind, id) {
   title.textContent = player ? (kind === "sale" ? "Sell " : "Loan out ") + player.name : "Outgoing transfer";
   if (!window || !["sale","loan"].includes(kind) || !canDepart(player)) {
     status.textContent = !window ? "The transfer window is closed."
-      : "This player is unavailable for a move, or United would be left without a full XI or goalkeeper.";
+      : "This player is unavailable for a move, or the squad would be left without a full XI or goalkeeper.";
     return;
   }
 
@@ -139,7 +139,7 @@ function renderOutgoingLog() {
     const item = document.createElement("li");
     const sale = deal.kind === "sale";
     const result = sale ? "+" + budgetLabel(deal.fee)
-      : deal.returned ? "Returned to United" : "No fee";
+      : deal.returned ? "Returned to " + managedClub : "No fee";
     item.textContent = deal.player.name + " · " + deal.club + " · " + result;
     (sale ? sales : loans).push(item);
   }
@@ -155,11 +155,11 @@ outgoingForm.addEventListener("submit", event => {
   const club = outgoingDestination.value;
   const premierClub = Object.hasOwn(leagueRosters, club);
   const overseasClub = europeanClubs.has(club);
-  if ((!premierClub && !overseasClub) || club === united
+  if ((!premierClub && !overseasClub) || club === managedClub
     || window !== activeTransferWindow() || !canDepart(player)) return;
   const clubId = "outgoing:" + club;
   if (!snapshot.clubs.some(entry => entry.id === clubId)) snapshot.clubs.push({id:clubId,name:club});
-  leagueRosters[club]?.push({id:player.id,name:player.name,position:player.position,impact:playerImpact(player, united),selectionProfile:cpuPlayerProfile(player, united)});
+  leagueRosters[club]?.push({id:player.id,name:player.name,position:player.position,impact:playerImpact(player, managedClub),selectionProfile:cpuPlayerProfile(player, managedClub)});
   player.currentClubId = clubId;
   outgoingDeals.push({player,kind,window,fee,club,year:seasonYear});
   outgoingSelection = null;
@@ -187,7 +187,7 @@ function returnWindowLoans(window) {
     const roster = leagueRosters[deal.club];
     const index = roster?.findIndex(player => player.id === deal.player.id) ?? -1;
     if (index >= 0) roster.splice(index,1);
-    deal.player.currentClubId = "manchester-united";
+    deal.player.currentClubId = managedClubId;
     deal.returned = true;
   }
   render();
@@ -197,7 +197,7 @@ function returnWindowLoans(window) {
 
 function updateOutgoingDestinations() {
   const domestic = domesticLeagues.includes(outgoingLeague.value);
-  const clubs = domestic ? Object.keys(leagueRosters).filter(club => club !== united && domesticLeague(club) === outgoingLeague.value)
+  const clubs = domestic ? Object.keys(leagueRosters).filter(club => club !== managedClub && domesticLeague(club) === outgoingLeague.value)
     : [...europeanClubs].filter(([, club]) => club.league === outgoingLeague.value).map(([name]) => name);
   clubs.sort((a, b) => a.localeCompare(b, "en-GB"));
   outgoingDestination.replaceChildren(selectOption("", "Select a club"), ...clubs.map(club => selectOption(club)));

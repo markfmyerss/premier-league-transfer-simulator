@@ -55,7 +55,8 @@ const marketNext = document.querySelector("#market-next");
 const marketPageSize = 24;
 let marketPage = 0;
 
-const shortlistStorageKey = "pl-transfer-simulator:shortlist:v1";
+const shortlistStorageKey = managedClub === originalManagedClub ? "pl-transfer-simulator:shortlist:v1"
+  : "pl-transfer-simulator:shortlist:v1:" + managedClubId;
 const marketKey = player => JSON.stringify([player.club, player.name]);
 function loadShortlist() {
   try {
@@ -103,7 +104,7 @@ function updateShortlistButton(button) {
 
 function currentMarketClub(player) {
   const id = signedMarketPlayer(player) ? "market-signing-" + player.marketId
-    : player.club === united ? snapshot.players.find(entry =>
+    : player.club === managedClub ? snapshot.players.find(entry =>
       valuationKey(entry.name) === valuationKey(player.name))?.id : null;
   if (!id) return player.club;
   const record = snapshot.players.find(entry => entry.id === id);
@@ -169,7 +170,7 @@ function marketCard(player) {
     : clubCrest(displayedClub, "crest-market");
   link.append(crest,copy);
   card.append(link);
-  if (displayedClub !== united && !signedMarketPlayer(player)) card.append(shortlistButton(player));
+  if (displayedClub !== managedClub && !signedMarketPlayer(player)) card.append(shortlistButton(player));
   return card;
 }
 
@@ -263,7 +264,7 @@ function renderMarket() {
   const terms = normalize(marketQuery.value).trim().split(/\s+/).filter(Boolean);
   const matches = marketPlayers.filter(player => {
     const club = currentMarketClub(player);
-    return !(signedMarketPlayer(player) && club === united)
+    return !(signedMarketPlayer(player) && club === managedClub)
       && (!marketLeague.value || currentMarketLeague(player, club) === marketLeague.value)
       && (!marketClub.value || club === marketClub.value)
       && matchesMarketPosition(player, marketPosition.value)
@@ -280,12 +281,12 @@ function renderMarket() {
 }
 
 function squadProfilePlayer(id) {
-  const record = unitedPlayers().find(player => encodeURIComponent(player.id) === id);
+  const record = managedPlayers().find(player => encodeURIComponent(player.id) === id);
   if (!record) return null;
   const signing = negotiatedSignings.get(record.id.replace(/^market-signing-/, ""));
   const marketRecord = signing?.player ?? premierMarketPlayers.find(player =>
-    player.club === united && valuationKey(player.name) === valuationKey(record.name));
-  return marketRecord ?? {...record, club:united, league:premierLeagueName, marketId:"squad-" + id};
+    player.club === managedClub && valuationKey(player.name) === valuationKey(record.name));
+  return marketRecord ?? {...record, club:managedClub, league:premierLeagueName, marketId:"squad-" + id};
 }
 
 function marketPlayerById(id) {
@@ -315,16 +316,16 @@ function renderMarketProfile() {
   valueDate.hidden = !player?.promoted || !player.valueEur;
   renderContractFacts(player);
   const actions = document.querySelector("#profile-shortlist");
-  actions.replaceChildren(...(player && club !== united && !signedMarketPlayer(player) ? [shortlistButton(player)] : []));
+  actions.replaceChildren(...(player && club !== managedClub && !signedMarketPlayer(player) ? [shortlistButton(player)] : []));
   const signed = player && typeof signedMarketPlayer === "function" && signedMarketPlayer(player);
-  const available = player && player.club !== united && !signed;
+  const available = player && player.club !== managedClub && !signed;
   const negotiate = document.querySelector("#player-negotiate");
   negotiate.hidden = !available || !activeTransferWindow();
   if (available) negotiate.href = "#negotiate/" + player.marketId;
   document.querySelector("#player-market-status").textContent = !player ? ""
-    : club !== united && (signed || player.club === united) ? "Moved to " + club + " in this save."
-    : signed ? "Signed by Manchester United in this save."
-    : club === united ? "Already at Manchester United."
+    : club !== managedClub && (signed || player.club === managedClub) ? "Moved to " + club + " in this save."
+    : signed ? "Signed by " + managedClub + " in this save."
+    : club === managedClub ? "Already at " + managedClub + "."
     : activeTransferWindow() ? "" : "Offers open during the next transfer window.";
 }
 

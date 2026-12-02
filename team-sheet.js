@@ -11,7 +11,7 @@ const slotPosition = {
   GK:"GK", LB:"DEF", CB:"DEF", RB:"DEF", LWB:"DEF", RWB:"DEF",
   DM:"MID", CM:"MID", AM:"MID", LM:"MID", RM:"MID", LW:"FWD", RW:"FWD", ST:"FWD",
 };
-const defaultOrder = [
+const originalLineup = [
   "benjamin-sesko","matheus-cunha","bryan-mbeumo","bruno-fernandes","carlos-baleba","kobbie-mainoo",
   "patrick-dorgu","lisandro-martinez","matthijs-de-ligt","diogo-dalot","senne-lammens",
 ];
@@ -20,10 +20,12 @@ const firstReserve = 20;
 let chosenFormation = "4-2-3-1";
 let teamOrder = [];
 let selectedSlot = null;
+const defaultOrder = managedClub === originalManagedClub ? originalLineup : [];
 const teamSheetStorage = "pl-transfer-simulator:manchester-united:team-sheet:v1";
 function readSavedTeamSheet() {
   try {
-    const value = restoredSeason?.teamSheet ?? JSON.parse(localStorage.getItem(teamSheetStorage) ?? "null");
+    const legacy = managedClub === originalManagedClub && !requestedClub && !restoredSeason;
+    const value = restoredSeason?.teamSheet ?? (legacy ? JSON.parse(localStorage.getItem(teamSheetStorage) ?? "null") : null);
     if (value && Object.hasOwn(formations,value.formation) && Array.isArray(value.order)
       && value.order.every(id => id === null || typeof id === "string")
       && new Set(value.order.filter(Boolean)).size === value.order.filter(Boolean).length) return value;
@@ -38,7 +40,7 @@ const formationControl = document.querySelector("#formation");
 const sheetStatus = document.querySelector("#sheet-status");
 const saveSheet = document.querySelector("#save-sheet");
 formationControl.value = chosenFormation;
-const availableTeam = () => new Map(unitedPlayers().map(player => [player.id,player]));
+const availableTeam = () => new Map(managedPlayers().map(player => [player.id,player]));
 
 function lineupForRoles(pool, roles) {
   const available = pool.slice();
@@ -129,7 +131,7 @@ function teamPlayerButton(index, player, role) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = role ? "pitch-player" : "sheet-player";
-  const natural = !role || playerFitsRole(player, united, role);
+  const natural = !role || playerFitsRole(player, managedClub, role);
   if (player && !natural) button.classList.add("out-of-role");
   button.dataset.sheetSlot = index;
   if (role) button.dataset.role = role;
@@ -189,7 +191,7 @@ function renderTeamSheet() {
   name.textContent = player.name;
   details.replaceChildren(name, document.createTextNode(
     " · " + (positions[player.position] ?? "Position unavailable") + " · " + pool
-    + (role && !playerFitsRole(player, united, role) ? " · Out of position at " + role : "")
+    + (role && !playerFitsRole(player, managedClub, role) ? " · Out of position at " + role : "")
   ));
 
 }
@@ -266,8 +268,8 @@ function simulationSquad(club) {
   return [...remaining, ...arrivals];
 }
 
-function cpuMatchPlan(club) {
-  const profiles = new Map(simulationSquad(club).map(player => [player, cpuPlayerProfile(player, club)]));
+function cpuMatchPlan(club, roster = simulationSquad(club)) {
+  const profiles = new Map(roster.map(player => [player, cpuPlayerProfile(player, club)]));
   const squad = [...profiles].map(([player, profile]) => ({
     player,
     // Recent starts and minutes do most of the selection. Valuation still separates similar regulars.
@@ -287,13 +289,31 @@ function cpuMatchPlan(club) {
   )[0];
 }
 
-function unitedMatchPlan() {
+function recommendedTeamSheet() {
+  if (managedClub === originalManagedClub) return {formation:"4-2-3-1", order:[]};
+  const {formation, lineup, bench} = cpuMatchPlan(managedClub, managedPlayers());
+  return {formation, order:[...lineup.map(player => player?.id ?? null), ...bench.map(player => player.id)]};
+}
+
+function initializeManagedSquad() {
+  if (managedClub === originalManagedClub) return;
+  snapshot.clubs = [{id:managedClubId, name:managedClub}];
+  snapshot.players = simulationSquad(managedClub).map(player => ({
+    ...player, id:"career-" + valuationKey(player.name), currentClubId:managedClubId,
+  }));
+  savedTeamSheet = recommendedTeamSheet();
+  chosenFormation = savedTeamSheet.formation;
+  teamOrder = savedTeamSheet.order.slice();
+  formationControl.value = chosenFormation;
+}
+
+function managedMatchPlan() {
   const roster = availableTeam();
   const {formation,order} = savedTeamSheet;
   const applied = reconciledOrder(order,formation,roster);
   const lineup = applied.slice(0,firstBench).map(id => roster.get(id));
   const bench = applied.slice(firstBench,firstReserve).map(id => roster.get(id)).filter(Boolean);
-  return evaluateLineup(united, formation, lineup, bench);
+  return evaluateLineup(managedClub, formation, lineup, bench);
 }
 
 function makeMatchSubstitutions(side, minute) {
@@ -323,9 +343,10 @@ saveSheet.addEventListener("click", () => {
 
 formationControl.addEventListener("change", () => changeFormation(formationControl.value));
 document.querySelector("#reset-sheet").addEventListener("click", () => {
-  chosenFormation = "4-2-3-1";
+  const suggested = recommendedTeamSheet();
+  chosenFormation = suggested.formation;
   formationControl.value = chosenFormation;
-  teamOrder = [];
+  teamOrder = suggested.order;
   selectedSlot = null;
   sheetStatus.textContent = "Default lineup loaded as a draft. Save lineup to apply it.";
   renderTeamSheet();

@@ -40,11 +40,11 @@ function calculateFollowOnBudgets(finalTable, includeLegacySales = false, promot
     if (balances.has(seller)) balances.set(seller, balances.get(seller) + fee);
   };
   for (const {player, fee, window, year} of negotiatedSignings.values()) {
-    if (window === "summer" && year === 2026) record("Manchester United", player.club, fee / 1e6);
+    if (window === "summer" && year === 2026) record(managedClub, player.club, fee / 1e6);
   }
   for (const {club, kind, fee, window, year} of outgoingDeals) {
     if (kind === "sale" && window === "summer" && (year === 2026 || (includeLegacySales && year == null))) {
-      record(club, "Manchester United", fee);
+      record(club, managedClub, fee);
     }
   }
   return clubs.map((club, index) => [
@@ -57,9 +57,9 @@ function currentClubBudgets() {
 }
 
 function realisticPlan(budgets = currentClubBudgets()) {
-  return {...budgets.get("Manchester United"), mode:"realistic"};
+  return {...budgets.get(managedClub), mode:"realistic"};
 }
-let budgetPlan = {...clubBudgets.get("Manchester United"), mode:"realistic"};
+let budgetPlan = {...clubBudgets.get(managedClub), mode:"realistic"};
 
 function renderBudgetSettings() {
   const custom = budgetMode.value === "custom";
@@ -121,7 +121,7 @@ function renderClubBudgets() {
 
   document.querySelector("#club-budgets").replaceChildren(...entries.map(([club, plan]) => {
     const row = document.createElement("tr");
-    if (club === "Manchester United") row.className = "united";
+    if (club === managedClub) row.className = "united";
     const name = document.createElement("th");
     name.scope = "row";
     name.append(labeledClub(club));
@@ -174,6 +174,8 @@ for (const header of budgetColumns) {
 }
 
 function initializeBudgets() {
+  document.querySelector("#managed-budget-heading").textContent = managedClub;
+  document.querySelector(".budget-overview").setAttribute("aria-label", managedClub + " starting budgets");
   // Upgrade saves already in 2027/28 while preserving the money in the active window.
   if (seasonYear === 2027 && !seasonOpening.followOnBudgets) {
     seasonOpening.followOnBudgets = calculateFollowOnBudgets(seasonOpening.ratingTable, false, seasonOpening.promoted, seasonOpening.relegated);

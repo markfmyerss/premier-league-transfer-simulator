@@ -1,5 +1,7 @@
 const seasonSaveKey = "pl-transfer-simulator:season";
 const seasonSaveVersion = 1;
+const originalManagedClub = "Manchester United";
+const careerClubs = startingTable.map(([club]) => club).sort((a, b) => a.localeCompare(b, "en-GB"));
 const seasonSaveStatus = document.querySelector("#season-save-status");
 const seasonSaveError = document.querySelector("#season-save-error");
 let lastStoredSeason = null;
@@ -33,6 +35,8 @@ function readSeasonSave() {
     const save = JSON.parse(lastStoredSeason);
     const {opening, clock, league, transfers, teamSheet} = save;
     if (save.version !== seasonSaveVersion || !seasonDate(opening.startDate) || !seasonDate(clock.date)
+      || (save.managedClub != null && (!careerClubs.includes(save.managedClub)
+        || !opening.table?.some(([club]) => club === save.managedClub)))
       || !Array.isArray(opening.fixtures) || !Array.isArray(opening.realResults) || opening.table?.length !== 20
       || opening.fixtures.length + opening.realResults.length !== 380
       || !Array.isArray(clock.otherMatches) || typeof clock.atEnd !== "boolean"
@@ -55,6 +59,10 @@ function readSeasonSave() {
 }
 
 const restoredSeason = readSeasonSave();
+const requestedClub = new URLSearchParams(location.search).get("club");
+const managedClub = restoredSeason ? (restoredSeason.managedClub ?? originalManagedClub)
+  : careerClubs.includes(requestedClub) ? requestedClub : originalManagedClub;
+const managedClubId = managedClub === originalManagedClub ? "manchester-united" : "managed:" + managedClub;
 
 function storeSeason(rollover = {}) {
   if (blockedSeasonSave) return false;
@@ -66,10 +74,11 @@ function storeSeason(rollover = {}) {
     }
     const save = JSON.stringify({
       version: seasonSaveVersion,
+      managedClub,
       opening: rollover.opening ?? seasonOpening,
       clock: rollover.clock ?? {
         date: iso(simulationDate), atEnd, matchStatus: live.textContent,
-        otherMatches, nextUnitedFixture: nextUnitedFixture?.date,
+        otherMatches, nextUnitedFixture: nextManagedFixture?.date,
         active,
       },
       league: rollover.league ?? {standings: [...standings], results: [...results], reports: [...reports]},
@@ -111,18 +120,37 @@ function restoreSeasonTransfers(save) {
 }
 
 document.querySelector("#save-season").addEventListener("click", () => storeSeason());
-document.querySelector("#new-season").addEventListener("click", () => {
-  if (!window.confirm("Start a new season from the latest real results? This replaces the season saved in this browser.")) return;
+const careerDialog = document.querySelector("#career-dialog");
+const careerClub = document.querySelector("#career-club");
+careerClub.replaceChildren(...careerClubs.map(club => {
+  const option = document.createElement("option");
+  option.value = option.textContent = club;
+  return option;
+}));
+function showCareerPicker() {
+  pause();
+  careerClub.value = managedClub;
+  careerDialog.showModal();
+}
+document.querySelector("#new-season").addEventListener("click", showCareerPicker);
+document.querySelector("#career-cancel").addEventListener("click", () => careerDialog.close());
+
+document.querySelector("#career-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const club = careerClub.value;
+  if (!careerClubs.includes(club)) return;
+  if (lastStoredSeason !== null && !window.confirm("Start a new career with " + club + "? This replaces the season saved in this browser.")) return;
   try {
     if (localStorage.getItem(seasonSaveKey) !== lastStoredSeason) {
+      careerDialog.close();
       showSeasonSaveError("Another tab changed the save. Reload before starting a new season.");
       return;
     }
     localStorage.removeItem(seasonSaveKey);
   } catch {
+    careerDialog.close();
     showSeasonSaveError("The browser did not let the site clear your season save.");
     return;
   }
-  location.hash = "#calendar";
-  location.reload();
+  location.assign("?club=" + encodeURIComponent(club) + "#calendar");
 });

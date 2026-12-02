@@ -232,30 +232,35 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .transfer-deal-totals{margin:0;padding:.65rem .75rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem .7rem;border-bottom:1px solid var(--line);background:#172943}
 .transfer-deal-totals dt{color:var(--muted);font-size:.8rem}
 .transfer-deal-totals dd{margin:.12rem 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#career-dialog{width:min(29rem,calc(100% - 2rem));max-width:none;padding:1.4rem;border:1px solid var(--line);border-radius:1rem;background:#142237;color:var(--text)}
+#career-dialog::backdrop{background:#050913bf}
+#career-dialog form{margin:0}
+#career-dialog select{width:100%;margin-top:.4rem}
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#team-sheet">Team Sheet</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
-<header id="club-banner" class="club-banner"><div class="hero-inner club-hero"><div id="united-crest"></div><h1>Manchester United</h1><p class="hero-competition"><span id="league-crest"></span><span id="season-label">Premier League · 2026/27</span></p></div></header>
+<header id="club-banner" class="club-banner"><div class="hero-inner club-hero"><div id="united-crest"></div><h1 id="managed-club-name">Manchester United</h1><p class="hero-competition"><span id="league-crest"></span><span id="season-label">Premier League · 2026/27</span></p></div></header>
 <main>
 <section id="view-calendar" class="stack" aria-labelledby="calendar-title">
 <div class="panel calendar-control">
 <div class="calendar-control-head">
 <div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status"></p></div>
-<div class="calendar-control-actions"><button class="primary" type="button" id="advance">Play simulation</button><button type="button" id="step">Step</button></div>
+<div class="calendar-control-actions"><button type="button" id="new-season">New career</button><button class="primary" type="button" id="advance">Play simulation</button><button type="button" id="step">Step</button></div>
 </div>
 <p id="match" aria-live="polite"></p>
 <a class="button" id="window-link" href="#transfers" hidden>Open transfer window</a>
 <button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button>
+<p class="source relegation-notice" hidden></p>
 <details class="simulation-details"><summary>Simulation details</summary>
 <p id="previous-season-summary" hidden></p><p id="calendar-budget"></p><p id="start-snapshot"></p><p id="league-ticker"></p>
 <p id="season-save-status" role="status">Season progress saves in this browser as you play.</p>
-<div class="season-save-actions"><button type="button" id="save-season">Save season</button><button type="button" id="new-season">New season</button></div>
+<div class="season-save-actions"><button type="button" id="save-season">Save season</button></div>
 </details>
 <p id="season-save-error" class="source" role="status" hidden></p>
 </div>
 <div class="panel"><div class="monthbar"><button type="button" id="previous" aria-label="Previous month">Previous</button><h3 id="month" tabindex="-1"></h3><button type="button" id="next" aria-label="Next month">Next</button></div>
 <div class="view-switch" aria-label="Schedule view"><button type="button" id="matchday-view" aria-pressed="true">Matchdays</button><button type="button" id="grid-view" aria-pressed="false">Calendar grid</button></div><div id="matchdays" class="matchdays"></div><div class="calendar" id="calendar" hidden></div><div id="fixture-detail"><strong id="fixture-title">Match details</strong><div id="fixture-clubs" class="match-clubs" hidden></div><p id="fixture-note">Select a fixture to see the full result.</p><ol id="goal-events"></ol><div id="match-players"></div></div></div>
-<p class="source">The calendar marks real United scores. Remaining fixtures are simulated. <a href="https://github.com/oladeeayo/pl-catalogue">Fixtures and results feed</a></p>
+<p class="source">The calendar marks real scores for your club. Remaining fixtures are simulated. <a href="https://github.com/oladeeayo/pl-catalogue">Fixtures and results feed</a></p>
 </section>
 <section id="view-table" class="panel stack" aria-labelledby="table-title" hidden>
 <h2 id="table-title">Premier League table</h2><p>Starts from completed real matches and updates after each simulated result.</p>
@@ -272,7 +277,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 </section>
 <section id="view-team-sheet" class="panel stack united-sheet" aria-labelledby="squad-title" hidden>
 <div class="sheet-heading"><h2 id="squad-title">Team sheet</h2>
-<div class="sheet-tools"><label>Formation <select id="formation"><option>4-2-3-1</option><option>4-3-3</option><option>4-4-2</option><option>3-4-2-1</option><option>5-3-2</option></select></label><button type="button" id="reset-sheet">Reset lineup</button><button type="button" class="primary" id="save-sheet" disabled>Save lineup</button></div></div>
+<div class="sheet-tools"><label>Formation <select id="formation"><option>4-2-3-1</option><option>4-3-3</option><option>4-4-2</option><option>3-4-2-1</option><option>4-3-2-1</option><option>5-4-1</option><option>5-3-2</option></select></label><button type="button" id="reset-sheet">Reset lineup</button><button type="button" class="primary" id="save-sheet" disabled>Save lineup</button></div></div>
 <div class="sheet-feedback"><span id="sheet-save-state" class="sheet-save-state">Lineup active</span><p id="sheet-status" role="status">Select two players to swap, then save the lineup to use it at the next kick-off.</p></div>
 <div class="sheet-layout"><section class="stack sheet-board" aria-label="Starting eleven">
 <div class="sheet-section-head"><h3>Starting XI</h3><span id="sheet-formation" class="sheet-formation"></span></div><div id="pitch-lineup" class="sheet-pitch"></div><p id="sheet-player" class="sheet-selection" hidden></p>
@@ -282,14 +287,14 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <section class="stack sheet-roster" aria-labelledby="bench-title"><div class="sheet-section-head"><h3 id="bench-title">Bench</h3><span id="bench-count" class="sheet-count"></span></div><div id="sheet-bench" class="sheet-list"></div></section>
 <section class="stack sheet-roster" aria-labelledby="reserves-title"><div class="sheet-section-head"><h3 id="reserves-title">Reserves</h3><span id="reserves-count" class="sheet-count"></span></div><div id="sheet-reserves" class="sheet-list"></div></section>
 </aside></div>
-<p class="source">Your saved lineup, formation, and positional fit affect United’s scoring chances. Every club plays by the same rules and can use up to three substitutes. CPU selection uses recent minutes and starts from <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a> and starting formations from <a href="https://www.espn.com/soccer/scoreboard/_/league/eng.1">ESPN match reports</a>.</p>
+<p class="source">Your saved lineup, formation, and positional fit affect your club’s scoring chances. Every club plays by the same rules and can use up to three substitutes. CPU selection uses recent minutes and starts from <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a> and starting formations from <a href="https://www.espn.com/soccer/scoreboard/_/league/eng.1">ESPN match reports</a>.</p>
 </section>
 <section id="view-squad" class="panel stack" aria-labelledby="squad-moves-title" hidden>
 <div class="squad-intro"><h2 id="squad-moves-title">Squad</h2><div class="squad-intro-line"><span id="squad-player-count"></span><p id="squad-moves-status" class="source"></p></div></div>
 <div id="squad-moves-list" class="squad-moves-list"></div>
 </section>
 <section id="view-transfers" class="panel stack" aria-labelledby="transfers-title" hidden>
-<h2 id="transfers-title">Transfers</h2><nav class="transfer-shortcuts" aria-label="Transfer shortcuts"><a class="button" href="#squad">United squad</a><a class="button" href="#budgets">Budgets</a><a class="button" href="#shortlist">My shortlist</a></nav><p id="window-status"></p><div class="season-transition"><button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button><p id="relegation-notice" class="source" hidden></p><p id="season-transition-error" class="source" role="status" hidden></p></div><details class="transfer-log">
+<h2 id="transfers-title">Transfers</h2><nav class="transfer-shortcuts" aria-label="Transfer shortcuts"><a class="button" href="#squad">My squad</a><a class="button" href="#budgets">Budgets</a><a class="button" href="#shortlist">My shortlist</a></nav><p id="window-status"></p><div class="season-transition"><button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button><p class="source relegation-notice" hidden></p><p id="season-transition-error" class="source" role="status" hidden></p></div><details class="transfer-log">
 <summary>Completed deals</summary>
 <dl class="transfer-deal-totals">
 <div><dt>Sales income</dt><dd id="deal-total-sales">£0</dd></div>
@@ -328,13 +333,13 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <section id="view-budgets" class="panel stack" aria-labelledby="budgets-title" hidden>
 <div><a href="#transfers">Back to transfers</a></div>
 <h2 id="budgets-title">Transfer budgets</h2>
-<div class="budget-heading"><h3>Manchester United</h3><p class="source" id="active-budget-plan"></p></div>
-<div class="budget-overview" aria-label="Manchester United starting budgets">
+<div class="budget-heading"><h3 id="managed-budget-heading">Manchester United</h3><p class="source" id="active-budget-plan"></p></div>
+<div class="budget-overview" aria-label="Starting budgets">
 <article><h4>January</h4><strong id="united-january-budget"></strong></article>
 <article><h4>Summer</h4><strong id="united-summer-budget"></strong></article>
 </div>
 <form id="budget-form" class="stack">
-<label>Manchester United budget mode <select id="budget-mode"><option value="realistic">Realistic</option><option value="custom">Custom</option></select></label>
+<label>Budget mode <select id="budget-mode"><option value="realistic">Realistic</option><option value="custom">Custom</option></select></label>
 <div id="custom-budgets" class="controls" hidden>
 <label>January budget (£m) <input id="custom-january" type="number" min="0" step="0.01" required></label>
 <label>Summer budget (£m) <input id="custom-summer" type="number" min="0" step="0.01" required></label>
@@ -399,6 +404,14 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <p id="outcome" role="status"></p>
 </section>
 </main>
+<dialog id="career-dialog" aria-labelledby="career-title">
+  <form id="career-form" class="stack">
+    <h2 id="career-title">Start a new career</h2>
+    <p>Choose any 2026/27 Premier League club and start from the latest available real results.</p>
+    <label>Club <select id="career-club" required></select></label>
+    <div><button type="button" id="career-cancel">Cancel</button> <button type="submit" class="primary">Start career</button></div>
+  </form>
+</dialog>
 <script>
 function normalize(text) {
   return String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -420,16 +433,16 @@ const europeanScouting = [];
 <script src="scouting/contracts.js?v=1"></script>
 <script src="market-values.js?v=9"></script>
 <script src="budget-history.js?v=3"></script>
-<script src="season-save.js?v=4"></script>
-<script src="budgets.js?v=8"></script>
-<script src="outgoing.js?v=16"></script>
-<script src="team-sheet.js?v=9"></script>
-<script src="club-branding.js?v=6"></script>
+<script src="season-save.js?v=5"></script>
+<script src="budgets.js?v=9"></script>
+<script src="outgoing.js?v=17"></script>
+<script src="team-sheet.js?v=10"></script>
+<script src="club-branding.js?v=7"></script>
 <script src="simulation-values.js?v=2"></script>
 <script src="cpu-selection-data.js?v=1"></script>
 <script src="promotion-rosters.js?v=1"></script>
 <script src="promotion.js?v=1"></script>
-<script src="calendar.js?v=33"></script>
+<script src="calendar.js?v=34"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
 <script src="scouting/la-liga.js?v=1"></script>
@@ -438,9 +451,9 @@ const europeanScouting = [];
 <script src="scouting/ligue-1.js?v=1"></script>
 <script src="scouting/home-kit-themes.js?v=1"></script>
 <script src="scouting/primary-positions.js?v=1"></script>
-<script src="transfer-market.js?v=27"></script>
+<script src="transfer-market.js?v=28"></script>
 <script src="negotiation-model.js?v=2"></script>
-<script src="negotiations.js?v=13"></script>
+<script src="negotiations.js?v=14"></script>
 <script>
 initializeOutgoingDestinations();
 initializeSeason();
