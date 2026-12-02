@@ -102,7 +102,7 @@ function currentMarketClub(player) {
 }
 
 function currentMarketLeague(player, club) {
-  return club === player.club ? player.league : premierLeagueName;
+  return club === player.club ? player.league : europeanClubs.get(club)?.league ?? premierLeagueName;
 }
 
 function removeSignedShortlistTargets() {

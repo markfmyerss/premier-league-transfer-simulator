@@ -1,5 +1,6 @@
 const outgoingDeals = [];
 const outgoingForm = document.querySelector("#outgoing-form");
+const outgoingLeague = document.querySelector("#outgoing-league");
 const outgoingDestination = document.querySelector("#outgoing-destination");
 const outgoingConfirm = document.querySelector("#outgoing-confirm");
 let outgoingSelection;
@@ -58,6 +59,9 @@ async function renderOutgoing(kind, id) {
 
   const fee = kind === "sale" ? saleFeeInMillions(player) : 0;
   outgoingSelection = {player, kind, window, fee};
+  document.querySelector("#outgoing-league-field").hidden = kind !== "sale";
+  outgoingLeague.value = premierLeagueName;
+  updateOutgoingDestinations();
   outgoingConfirm.textContent = kind === "sale" ? "Confirm sale" : "Confirm loan";
   status.textContent = kind === "sale"
     ? (fee >= 1 ? budgetLabel(fee) : "£" + Math.round(fee * 1000) + "k") + " will be credited to your transfer budget immediately."
@@ -85,12 +89,13 @@ outgoingForm.addEventListener("submit", event => {
   if (!outgoingSelection) return;
   const {player,kind,window,fee} = outgoingSelection;
   const club = outgoingDestination.value;
-  if (!Object.hasOwn(leagueRosters,club) || club === "Manchester United"
+  const premierClub = Object.hasOwn(leagueRosters, club);
+  const overseasClub = kind === "sale" && europeanClubs.has(club);
+  if ((!premierClub && !overseasClub) || club === united
     || window !== activeTransferWindow() || !canDepart(player)) return;
   const clubId = "outgoing:" + club;
   if (!snapshot.clubs.some(entry => entry.id === clubId)) snapshot.clubs.push({id:clubId,name:club});
-  const roster = leagueRosters[club];
-  roster.push({id:player.id,name:player.name,position:player.position,impact:playerImpact(player, united),selectionProfile:cpuPlayerProfile(player, united)});
+  leagueRosters[club]?.push({id:player.id,name:player.name,position:player.position,impact:playerImpact(player, united),selectionProfile:cpuPlayerProfile(player, united)});
   player.currentClubId = clubId;
   outgoingDeals.push({player,kind,window,fee,club,year:seasonYear});
   outgoingSelection = null;
@@ -126,9 +131,20 @@ function returnWindowLoans(window) {
   renderMarket();
 }
 
-for (const club of Object.keys(leagueRosters).filter(name => name !== "Manchester United").sort()) {
-  const option = document.createElement("option");
-  option.value = club;
-  option.textContent = club;
-  outgoingDestination.append(option);
+function updateOutgoingDestinations() {
+  const sales = outgoingSelection?.kind === "sale";
+  const domestic = !sales || outgoingLeague.value === premierLeagueName;
+  const clubs = domestic ? Object.keys(leagueRosters).filter(club => club !== united)
+    : [...europeanClubs].filter(([, club]) => club.league === outgoingLeague.value).map(([name]) => name);
+  clubs.sort((a, b) => a.localeCompare(b, "en-GB"));
+  outgoingDestination.replaceChildren(selectOption("", "Select a club"), ...clubs.map(club => selectOption(club)));
+  outgoingDestination.value = "";
 }
+
+function initializeOutgoingDestinations() {
+  const leagues = [premierLeagueName, ...europeanScouting.map(entry => entry.league)];
+  outgoingLeague.replaceChildren(...leagues.map(league => selectOption(league)));
+  outgoingLeague.value = premierLeagueName;
+}
+
+outgoingLeague.addEventListener("change", updateOutgoingDestinations);
