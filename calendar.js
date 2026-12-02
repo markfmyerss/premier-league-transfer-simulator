@@ -100,10 +100,21 @@ function addReportToView(id, {date, label}) {
 
 const leagueGoalMean = seasonTable.reduce((sum, row) => sum + row[5], 0)
   / (seasonTable.reduce((sum, row) => sum + row[1], 0) || 1) || 1.4;
-const ratings = new Map(seasonTable.map(([club, played, , , , gf, ga]) => [
-  club, { attack:(gf + 8 * leagueGoalMean) / (played + 8),
-    defence:(ga + 8 * leagueGoalMean) / (played + 8) },
-]));
+// Treat early scoring records as noisy. The same bounded squad-strength prior applies to every club.
+const priorMatches = 20;
+const squadValues = seasonTable.map(([club]) => clubSpendingHistory[club].squadValueGbpMillions)
+  .sort((a, b) => a - b);
+const middle = Math.floor(squadValues.length / 2);
+const medianSquadValue = (squadValues[middle - 1] + squadValues[middle]) / 2;
+const ratings = new Map(seasonTable.map(([club, played, , , , gf, ga]) => {
+  const squadValue = clubSpendingHistory[club].squadValueGbpMillions;
+  const strength = Math.max(0.82, Math.min(1.18, (squadValue / medianSquadValue) ** 0.18));
+  const games = played + priorMatches;
+  return [club, {
+    attack:(gf + priorMatches * leagueGoalMean * strength) / games,
+    defence:(ga + priorMatches * leagueGoalMean / strength) / games,
+  }];
+}));
 
 function expectedGoals(home, away, homePlan, awayPlan) {
   const homeRating = ratings.get(home);
