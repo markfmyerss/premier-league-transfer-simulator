@@ -39,7 +39,7 @@ function calculatePlayerAge(birthDate, today) {
 
 function negotiationDate(window) {
   // The summer phase follows the final match, so use July for contract urgency.
-  return window === "summer" ? "2027-07-01" : iso(simulationDate);
+  return window === "summer" ? (seasonYear + 1) + "-07-01" : iso(simulationDate);
 }
 
 async function openNegotiation(id) {

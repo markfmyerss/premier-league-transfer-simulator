@@ -19,6 +19,10 @@ if (!Object.hasOwn(seasonOpening, "cpuRosters")) {
   seasonOpening.cpuRosters = !restoredSeason && current.asOf <= seasonOpening.startDate
     && current.matchCount <= seasonOpening.realResults.length ? current : null;
 }
+const seasonYear = seasonOpening.year ?? 2026;
+const januaryOpening = (seasonYear + 1) + "-01-01";
+const januaryClosing = (seasonYear + 1) + "-02-01";
+const nextSeasonButtons = document.querySelectorAll("[data-next-season]");
 const seasonPlayerValues = new Map(seasonOpening.playerValues);
 const seasonCpuProfiles = new Map(seasonOpening.cpuSelection?.players);
 const {table: seasonTable, fixtures: seasonFixtures, realResults: seasonRealResults} = seasonOpening;
@@ -98,15 +102,16 @@ function addReportToView(id, {date, label}) {
   if (recent.length > 12) recent.pop();
 }
 
-const leagueGoalMean = seasonTable.reduce((sum, row) => sum + row[5], 0)
-  / (seasonTable.reduce((sum, row) => sum + row[1], 0) || 1) || 1.4;
+const ratingTable = seasonOpening.ratingTable ?? seasonTable;
+const leagueGoalMean = ratingTable.reduce((sum, row) => sum + row[5], 0)
+  / (ratingTable.reduce((sum, row) => sum + row[1], 0) || 1) || 1.4;
 // Treat early scoring records as noisy. The same bounded squad-strength prior applies to every club.
 const priorMatches = 20;
 const squadValues = seasonTable.map(([club]) => clubSpendingHistory[club].squadValueGbpMillions)
   .sort((a, b) => a - b);
 const middle = Math.floor(squadValues.length / 2);
 const medianSquadValue = (squadValues[middle - 1] + squadValues[middle]) / 2;
-const ratings = new Map(seasonTable.map(([club, played, , , , gf, ga]) => {
+const ratings = new Map(ratingTable.map(([club, played, , , , gf, ga]) => {
   const squadValue = clubSpendingHistory[club].squadValueGbpMillions;
   const strength = Math.max(0.82, Math.min(1.18, (squadValue / medianSquadValue) ** 0.18));
   const games = played + priorMatches;
@@ -185,7 +190,7 @@ function goalEvent(team, lineup, minute) {
 const calendar = document.querySelector("#calendar");
 const title = document.querySelector("#month");
 const previousMonth = document.querySelector("#previous");
-const firstSeasonMonth = new Date("2026-08-01T00:00:00Z");
+const firstSeasonMonth = new Date(seasonYear + "-08-01T00:00:00Z");
 const live = document.querySelector("#match");
 const step = document.querySelector("#step");
 const iso = date => date.toISOString().slice(0, 10);
@@ -365,7 +370,7 @@ function renderCalendar() {
         day.dataset.result = result.outcome;
         day.append(score);
       }
-    } else if (key === "2027-01-01") {
+    } else if (key === januaryOpening) {
       const mark = document.createElement("strong");
       mark.textContent = "Window";
       mark.title = "January transfer window opens";
@@ -474,6 +479,7 @@ function advanceSeason() {
   if (iso(simulationDate) >= lastFixtureDate) {
     atEnd = true;
     returnJanuaryLoans();
+    if (seasonYear > 2026) returnWindowLoans("summer");
     budget = budgetPlan.summer;
     showDate();
     step.disabled = true;
@@ -485,7 +491,7 @@ function advanceSeason() {
   showDate();
   const date = iso(simulationDate);
   queueMatchday(date);
-  if (date === "2027-01-01") {
+  if (date === januaryOpening) {
     pause();
     return false;
   }
@@ -521,6 +527,7 @@ function updateTransfers() {
   const window = activeTransferWindow();
   const open = window !== null;
   document.querySelector("#window-link").hidden = !open;
+  for (const button of nextSeasonButtons) button.hidden = !atEnd || seasonYear !== 2026;
   document.querySelector("#window-status").textContent = open
     ? (window === "summer" ? "Summer" : "January") + " window open · " + budgetLabel(budget) + " available"
     : "Transfer window closed. January deals are available from 1 January to 1 February.";
@@ -597,14 +604,69 @@ for (const [id, view] of [["#matchday-view","matchdays"],["#grid-view","grid"]])
   });
 }
 window.addEventListener("hashchange", route);
+function generateNextFixtures(clubs, start) {
+  const rotation = clubs.slice();
+  for (let index = rotation.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [rotation[index], rotation[other]] = [rotation[other], rotation[index]];
+  }
+  const firstLeg = [];
+  const rounds = rotation.length - 1;
+  for (let round = 0; round < rounds; round++) {
+    firstLeg.push(Array.from({length:rotation.length / 2}, (_, index) => {
+      const pair = [rotation[index], rotation[rotation.length - 1 - index]];
+      return (index === 0 ? round % 2 : index % 2) ? pair.reverse() : pair;
+    }));
+    rotation.splice(1, 0, rotation.pop());
+  }
+  return [...firstLeg, ...firstLeg.map(round => round.map(([home, away]) => [away, home]))]
+    .flatMap((round, index) => {
+      const day = new Date(start);
+      day.setUTCDate(day.getUTCDate() + 7 * (index + Number(index >= 4) + Number(index >= 28)));
+      return round.map(([home, away]) => [iso(day), home, away]);
+    });
+}
+
+function finishSummerWindow() {
+  if (!atEnd || seasonYear !== 2026 ||
+      !window.confirm("Close the summer 2027 window and start 2027/28 with your current squad?")) return;
+  const startDate = "2027-08-14";
+  const clubs = [...standings.keys()];
+  const ratingTable = [...standings.values()].map(({club, played, wins, draws, losses, gf, ga, points}) =>
+    [club, played, wins, draws, losses, gf, ga, points]);
+  const table = clubs.map(club => [club, 0, 0, 0, 0, 0, 0, 0]);
+  const fixtures = generateNextFixtures(clubs, startDate + "T00:00:00Z");
+  const opening = {...seasonOpening, year:2027, startDate, fixtures, table, ratingTable, realResults:[], behind:false};
+  const clock = {date:startDate, atEnd:false, otherMatches:fixtures.filter(fixture =>
+    fixture[0] === startDate && !isUnitedFixture(fixture)), nextUnitedFixture:startDate};
+  const league = {standings:table.map(([club]) => [club, {club, played:0, wins:0, draws:0, losses:0, gf:0, ga:0, points:0}]),
+    results:[], reports:[]};
+  if (!storeSeason({opening, clock, league, budget:budgetPlan.january})) {
+    const error = document.querySelector("#season-transition-error");
+    error.textContent = seasonSaveError.textContent;
+    error.hidden = false;
+    return;
+  }
+  location.hash = "#calendar";
+  location.reload();
+}
+for (const button of nextSeasonButtons) button.addEventListener("click", finishSummerWindow);
+
 function initializeSeason() {
   mountClubBranding();
+  document.querySelector("#season-label").textContent = "Premier League · " + seasonYear + "/" + String(seasonYear + 1).slice(-2);
+  document.querySelector("#previous-season-summary").hidden = !seasonOpening.ratingTable;
+  if (seasonOpening.ratingTable) {
+    const previous = seasonOpening.ratingTable.find(([club]) => club === united);
+    document.querySelector("#previous-season-summary").textContent =
+      "2026/27 final record · " + previous[2] + " wins, " + previous[3] + " draws, " + previous[4] + " losses · " + previous[7] + " pts";
+  }
   document.querySelector("#real-report-options").replaceChildren(
     ...[...realReports].reverse().map(([id, report]) => reportOption(id, report.date, report.label))
   );
   const startingRank = renderStandings();
   const finals = seasonRealResults.length + " real results loaded";
-  document.querySelector("#start-snapshot").textContent = seasonOpening.behind
+  document.querySelector("#start-snapshot").textContent = seasonYear > 2026 ? "Generated 2027/28 fixtures · same 20 clubs" : seasonOpening.behind
     ? "Latest available start · " + finals + ". An earlier fixture still has no confirmed result."
     : "Live start · " + finals + (latestResultDate
       ? " through " + format({day:"numeric", month:"short"}).format(new Date(latestResultDate))

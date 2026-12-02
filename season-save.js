@@ -56,7 +56,7 @@ function readSeasonSave() {
 
 const restoredSeason = readSeasonSave();
 
-function storeSeason() {
+function storeSeason(rollover = {}) {
   if (blockedSeasonSave) return false;
   try {
     if (localStorage.getItem(seasonSaveKey) !== lastStoredSeason) {
@@ -66,15 +66,15 @@ function storeSeason() {
     }
     const save = JSON.stringify({
       version: seasonSaveVersion,
-      opening: seasonOpening,
-      clock: {
+      opening: rollover.opening ?? seasonOpening,
+      clock: rollover.clock ?? {
         date: iso(simulationDate), atEnd, matchStatus: live.textContent,
         otherMatches, nextUnitedFixture: nextUnitedFixture?.date,
         active,
       },
-      league: {standings: [...standings], results: [...results], reports: [...reports]},
+      league: rollover.league ?? {standings: [...standings], results: [...results], reports: [...reports]},
       transfers: {
-        budget, plan: budgetPlan, players: snapshot.players, clubs: snapshot.clubs, rosters: leagueRosters,
+        budget: rollover.budget ?? budget, plan: budgetPlan, players: snapshot.players, clubs: snapshot.clubs, rosters: leagueRosters,
         outgoing: outgoingDeals, signings: [...negotiatedSignings],
       },
       teamSheet: savedTeamSheet,
@@ -110,7 +110,7 @@ function restoreSeasonTransfers(save) {
   signed = negotiatedSignings.size > 0;
 }
 
-document.querySelector("#save-season").addEventListener("click", storeSeason);
+document.querySelector("#save-season").addEventListener("click", () => storeSeason());
 document.querySelector("#new-season").addEventListener("click", () => {
   if (!window.confirm("Start a new season from the latest real results? This replaces the season saved in this browser.")) return;
   try {

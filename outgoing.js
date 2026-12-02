@@ -9,7 +9,7 @@ let lastOutgoingWindow;
 function activeTransferWindow() {
   if (atEnd) return "summer";
   const today = iso(simulationDate);
-  return today >= "2027-01-01" && today <= "2027-02-01" ? "january" : null;
+  return today >= januaryOpening && today <= januaryClosing ? "january" : null;
 }
 
 function unitedPlayers() {
@@ -102,8 +102,12 @@ outgoingForm.addEventListener("submit", event => {
 });
 
 function returnJanuaryLoans() {
+  returnWindowLoans("january");
+}
+
+function returnWindowLoans(window) {
   for (const deal of outgoingDeals) {
-    if (deal.kind !== "loan" || deal.window !== "january" || deal.returned) continue;
+    if (deal.kind !== "loan" || deal.window !== window || deal.returned) continue;
     const roster = leagueRosters[deal.club];
     const index = roster.findIndex(player => player.id === deal.player.id);
     if (index >= 0) roster.splice(index,1);

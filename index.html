@@ -194,10 +194,11 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .transfer-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
 .transfer-shortcuts .button{display:grid;place-items:center;text-align:center;line-height:1.2;padding:clamp(.5rem,1.55vw,.75rem);min-height:2.75rem}
 @media(max-width:480px){.transfer-shortcuts{gap:.35rem}.transfer-shortcuts .button{font-size:.85rem}}
+.calendar-control [data-next-season]{justify-self:start}.season-transition:has(> button[hidden]){display:none}
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
-<header id="club-banner" class="club-banner"><div class="hero-inner club-hero"><div id="united-crest"></div><h1>Manchester United</h1><p class="hero-competition"><span id="league-crest"></span>Premier League · 2026/27</p></div></header>
+<header id="club-banner" class="club-banner"><div class="hero-inner club-hero"><div id="united-crest"></div><h1>Manchester United</h1><p class="hero-competition"><span id="league-crest"></span><span id="season-label">Premier League · 2026/27</span></p></div></header>
 <main>
 <section id="view-calendar" class="stack" aria-labelledby="calendar-title">
 <div class="panel calendar-control">
@@ -207,8 +208,9 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 </div>
 <p id="match" aria-live="polite"></p>
 <a class="button" id="window-link" href="#transfers" hidden>Open transfer window</a>
+<button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button>
 <details class="simulation-details"><summary>Simulation details</summary>
-<p id="calendar-budget"></p><p id="start-snapshot"></p><p id="league-ticker"></p>
+<p id="previous-season-summary" hidden></p><p id="calendar-budget"></p><p id="start-snapshot"></p><p id="league-ticker"></p>
 <p id="season-save-status" role="status">Season progress saves in this browser as you play.</p>
 <div class="season-save-actions"><button type="button" id="save-season">Save season</button><button type="button" id="new-season">New season</button></div>
 </details>
@@ -246,7 +248,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <p class="source">Your saved lineup, formation, and positional fit affect United’s scoring chances. Every club plays by the same rules and can use up to three substitutes. CPU selection uses recent minutes and starts from <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a> and starting formations from <a href="https://www.espn.com/soccer/scoreboard/_/league/eng.1">ESPN match reports</a>.</p>
 </section>
 <section id="view-transfers" class="panel stack" aria-labelledby="transfers-title" hidden>
-<h2 id="transfers-title">Transfers</h2><nav class="transfer-shortcuts" aria-label="Transfer shortcuts"><a class="button" href="#squad">Manage United squad</a><a class="button" href="#budgets">Budgets</a><a class="button" href="#shortlist">My shortlist</a></nav><p id="window-status"></p><ul id="outgoing-log" aria-label="Completed outgoing deals"></ul><ul id="incoming-log" aria-label="Completed signings"></ul>
+<h2 id="transfers-title">Transfers</h2><nav class="transfer-shortcuts" aria-label="Transfer shortcuts"><a class="button" href="#squad">Manage United squad</a><a class="button" href="#budgets">Budgets</a><a class="button" href="#shortlist">My shortlist</a></nav><p id="window-status"></p><div class="season-transition"><button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button><p id="season-transition-error" class="source" role="status" hidden></p></div><ul id="outgoing-log" aria-label="Completed outgoing deals"></ul><ul id="incoming-log" aria-label="Completed signings"></ul>
 <div class="controls market-controls">
 <label>Search players <input id="market-query" type="search" autocomplete="off" placeholder="Name or club"></label>
 <label>League <select id="market-league"><option value="">All leagues</option></select></label>
@@ -263,8 +265,8 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <h2 id="budgets-title">Transfer budgets</h2>
 <div class="budget-heading"><h3>Manchester United</h3><p class="source" id="active-budget-plan"></p></div>
 <div class="budget-overview" aria-label="Manchester United starting budgets">
-<article><h4>January 2027</h4><strong id="united-january-budget"></strong></article>
-<article><h4>Summer 2027</h4><strong id="united-summer-budget"></strong></article>
+<article><h4>January</h4><strong id="united-january-budget"></strong></article>
+<article><h4>Summer</h4><strong id="united-summer-budget"></strong></article>
 </div>
 <form id="budget-form" class="stack">
 <label>Manchester United budget mode <select id="budget-mode"><option value="realistic">Realistic</option><option value="custom">Custom</option></select></label>
@@ -351,14 +353,14 @@ const europeanScouting = [];
 <script src="scouting/contracts.js?v=1"></script>
 <script src="market-values.js?v=7"></script>
 <script src="budget-history.js?v=3"></script>
-<script src="season-save.js?v=1"></script>
+<script src="season-save.js?v=2"></script>
 <script src="budgets.js?v=6"></script>
-<script src="outgoing.js?v=5"></script>
+<script src="outgoing.js?v=6"></script>
 <script src="team-sheet.js?v=8"></script>
 <script src="club-branding.js?v=6"></script>
 <script src="simulation-values.js?v=2"></script>
 <script src="cpu-selection-data.js?v=1"></script>
-<script src="calendar.js?v=28"></script>
+<script src="calendar.js?v=29"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
 <script src="scouting/la-liga.js?v=1"></script>
@@ -369,7 +371,7 @@ const europeanScouting = [];
 <script src="scouting/primary-positions.js?v=1"></script>
 <script src="transfer-market.js?v=20"></script>
 <script src="negotiation-model.js?v=1"></script>
-<script src="negotiations.js?v=7"></script>
+<script src="negotiations.js?v=8"></script>
 <script>
 initializeSeason();
 renderMarket();
