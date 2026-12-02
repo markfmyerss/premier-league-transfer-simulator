@@ -87,7 +87,7 @@ function marketCard(player) {
     ? [overseas.abbreviation, overseas.color, overseas.accent]
     : clubBranding[displayedClub];
   const [,clubColor,clubAccent] = palette ?? ["","#263956","#FFFFFF"];
-  const kit = homeKitThemes[displayedClub];
+  const kit = homeKitThemes[displayedClub] ?? overseasHomeKitThemes[displayedClub];
   if (displayedClub === "Liverpool") card.dataset.crestOutline = "light";
   const background = kit?.base ?? clubColor;
   card.style.setProperty("--card-club-bg",background);
