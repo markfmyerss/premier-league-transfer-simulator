@@ -66,13 +66,18 @@ async function renderOutgoing(kind, id) {
 }
 
 function renderOutgoingLog() {
-  document.querySelector("#outgoing-log").replaceChildren(...outgoingDeals.map(deal => {
+  const sales = [];
+  const loans = [];
+  for (const deal of outgoingDeals.slice().sort((a, b) => b.fee - a.fee)) {
     const item = document.createElement("li");
-    const kind = deal.kind === "sale" ? "Sold · +" + budgetLabel(deal.fee)
-      : deal.returned ? "Loan ended · Returned to United" : "Loaned · No fee";
-    item.textContent = deal.player.name + " · " + deal.club + " · " + kind;
-    return item;
-  }));
+    const sale = deal.kind === "sale";
+    const result = sale ? "+" + budgetLabel(deal.fee)
+      : deal.returned ? "Returned to United" : "No fee";
+    item.textContent = deal.player.name + " · " + deal.club + " · " + result;
+    (sale ? sales : loans).push(item);
+  }
+  document.querySelector("#outgoing-log").replaceChildren(...sales);
+  document.querySelector("#loan-log").replaceChildren(...loans);
 }
 
 outgoingForm.addEventListener("submit", event => {

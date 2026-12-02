@@ -206,6 +206,16 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .market-filter-options button:first-child{position:sticky;top:0;z-index:1;border-bottom-color:var(--line);border-radius:0 0 .3rem .3rem}
 .market-filter-options button:hover,.market-filter-options button[aria-pressed="true"]{background:#28415f}
 .budget-finish{display:block;font-weight:400}
+.transfer-log{border:1px solid var(--line);border-radius:.5rem;font-size:.875rem}
+.transfer-log:not(:has(li)),.transfer-log-sections ul:empty,.transfer-log-sections ul:not(:empty) + .transfer-log-empty{display:none}
+.transfer-log-empty{margin-top:.3rem;color:var(--muted)}
+.transfer-log summary{padding:.5rem .7rem;cursor:pointer;color:var(--muted)}
+.transfer-log summary:hover{color:var(--text)}
+.transfer-log[open] summary{border-bottom:1px solid var(--line)}
+.transfer-log-sections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem 1.1rem;padding:.65rem .75rem}
+.transfer-log-sections h3{font:600 .875rem/1.3 var(--font-ui)}
+@media(max-width:640px){.transfer-log-sections{grid-template-columns:1fr}}
+.transfer-log-sections ul{margin:.3rem 0 0;padding-left:1rem}
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
@@ -259,7 +269,14 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <p class="source">Your saved lineup, formation, and positional fit affect United’s scoring chances. Every club plays by the same rules and can use up to three substitutes. CPU selection uses recent minutes and starts from <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a> and starting formations from <a href="https://www.espn.com/soccer/scoreboard/_/league/eng.1">ESPN match reports</a>.</p>
 </section>
 <section id="view-transfers" class="panel stack" aria-labelledby="transfers-title" hidden>
-<h2 id="transfers-title">Transfers</h2><nav class="transfer-shortcuts" aria-label="Transfer shortcuts"><a class="button" href="#squad">Manage United squad</a><a class="button" href="#budgets">Budgets</a><a class="button" href="#shortlist">My shortlist</a></nav><p id="window-status"></p><div class="season-transition"><button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button><p id="season-transition-error" class="source" role="status" hidden></p></div><ul id="outgoing-log" aria-label="Completed outgoing deals"></ul><ul id="incoming-log" aria-label="Completed signings"></ul>
+<h2 id="transfers-title">Transfers</h2><nav class="transfer-shortcuts" aria-label="Transfer shortcuts"><a class="button" href="#squad">Manage United squad</a><a class="button" href="#budgets">Budgets</a><a class="button" href="#shortlist">My shortlist</a></nav><p id="window-status"></p><div class="season-transition"><button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button><p id="season-transition-error" class="source" role="status" hidden></p></div><details class="transfer-log">
+<summary>Completed deals</summary>
+<div class="transfer-log-sections">
+<section><h3>Sales</h3><ul id="outgoing-log" aria-label="Completed sales"></ul><p class="transfer-log-empty">No sales yet</p></section>
+<section><h3>Loans</h3><ul id="loan-log" aria-label="Completed loans"></ul><p class="transfer-log-empty">No loans yet</p></section>
+<section><h3>Purchases</h3><ul id="incoming-log" aria-label="Completed purchases"></ul><p class="transfer-log-empty">No purchases yet</p></section>
+</div>
+</details>
 <div class="controls market-controls">
 <label>Search players <input id="market-query" type="search" autocomplete="off" placeholder="Name or club"></label>
 <div class="market-filter-control"><span id="market-league-label">League</span>
@@ -379,7 +396,7 @@ const europeanScouting = [];
 <script src="budget-history.js?v=3"></script>
 <script src="season-save.js?v=3"></script>
 <script src="budgets.js?v=7"></script>
-<script src="outgoing.js?v=8"></script>
+<script src="outgoing.js?v=9"></script>
 <script src="team-sheet.js?v=8"></script>
 <script src="club-branding.js?v=6"></script>
 <script src="simulation-values.js?v=2"></script>
@@ -395,7 +412,7 @@ const europeanScouting = [];
 <script src="scouting/primary-positions.js?v=1"></script>
 <script src="transfer-market.js?v=24"></script>
 <script src="negotiation-model.js?v=1"></script>
-<script src="negotiations.js?v=9"></script>
+<script src="negotiations.js?v=10"></script>
 <script>
 initializeSeason();
 removeSignedShortlistTargets();

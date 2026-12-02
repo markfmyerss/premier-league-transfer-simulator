@@ -146,7 +146,7 @@ offer.addEventListener("submit", event => {
 });
 
 function renderIncomingLog() {
-  negotiationLog.replaceChildren(...[...negotiatedSignings.values()].map(({player, fee}) => {
+  negotiationLog.replaceChildren(...[...negotiatedSignings.values()].sort((a, b) => b.fee - a.fee).map(({player, fee}) => {
     const item = document.createElement("li");
     item.textContent = player.name + " · Signed from " + player.club + " · " + feeLabel(fee);
     return item;
