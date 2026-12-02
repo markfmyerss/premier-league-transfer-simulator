@@ -3,11 +3,13 @@ const formations = {
   "4-3-3": { lines:[["LW","ST","RW"],["CM","DM","CM"],["LB","CB","CB","RB"],["GK"]], attack:1.06, defence:1.04 },
   "4-4-2": { lines:[["ST","ST"],["LW","CM","CM","RW"],["LB","CB","CB","RB"],["GK"]], attack:1.04, defence:1.02 },
   "3-4-2-1": { lines:[["ST"],["AM","AM"],["LWB","CM","CM","RWB"],["CB","CB","CB"],["GK"]], attack:1.03, defence:0.99 },
+  "4-3-2-1": { lines:[["ST"],["AM","AM"],["CM","DM","CM"],["LB","CB","CB","RB"],["GK"]], attack:1.01, defence:1 },
+  "5-4-1": { lines:[["ST"],["LM","CM","CM","RM"],["LWB","CB","CB","CB","RWB"],["GK"]], attack:0.91, defence:0.9 },
   "5-3-2": { lines:[["ST","ST"],["CM","DM","CM"],["LWB","CB","CB","CB","RWB"],["GK"]], attack:0.94, defence:0.91 },
 };
 const slotPosition = {
   GK:"GK", LB:"DEF", CB:"DEF", RB:"DEF", LWB:"DEF", RWB:"DEF",
-  DM:"MID", CM:"MID", AM:"MID", LW:"FWD", RW:"FWD", ST:"FWD",
+  DM:"MID", CM:"MID", AM:"MID", LM:"MID", RM:"MID", LW:"FWD", RW:"FWD", ST:"FWD",
 };
 const defaultOrder = [
   "benjamin-sesko","matheus-cunha","bryan-mbeumo","bruno-fernandes","carlos-baleba","kobbie-mainoo",
@@ -127,7 +129,7 @@ function teamPlayerButton(index, player, role) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = role ? "pitch-player" : "sheet-player";
-  const natural = !role || player?.position === slotPosition[role];
+  const natural = !role || playerFitsRole(player, united, role);
   if (player && !natural) button.classList.add("out-of-role");
   button.dataset.sheetSlot = index;
   if (role) button.dataset.role = role;
@@ -193,7 +195,7 @@ function renderTeamSheet() {
   name.textContent = player.name;
   details.replaceChildren(name, document.createTextNode(
     (positions[player.position] ?? "Position unavailable") + " · " + pool
-    + (role && player.position !== slotPosition[role] ? " · Out of position at " + role : "")
+    + (role && !playerFitsRole(player, united, role) ? " · Out of position at " + role : "")
   ));
   if (activeTransferWindow()) {
     for (const [kind,label] of [["sale","Sell player"],["loan","Loan out"]]) {
@@ -214,10 +216,22 @@ function playerImpact(player, club) {
   return value ? Math.min(1.13, 0.88 + 0.07 * Math.log2(1 + value / 1e7)) : 0.94;
 }
 
-function evaluateLineup(club, formation, lineup, bench) {
+function cpuPlayerProfile(player, club) {
+  return player.selectionProfile ?? lookupPlayerMarketData({name:player.name, club}, seasonCpuProfiles);
+}
+
+function eligiblePosition(player, group, profile) {
+  return Boolean(player && (player.position === group || (group !== "GK" && profile?.[1].includes(group))));
+}
+
+function playerFitsRole(player, club, role) {
+  return player ? eligiblePosition(player, slotPosition[role], cpuPlayerProfile(player, club)) : false;
+}
+
+function evaluateLineup(club, formation, lineup, bench, fits = (player, role) => playerFitsRole(player, club, role)) {
   const shape = formations[formation];
   const roles = shape.lines.flat();
-  const mismatches = roles.filter((role, index) => lineup[index]?.position !== slotPosition[role]).length;
+  const mismatches = roles.filter((role, index) => !fits(lineup[index], role)).length;
   const keeper = lineup[roles.indexOf("GK")];
   const strength = roles.reduce((sum, _, index) => sum + playerImpact(lineup[index], club), 0) / roles.length;
   return {lineup, bench, formation, roles, mismatches,
@@ -225,15 +239,49 @@ function evaluateLineup(club, formation, lineup, bench) {
     defence:shape.defence / strength * (1 + 0.025 * mismatches + (keeper?.position === "GK" ? 0 : 0.18))};
 }
 
+function pickCpuLineup(squad, roles, fits) {
+  const lineup = Array(roles.length).fill(null);
+  const available = new Set(squad);
+  // Fill scarce roles first so a regular who covers two positions is available where needed most.
+  const slots = roles.map((role, index) => ({
+    index, role, candidates: squad.filter(player => fits(player, role)).length,
+  })).sort((a, b) => a.candidates - b.candidates);
+  for (const {index, role} of slots) {
+    const player = squad.find(candidate => available.has(candidate) && fits(candidate, role));
+    if (player) {
+      lineup[index] = player;
+      available.delete(player);
+    }
+  }
+  for (const {index} of slots) {
+    if (lineup[index]) continue;
+    const fill = available.values().next().value;
+    if (!fill) break;
+    lineup[index] = fill;
+    available.delete(fill);
+  }
+  return {lineup, bench:[...available].slice(0, firstReserve - firstBench)};
+}
+
 function cpuMatchPlan(club) {
-  const squad = leagueRosters[club].map(player => ({player, strength: playerImpact(player, club)}))
-    .sort((a, b) => b.strength - a.strength).map(entry => entry.player);
+  const profiles = new Map(leagueRosters[club].map(player => [player, cpuPlayerProfile(player, club)]));
+  const squad = [...profiles].map(([player, profile]) => ({
+    player,
+    // Recent starts and minutes do most of the selection. Valuation still separates similar regulars.
+    priority: 0.75 * (profile?.[0] ?? 0.2) + 0.25 * ((playerImpact(player, club) - 0.88) / 0.25),
+  })).sort((a, b) => b.priority - a.priority).map(entry => entry.player);
+  const fits = (player, role) => eligiblePosition(player, slotPosition[role], profiles.get(player));
+  const habits = seasonOpening.cpuSelection?.clubs[valuationClub(club)] ?? {};
   const plans = Object.entries(formations).map(([formation, shape]) => {
-    const lineup = lineupForRoles(squad, shape.lines.flat());
-    const bench = squad.filter(player => !lineup.includes(player)).slice(0, firstReserve - firstBench);
-    return evaluateLineup(club, formation, lineup, bench);
+    const {lineup, bench} = pickCpuLineup(squad, shape.lines.flat(), fits);
+    return evaluateLineup(club, formation, lineup, bench, fits);
   });
-  return plans.sort((a, b) => a.mismatches - b.mismatches || b.attack / b.defence - a.attack / a.defence)[0];
+  const fewestMismatches = Math.min(...plans.map(plan => plan.mismatches));
+  const fittingPlans = plans.filter(plan => plan.mismatches <= fewestMismatches + 1);
+  return fittingPlans.sort((a, b) =>
+    (habits[b.formation] ?? 0) - (habits[a.formation] ?? 0)
+    || a.mismatches - b.mismatches || b.attack / b.defence - a.attack / a.defence
+  )[0];
 }
 
 function unitedMatchPlan() {
@@ -252,7 +300,7 @@ function makeMatchSubstitutions(side, minute) {
   for (const substitute of side.bench) {
     if (side.subs.length === 3) break;
     const target = eligible.find(({index}) => !usedPositions.has(index)
-      && slotPosition[side.roles[index]] === substitute.position);
+      && playerFitsRole(substitute, side.club, side.roles[index]));
     if (!target) continue;
     usedPositions.add(target.index);
     side.onPitch[target.index] = substitute;

@@ -122,7 +122,7 @@ offer.addEventListener("submit", event => {
   budget = (Math.round(budget * 1e6) - amount) / 1e6;
   snapshot.players.push({
     id:"market-signing-" + player.marketId,name:player.name,position:player.position,
-    currentClubId:"manchester-united",impact:playerImpact(player, player.club),registration:{category:"pending",homegrown:null},
+    currentClubId:"manchester-united",impact:playerImpact(player, player.club),selectionProfile:cpuPlayerProfile(player, player.club),registration:{category:"pending",homegrown:null},
   });
   negotiatedSignings.set(player.marketId, {player,fee:amount});
   storeSeason();

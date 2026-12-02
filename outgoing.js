@@ -85,7 +85,7 @@ outgoingForm.addEventListener("submit", event => {
   const clubId = "outgoing:" + club;
   if (!snapshot.clubs.some(entry => entry.id === clubId)) snapshot.clubs.push({id:clubId,name:club});
   const roster = leagueRosters[club];
-  roster.push({id:player.id,name:player.name,position:player.position,impact:playerImpact(player, united)});
+  roster.push({id:player.id,name:player.name,position:player.position,impact:playerImpact(player, united),selectionProfile:cpuPlayerProfile(player, united)});
   player.currentClubId = clubId;
   outgoingDeals.push({player,kind,window,fee,club});
   outgoingSelection = null;

@@ -10,7 +10,12 @@ const seasonOpening = {
   playerValues: simulationPlayerValues,
   ...restoredSeason?.opening,
 };
+if (!Object.hasOwn(seasonOpening, "cpuSelection")) {
+  seasonOpening.cpuSelection = cpuSelectionSnapshot.asOf <= seasonOpening.startDate
+    && cpuSelectionSnapshot.matchCount <= seasonOpening.realResults.length ? cpuSelectionSnapshot : null;
+}
 const seasonPlayerValues = new Map(seasonOpening.playerValues);
+const seasonCpuProfiles = new Map(seasonOpening.cpuSelection?.players);
 const {table: seasonTable, fixtures: seasonFixtures, realResults: seasonRealResults} = seasonOpening;
 const isUnitedFixture = ([, home, away]) => home === united || away === united;
 const unitedFixture = ([date, home, away]) => ({date, opponent:home === united ? away : home, home:home === united});
