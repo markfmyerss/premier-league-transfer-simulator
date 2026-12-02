@@ -195,6 +195,16 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .transfer-shortcuts .button{display:grid;place-items:center;text-align:center;line-height:1.2;padding:clamp(.5rem,1.55vw,.75rem);min-height:2.75rem}
 @media(max-width:480px){.transfer-shortcuts{gap:.35rem}.transfer-shortcuts .button{font-size:.85rem}}
 .calendar-control [data-next-season]{justify-self:start}.season-transition:has(> button[hidden]){display:none}
+.market-club-control{min-width:0}
+.market-club-menu{position:relative;margin-top:.4rem}
+.market-club-menu summary{min-height:2.85rem;display:flex;align-items:center;justify-content:space-between;gap:.35rem;padding:.55rem .65rem;background:#20232b;border:1px solid var(--line);border-radius:.45rem;cursor:pointer;list-style:none}
+.market-club-menu summary::-webkit-details-marker{display:none}
+.market-club-menu summary::after{content:"";flex:none;width:.45rem;height:.45rem;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-.12rem)}
+.market-club-menu summary span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.market-club-options{position:absolute;inset-inline:0;top:calc(100% + .25rem);z-index:8;max-height:min(17rem,40vh);overflow:auto;overscroll-behavior:contain;padding:0 .24rem .24rem;background:#182539;border:1px solid var(--line);border-radius:.48rem;box-shadow:0 .6rem 1.1rem #0007}
+.market-club-options button{display:block;width:100%;padding:.46rem .55rem;text-align:left;background:#182539;border:1px solid transparent;border-radius:.3rem;color:var(--text);font-size:.88rem}
+.market-club-options button:first-child{position:sticky;top:0;z-index:1;border-bottom-color:var(--line);border-radius:0 0 .3rem .3rem}
+.market-club-options button:hover,.market-club-options button[aria-pressed="true"]{background:#28415f}
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
@@ -252,7 +262,11 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <div class="controls market-controls">
 <label>Search players <input id="market-query" type="search" autocomplete="off" placeholder="Name or club"></label>
 <label>League <select id="market-league"><option value="">All leagues</option></select></label>
-<label>Club <select id="market-club"><option value="">All clubs</option></select></label>
+<div class="market-club-control"><span id="market-club-label">Club</span>
+<select id="market-club" hidden><option value="">All clubs</option></select>
+<details id="market-club-menu" class="market-club-menu">
+<summary aria-labelledby="market-club-label market-club-current"><span id="market-club-current">All clubs</span></summary>
+<div id="market-club-options" class="market-club-options"></div></details></div>
 <label>Position <select id="market-position"><option value="">All positions</option><option value="GK">Goalkeeper</option><option value="DEF">Defender</option><option value="MID">Midfielder</option><option value="FWD">Forward</option></select></label>
 </div>
 <p class="source">Premier League U21s without a league appearance through matchweek <span id="market-appearance-week">12</span> are excluded where records could be matched. <a href="https://statcaddie.co.uk/leagues/premier-league/players">League appearances</a></p><p id="valuation-status" class="source" role="status" hidden></p><p id="market-count" role="status"></p>
@@ -369,7 +383,7 @@ const europeanScouting = [];
 <script src="scouting/ligue-1.js?v=1"></script>
 <script src="scouting/home-kit-themes.js?v=1"></script>
 <script src="scouting/primary-positions.js?v=1"></script>
-<script src="transfer-market.js?v=20"></script>
+<script src="transfer-market.js?v=21"></script>
 <script src="negotiation-model.js?v=1"></script>
 <script src="negotiations.js?v=8"></script>
 <script>

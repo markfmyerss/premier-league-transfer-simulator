@@ -39,6 +39,9 @@ const marketPlayers = [...premierMarketPlayers, ...overseasMarketPlayers]
   .sort((a, b) => a.name.localeCompare(b.name));
 const marketQuery = document.querySelector("#market-query");
 const marketClub = document.querySelector("#market-club");
+const clubMenu = document.querySelector("#market-club-menu");
+const clubOptions = document.querySelector("#market-club-options");
+const currentClubLabel = document.querySelector("#market-club-current");
 const marketLeague = document.querySelector("#market-league");
 const marketPosition = document.querySelector("#market-position");
 const marketPrevious = document.querySelector("#market-prev");
@@ -172,7 +175,41 @@ function renderMarketClubFilter() {
     .map(([club]) => club).sort((a, b) => a.localeCompare(b));
   marketClub.replaceChildren(selectOption("", "All clubs"), ...clubs.map(club => selectOption(club)));
   marketClub.value = clubs.includes(selected) ? selected : "";
+  clubOptions.replaceChildren(...["", ...clubs].map(club => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.dataset.club = club;
+    option.textContent = club || "All clubs";
+    option.addEventListener("click", () => {
+      marketClub.value = club;
+      updateClubMenuSelection();
+      clubMenu.open = false;
+      clubMenu.querySelector("summary").focus();
+      marketPage = 0;
+      renderMarket();
+    });
+    return option;
+  }));
+  updateClubMenuSelection();
 }
+function updateClubMenuSelection() {
+  currentClubLabel.textContent = marketClub.value || "All clubs";
+  for (const option of clubOptions.children) {
+    option.setAttribute("aria-pressed", String(option.dataset.club === marketClub.value));
+  }
+}
+clubMenu.addEventListener("toggle", () => {
+  if (clubMenu.open) clubOptions.scrollTop = 0;
+});
+clubMenu.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !clubMenu.open) return;
+  event.preventDefault();
+  clubMenu.open = false;
+  clubMenu.querySelector("summary").focus();
+});
+window.addEventListener("click", event => {
+  if (clubMenu.open && !clubMenu.contains(event.target)) clubMenu.open = false;
+});
 renderMarketClubFilter();
 
 function renderMarket() {
