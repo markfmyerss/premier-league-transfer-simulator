@@ -1,0 +1,57 @@
+:root {
+  color-scheme: dark;
+  font: 100%/1.45 "IBM Plex Sans", system-ui, sans-serif;
+  background: #101216;
+  color: #f4f5f9;
+}
+* {box-sizing:border-box}
+body {margin:0}
+[hidden] {display:none!important}
+.site-width {width:min(76rem,100%);margin-inline:auto;padding-inline:clamp(1rem,4vw,2.5rem)}
+.site-header {border-bottom:1px solid #30343f}
+.brand {display:flex;align-items:center;min-height:3.75rem;font-weight:650}
+.choose-club {padding-block:clamp(1.8rem,5vw,3.75rem) 3rem}
+.selection-heading {display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.45rem}
+.competition {margin:0 0 .3rem;font-size:.9rem;font-weight:600;color:#d6dae5}
+.competition span {margin-left:.65rem;color:#adb6c7}
+h1 {margin:0;font:700 clamp(2.4rem,6vw,4.15rem)/1 "IBM Plex Sans Condensed",system-ui,sans-serif;letter-spacing:-.025em}
+.intro {margin:.75rem 0 0;color:#c0c8d9}
+.resume-career {
+  position:relative;display:grid;gap:.05rem;min-width:min(16rem,100%);padding:.65rem 2.55rem .65rem .85rem;
+  border:1px solid #45536b;border-radius:.65rem;background:#1a2232;color:#f4f5f9;text-decoration:none;
+}
+.resume-career:hover {background:#252e42}
+.resume-career > span:first-child {font-size:.8rem;color:#c0c8d9}
+.resume-career .arrow {position:absolute;right:.85rem;top:50%;transform:translateY(-50%)}
+.feedback {margin:.5rem 0;color:#dbe3f5}
+.feedback:empty {display:none}
+.club-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15.75rem,100%),1fr));gap:.75rem}
+.club-choice {
+  position:relative;isolation:isolate;display:grid;grid-template-columns:2.75rem minmax(0,1fr) 1rem;align-items:center;
+  gap:.75rem;min-height:5.85rem;padding:.8rem;border:1px solid var(--card-kit-trim);border-radius:.75rem;
+  background:var(--card-kit-base);color:var(--card-kit-ink);font:inherit;text-align:left;cursor:pointer;
+  transition:transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+.club-choice::before {
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:var(--card-kit-pattern,none);opacity:var(--card-kit-opacity,.4);
+  mask-image:linear-gradient(90deg,transparent 32%,#000 100%);
+}
+.club-choice strong {font:700 1.2rem/1.1 "IBM Plex Sans Condensed",system-ui,sans-serif}
+.club-choice .crest-box {display:grid;place-items:center;width:2.75rem;height:2.75rem}
+.club-choice .crest-box img {display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px #0007)}
+.club-choice[data-crest-outline="light"] .crest-box img {filter:drop-shadow(0 0 1px white) drop-shadow(0 0 1px white)}
+.club-tile {
+  display:grid;place-items:center;width:100%;height:100%;border:1px solid var(--tile-accent);
+  border-radius:.4rem;background:var(--tile-bg);color:var(--tile-ink);font-size:.74rem;font-weight:700;
+}
+.club-choice:hover,.club-choice:focus-visible {transform:translateY(-2px);filter:brightness(1.09);box-shadow:0 6px 16px #0005}
+.club-choice:focus-visible,.resume-career:focus-visible {outline:2px solid white;outline-offset:3px}
+.club-choice[data-selected] {view-transition-name:club-handoff;outline:2px solid white;outline-offset:2px}
+.club-grid[aria-busy="true"] .club-choice:not([data-selected]) {opacity:.48}
+@view-transition {navigation:auto}
+::view-transition-group(club-handoff) {animation-duration:360ms}
+@media (prefers-reduced-motion:reduce) {
+  .club-choice {transition:none}
+  ::view-transition-group(*) {animation-duration:0s}
+}

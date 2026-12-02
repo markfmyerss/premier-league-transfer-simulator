@@ -97,22 +97,26 @@ function clubCrest(club, size = "crest-standard") {
   return crestImage(clubCrestUrls[club],clubTile(club),size);
 }
 
+function applyHomeKit(element, club, prefix) {
+  const [, primary, accent] = clubBranding[club];
+  const kit = homeKitThemes[club];
+  const background = kit?.base ?? primary;
+  element.style.setProperty(prefix + "-base", background);
+  element.style.setProperty(prefix + "-ink", club === "Arsenal" ? "#fff" : clubTileInk(background));
+  element.style.setProperty(prefix + "-trim", kit?.trim ?? accent);
+  if (kit) {
+    element.style.setProperty(prefix + "-pattern", kit.motif);
+    element.style.setProperty(prefix + "-opacity", kit.opacity);
+  }
+}
+
 function mountClubBranding() {
   const club = managedClub;
   document.title = club + " · Transfer Simulator";
   document.querySelector("#managed-club-name").textContent = club;
   const banner = document.querySelector("#club-banner");
-  const [, primary, accent] = clubBranding[club];
-  const kit = homeKitThemes[club];
-  const background = kit?.base ?? primary;
-  banner.style.setProperty("--hero-kit-base", background);
-  banner.style.setProperty("--hero-kit-ink", clubTileInk(background));
-  banner.style.setProperty("--hero-kit-trim", kit?.trim ?? accent);
-  document.querySelector("#view-team-sheet").style.setProperty("--kit-light", kit?.trim ?? accent);
-  if (kit) {
-    banner.style.setProperty("--hero-kit-pattern", kit.motif);
-    banner.style.setProperty("--hero-kit-opacity", kit.opacity);
-  }
+  applyHomeKit(banner, club, "--hero-kit");
+  document.querySelector("#view-team-sheet").style.setProperty("--kit-light", homeKitThemes[club]?.trim ?? clubBranding[club][2]);
   document.querySelector("#united-crest").replaceChildren(clubCrest(club, "crest-large"));
   const fallback = document.createElement("span");
   fallback.className = "competition-tag";
