@@ -96,6 +96,8 @@ outgoingForm.addEventListener("submit", event => {
     ? "Sale complete. " + budgetLabel(fee) + " added. Remaining budget: " + budgetLabel(budget) + "."
     : "Loan complete. Remaining budget: " + budgetLabel(budget) + ".";
   renderOutgoingLog();
+  renderMarket();
+  renderShortlist();
   renderBudgetSettings();
   render();
   showDate();
@@ -116,6 +118,7 @@ function returnWindowLoans(window) {
   }
   render();
   renderOutgoingLog();
+  renderMarket();
 }
 
 for (const club of Object.keys(leagueRosters).filter(name => name !== "Manchester United").sort()) {
