@@ -151,8 +151,6 @@ function renderTeamSheet() {
   const roster = reconcileTeamOrder();
   updateSaveButton(roster);
   if (selectedSlot !== null && !teamOrder[selectedSlot]) selectedSlot = null;
-  const crest = document.querySelector("#sheet-crest");
-  if (!crest.firstChild) crest.append(clubCrest("Manchester United", "crest-large"));
   document.querySelector("#sheet-formation").textContent = chosenFormation;
   const field = document.createElement("div");
   field.className = "sheet-field";
@@ -182,30 +180,18 @@ function renderTeamSheet() {
   }
   const player = roster.get(teamOrder[selectedSlot]);
   const details = document.querySelector("#sheet-player");
-  const actions = document.querySelector("#sheet-actions");
-  actions.replaceChildren();
-  if (!player) {
-    details.textContent = "Select a player to see their position and available actions.";
-    return;
-  }
+  details.hidden = !player;
+  if (!player) return;
   const role = shape.lines.flat()[selectedSlot];
   const pool = selectedSlot < firstBench ? "Starting XI" : selectedSlot < firstReserve ? "Bench" : "Reserves";
   const name = document.createElement("strong");
   name.className = "sheet-player-name";
   name.textContent = player.name;
   details.replaceChildren(name, document.createTextNode(
-    (positions[player.position] ?? "Position unavailable") + " · " + pool
+    " · " + (positions[player.position] ?? "Position unavailable") + " · " + pool
     + (role && !playerFitsRole(player, united, role) ? " · Out of position at " + role : "")
   ));
-  if (activeTransferWindow()) {
-    for (const [kind,label] of [["sale","Sell player"],["loan","Loan out"]]) {
-      const link = document.createElement("a");
-      link.className = "button";
-      link.href = "#outgoing/" + kind + "/" + encodeURIComponent(player.id);
-      link.textContent = label;
-      actions.append(link);
-    }
-  }
+
 }
 
 function playerImpact(player, club) {

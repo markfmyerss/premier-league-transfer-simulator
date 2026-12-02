@@ -28,6 +28,44 @@ function updateOutgoingWindow(window) {
   render();
 }
 
+function renderSquadMoves() {
+  const window = activeTransferWindow();
+  document.querySelector("#squad-moves-status").textContent = window
+    ? "Choose any eligible player to sell or loan."
+    : "Sales and loans open during transfer windows.";
+  const roster = unitedPlayers().slice().sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
+  document.querySelector("#squad-moves-list").replaceChildren(...roster.map(player => {
+    const row = document.createElement("div");
+    row.className = "squad-move";
+    const identity = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = player.name;
+    const position = document.createElement("p");
+    position.className = "source";
+    position.textContent = positions[player.position] ?? "Position unavailable";
+    identity.append(name, position);
+    row.append(identity);
+    if (!window) return row;
+    const actions = document.createElement("div");
+    actions.className = "squad-move-actions";
+    if (canDepart(player)) {
+      for (const [kind, label] of [["sale", "Sell"], ["loan", "Loan out"]]) {
+        const link = document.createElement("a");
+        link.className = "button";
+        link.href = "#outgoing/" + kind + "/" + encodeURIComponent(player.id);
+        link.textContent = label;
+        link.setAttribute("aria-label", label + " " + player.name);
+        actions.append(link);
+      }
+    } else {
+      actions.textContent = "Needed for full XI";
+      actions.classList.add("source");
+    }
+    row.append(actions);
+    return row;
+  }));
+}
+
 function saleFeeInMillions(player) {
   const record = {...player,club:"Manchester United"};
   const euroValue = playerMarketValueEur(record);
