@@ -636,12 +636,14 @@ function finishSummerWindow() {
     [club, played, wins, draws, losses, gf, ga, points]);
   const table = clubs.map(club => [club, 0, 0, 0, 0, 0, 0, 0]);
   const fixtures = generateNextFixtures(clubs, startDate + "T00:00:00Z");
-  const opening = {...seasonOpening, year:2027, startDate, fixtures, table, ratingTable, realResults:[], behind:false};
+  const followOnBudgets = calculateFollowOnBudgets(ratingTable, true);
+  const plan = budgetPlan.mode === "custom" ? budgetPlan : realisticPlan(new Map(followOnBudgets));
+  const opening = {...seasonOpening, year:2027, startDate, fixtures, table, ratingTable, followOnBudgets, realResults:[], behind:false};
   const clock = {date:startDate, atEnd:false, otherMatches:fixtures.filter(fixture =>
     fixture[0] === startDate && !isUnitedFixture(fixture)), nextUnitedFixture:startDate};
   const league = {standings:table.map(([club]) => [club, {club, played:0, wins:0, draws:0, losses:0, gf:0, ga:0, points:0}]),
     results:[], reports:[]};
-  if (!storeSeason({opening, clock, league, budget:budgetPlan.january})) {
+  if (!storeSeason({opening, clock, league, budget:plan.january, plan})) {
     const error = document.querySelector("#season-transition-error");
     error.textContent = seasonSaveError.textContent;
     error.hidden = false;

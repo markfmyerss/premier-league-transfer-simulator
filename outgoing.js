@@ -87,7 +87,7 @@ outgoingForm.addEventListener("submit", event => {
   const roster = leagueRosters[club];
   roster.push({id:player.id,name:player.name,position:player.position,impact:playerImpact(player, united),selectionProfile:cpuPlayerProfile(player, united)});
   player.currentClubId = clubId;
-  outgoingDeals.push({player,kind,window,fee,club});
+  outgoingDeals.push({player,kind,window,fee,club,year:seasonYear});
   outgoingSelection = null;
   if (kind === "sale") budget = Math.round((budget + fee) * 1e6) / 1e6;
   storeSeason();

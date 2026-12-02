@@ -8,25 +8,56 @@ const budgetLabel = amount => "£" + budgetFormat.format(amount) + "m";
 
 const averageSpending = amounts => amounts.reduce((total, amount) => total + amount, 0) / amounts.length;
 const promotedJanuaryAverage = averageSpending(promotedJanuarySpending);
-const clubBudgets = new Map(Object.entries(clubSpendingHistory).map(([club, history]) => {
+function clubBudget(history, position = history.priorPosition, summerBalance = history.summerBalanceEurMillions * poundsPerEuro, simulated = false) {
   const fcSummer = Math.round(history.summerEurMillions * poundsPerEuro);
   const januaryAverage = history.january.length ? averageSpending(history.january) : promotedJanuaryAverage;
   const historicalJanuary = Math.round(Math.max(promotedJanuaryAverage, 0.7 * januaryAverage + 0.06 * fcSummer));
   const trialAnnual = 0.12 * history.squadValueGbpMillions;
-  const trialSummer = 0.75 * trialAnnual;
-  const position = history.priorPosition;
+  const summerFinishFactor = simulated ? 1.15 - 0.30 * (position - 1) / 19 : 1;
+  const trialSummer = 0.75 * trialAnnual * summerFinishFactor;
   const trialJanuary = 0.25 * trialAnnual * (position <= 3 || position >= 17 ? 1.25 : 0.75);
   const januaryBase = 0.7 * historicalJanuary + 0.3 * trialJanuary;
-  const summerBalance = history.summerBalanceEurMillions * poundsPerEuro;
   // Net spend reduces January room. Keep the lower bound playable and
   // limit how much of a summer sales surplus carries into January.
   const adjusted = Math.max(januaryBase * 0.5, Math.min(januaryBase * 1.25, januaryBase + 0.1 * summerBalance));
-  return [club, {
+  return {
     january:Math.round(Math.max(5, adjusted)),
     summer:Math.round(0.75 * fcSummer + 0.25 * trialSummer),
     summerBalance,
-  }];
-}));
+    ...(simulated ? {position} : {}),
+  };
+}
+
+const clubBudgets = new Map(Object.entries(clubSpendingHistory).map(([club, history]) => [club, clubBudget(history)]));
+
+function calculateFollowOnBudgets(finalTable, includeLegacySales = false) {
+  const ranked = finalTable.slice().sort((a, b) =>
+    b[7] - a[7] || (b[5] - b[6]) - (a[5] - a[6]) || b[5] - a[5] || a[0].localeCompare(b[0]));
+  const balances = new Map(ranked.map(([club]) => [club, 0]));
+  const record = (buyer, seller, fee) => {
+    if (balances.has(buyer)) balances.set(buyer, balances.get(buyer) - fee);
+    if (balances.has(seller)) balances.set(seller, balances.get(seller) + fee);
+  };
+  for (const {player, fee, window, year} of negotiatedSignings.values()) {
+    if (window === "summer" && year === 2026) record("Manchester United", player.club, fee / 1e6);
+  }
+  for (const {club, kind, fee, window, year} of outgoingDeals) {
+    if (kind === "sale" && window === "summer" && (year === 2026 || (includeLegacySales && year == null))) {
+      record(club, "Manchester United", fee);
+    }
+  }
+  return ranked.map(([club], index) => [
+    club, clubBudget(clubSpendingHistory[club], index + 1, balances.get(club), true),
+  ]);
+}
+
+function currentClubBudgets() {
+  return seasonOpening.followOnBudgets ? new Map(seasonOpening.followOnBudgets) : clubBudgets;
+}
+
+function realisticPlan(budgets = currentClubBudgets()) {
+  return {...budgets.get("Manchester United"), mode:"realistic"};
+}
 let budgetPlan = {...clubBudgets.get("Manchester United"), mode:"realistic"};
 
 function renderBudgetSettings() {
@@ -58,7 +89,7 @@ budgetForm.addEventListener("submit", event => {
     }
     budgetPlan = {january,summer,mode:"custom"};
   } else {
-    budgetPlan = {...clubBudgets.get("Manchester United"),mode:"realistic"};
+    budgetPlan = realisticPlan();
   }
   budget = budgetPlan[atEnd ? "summer" : "january"];
   storeSeason();
@@ -68,15 +99,20 @@ budgetForm.addEventListener("submit", event => {
 });
 
 const budgetColumns = [...document.querySelectorAll("[data-budget-sort]")];
-const budgetMaximum = {
-  january:Math.max(...[...clubBudgets.values()].map(plan => plan.january)),
-  summer:Math.max(...[...clubBudgets.values()].map(plan => plan.summer)),
-};
 let budgetSort = {key:"club", direction:1};
 
 function renderClubBudgets() {
   const {key, direction} = budgetSort;
-  const entries = [...clubBudgets].sort(([clubA, planA], [clubB, planB]) => {
+  const budgets = currentClubBudgets();
+  const january = seasonYear + 1;
+  document.querySelector("#budget-january-heading").textContent = "January " + january;
+  document.querySelector("#budget-summer-heading").textContent = "Summer " + january;
+  document.querySelector("#budget-balance-heading").textContent =
+    "Summer " + seasonYear + (seasonYear === 2026 ? " balance" : " in-game balance");
+  document.querySelector("#follow-on-budget-note").hidden = seasonYear === 2026;
+  const budgetMaximum = Object.fromEntries(["january", "summer"].map(window =>
+    [window, Math.max(...[...budgets.values()].map(plan => plan[window]))]));
+  const entries = [...budgets].sort(([clubA, planA], [clubB, planB]) => {
     const byName = clubA.localeCompare(clubB, "en-GB");
     if (key === "club") return direction * byName;
     return direction * (planA[key] - planB[key]) || byName;
@@ -88,6 +124,12 @@ function renderClubBudgets() {
     const name = document.createElement("th");
     name.scope = "row";
     name.append(labeledClub(club));
+    if (plan.position) {
+      const finish = document.createElement("small");
+      finish.className = "budget-finish source";
+      finish.textContent = "2026/27 finish · #" + plan.position;
+      name.append(finish);
+    }
     row.append(name);
 
     for (const window of ["january", "summer"]) {
@@ -131,6 +173,14 @@ for (const header of budgetColumns) {
 }
 
 function initializeBudgets() {
+  // Upgrade saves already in 2027/28 while preserving the money in the active window.
+  if (seasonYear === 2027 && !seasonOpening.followOnBudgets) {
+    seasonOpening.followOnBudgets = calculateFollowOnBudgets(seasonOpening.ratingTable);
+    if (budgetPlan.mode === "realistic") {
+      budgetPlan = realisticPlan();
+      if (!atEnd && iso(simulationDate) < januaryOpening) budget = budgetPlan.january;
+    }
+  }
   budget ??= budgetPlan.january;
   budgetMode.value = budgetPlan.mode;
   januaryInput.value = budgetPlan.january;

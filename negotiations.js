@@ -131,7 +131,7 @@ offer.addEventListener("submit", event => {
     selectionProfile:cpuPlayerProfile(player, player.club), registration:{category:"pending",homegrown:null},
     ...(player.transfermarktId ? {transfermarktId:player.transfermarktId, valueEur:player.valueEur} : {}),
   });
-  negotiatedSignings.set(player.marketId, {player,fee:amount});
+  negotiatedSignings.set(player.marketId, {player,fee:amount,window:negotiation.window,year:seasonYear});
   storeSeason();
   renderIncomingLog();
   negotiation = null;

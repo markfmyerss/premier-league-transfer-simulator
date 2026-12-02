@@ -205,6 +205,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .market-club-options button{display:block;width:100%;padding:.46rem .55rem;text-align:left;background:#182539;border:1px solid transparent;border-radius:.3rem;color:var(--text);font-size:.88rem}
 .market-club-options button:first-child{position:sticky;top:0;z-index:1;border-bottom-color:var(--line);border-radius:0 0 .3rem .3rem}
 .market-club-options button:hover,.market-club-options button[aria-pressed="true"]{background:#28415f}
+.budget-finish{display:block;font-weight:400}
 </style>
 <div class="chrome"><a class="brand" href="#calendar"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
 <nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
@@ -295,11 +296,12 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <div class="budget-scroll" role="region" aria-labelledby="league-budget-title" tabindex="0">
 <table class="budget-table" aria-labelledby="league-budget-title"><thead><tr>
 <th scope="col" data-budget-sort="club" aria-sort="ascending"><button type="button">Club</button></th>
-<th scope="col" data-budget-sort="january"><button type="button">January 2027</button></th>
-<th scope="col" data-budget-sort="summer"><button type="button">Summer 2027</button></th>
-<th scope="col" data-budget-sort="summerBalance"><button type="button">Summer 2026 balance</button></th>
+<th scope="col" data-budget-sort="january"><button type="button" id="budget-january-heading">January 2027</button></th>
+<th scope="col" data-budget-sort="summer"><button type="button" id="budget-summer-heading">Summer 2027</button></th>
+<th scope="col" data-budget-sort="summerBalance"><button type="button" id="budget-balance-heading">Summer 2026 balance</button></th>
 </tr></thead><tbody id="club-budgets"></tbody></table>
 </div>
+<p id="follow-on-budget-note" class="source" hidden>2026/27 simulated finishes adjust the squad-value component. Recorded summer 2027 fees inform January 2028. A zero balance means no fees were recorded in this save.</p>
 <details class="budget-method"><summary>How budgets are calculated</summary>
 <p>Summer blends 75% of the FC 27 starting budget with 25% of the squad-value estimate. January blends 70% of the history-based preset with 30% of the squad-value estimate, using last season’s position. It then adjusts for reported net spending in summer 2026.</p>
 <p class="source">January applies 10% of the summer balance, with a £5m minimum, a maximum 50% reduction and a maximum 25% increase. <a href="https://football-finance.com/premier-league-transfer-income-and-expenditure-in-2026-27/" target="_blank" rel="noopener noreferrer">Summer balances</a> · <a href="https://fifauteam.com/transfer-budget-list-fc-27-career-mode/" target="_blank" rel="noopener noreferrer">FC 27 starting budgets</a> · <a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener noreferrer">January transfer history</a> · <a href="https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/11/20261130.pdf" target="_blank" rel="noopener noreferrer">ECB reference exchange rate</a></p>
@@ -367,14 +369,14 @@ const europeanScouting = [];
 <script src="scouting/contracts.js?v=1"></script>
 <script src="market-values.js?v=7"></script>
 <script src="budget-history.js?v=3"></script>
-<script src="season-save.js?v=2"></script>
-<script src="budgets.js?v=6"></script>
-<script src="outgoing.js?v=6"></script>
+<script src="season-save.js?v=3"></script>
+<script src="budgets.js?v=7"></script>
+<script src="outgoing.js?v=7"></script>
 <script src="team-sheet.js?v=8"></script>
 <script src="club-branding.js?v=6"></script>
 <script src="simulation-values.js?v=2"></script>
 <script src="cpu-selection-data.js?v=1"></script>
-<script src="calendar.js?v=29"></script>
+<script src="calendar.js?v=30"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
 <script src="scouting/la-liga.js?v=1"></script>
@@ -383,9 +385,9 @@ const europeanScouting = [];
 <script src="scouting/ligue-1.js?v=1"></script>
 <script src="scouting/home-kit-themes.js?v=1"></script>
 <script src="scouting/primary-positions.js?v=1"></script>
-<script src="transfer-market.js?v=21"></script>
+<script src="transfer-market.js?v=22"></script>
 <script src="negotiation-model.js?v=1"></script>
-<script src="negotiations.js?v=8"></script>
+<script src="negotiations.js?v=9"></script>
 <script>
 initializeSeason();
 renderMarket();

@@ -116,7 +116,7 @@ function marketCard(player) {
   const background = kit?.base ?? clubColor;
   card.style.setProperty("--card-club-bg",background);
   card.style.setProperty("--card-club-accent",kit?.trim ?? clubAccent);
-  card.style.setProperty("--card-club-ink",clubTileInk(background));
+  card.style.setProperty("--card-club-ink",displayedClub === "Arsenal" ? "#fff" : clubTileInk(background));
   if (kit) {
     card.style.setProperty("--card-kit-pattern",kit.motif);
     card.style.setProperty("--card-kit-opacity",kit.opacity);
