@@ -1,9 +1,10 @@
 const transferHistorySource = "https://raw.githubusercontent.com/oladeeayo/pl-catalogue/main/data/2026-27/transfers.csv";
 let transferHistoryRequest;
-let transferArchiveRequest;
+const transferArchiveRequests = new Map();
 let historyRender = 0;
 
 function playerTransfermarktId(player) {
+  if (player.transfermarktId) return player.transfermarktId;
   const club = valuationClub(player.club);
   const key = club + ":" + valuationKey(player.name);
   const alias = valuationAliases[key];
@@ -16,12 +17,21 @@ async function loadTransferHistory() {
   return marketCsvRows(await response.text(), ["tm_id", "from_club", "to_club", "saison_id"]);
 }
 
-async function loadTransferArchive() {
-  const response = await fetch("transfer-history-archive.txt?v=1", {signal:AbortSignal.timeout(15000)});
-  if (!response.ok) throw new Error("Historical archive unavailable.");
-  const bytes = Uint8Array.from(atob((await response.text()).trim()), char => char.charCodeAt(0));
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  return new Response(stream).json();
+function loadTransferArchive(key) {
+  const path = key ? "scouting/" + key + "-history.txt?v=1" : "transfer-history-archive.txt?v=1";
+  if (!transferArchiveRequests.has(path)) {
+    const request = fetch(path, {signal:AbortSignal.timeout(15000)}).then(async response => {
+      if (!response.ok) throw new Error("Historical archive unavailable.");
+      const bytes = Uint8Array.from(atob((await response.text()).trim()), char => char.charCodeAt(0));
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      return new Response(stream).json();
+    }).catch(error => {
+      transferArchiveRequests.delete(path);
+      throw error;
+    });
+    transferArchiveRequests.set(path, request);
+  }
+  return transferArchiveRequests.get(path);
 }
 
 function moveClub(name) {
@@ -93,7 +103,7 @@ async function renderTransferHistory(player) {
   source.hidden = true;
   status.textContent = player ? "Loading transfer history…" : "Transfer history unavailable.";
   if (!player) return;
-  await loadMarketValues();
+  if (!player.transfermarktId) await loadMarketValues();
   if (token !== historyRender) return;
   const id = playerTransfermarktId(player);
   if (!id) {
@@ -104,21 +114,21 @@ async function renderTransferHistory(player) {
   source.hidden = false;
   try {
     const [recent, archived] = await Promise.allSettled([
-      transferHistoryRequest ??= loadTransferHistory().catch(error => {
+      player.archiveKey ? [] : (transferHistoryRequest ??= loadTransferHistory().catch(error => {
         transferHistoryRequest = null;
         throw error;
-      }),
-      transferArchiveRequest ??= loadTransferArchive().catch(error => {
-        transferArchiveRequest = null;
-        throw error;
-      }),
+      })),
+      loadTransferArchive(player.archiveKey),
     ]);
     if (token !== historyRender) return;
-    if (recent.status === "rejected" && archived.status === "rejected") throw new Error("History unavailable.");
+    if (archived.status === "rejected" && (player.archiveKey || recent.status === "rejected")) throw new Error("History unavailable.");
     const moves = playerMoves(recent.value ?? [], id, archived.value?.[id] ?? []);
-    status.textContent = recent.status === "rejected" || archived.status === "rejected"
-      ? "One source couldn’t load. Showing available records."
-      : moves.length ? "" : "No moves in the available datasets.";
+    status.textContent = player.archiveKey
+      ? (moves.length ? "Archived moves through July 6, 2026. See Transfermarkt for newer moves."
+        : "No moves in the July 2026 archive. See Transfermarkt for full history.")
+      : recent.status === "rejected" || archived.status === "rejected"
+        ? "One source couldn’t load. Showing available records."
+        : moves.length ? "" : "No moves in the available datasets.";
     if (!moves.length) return;
     const table = document.createElement("table");
     const header = table.insertRow();

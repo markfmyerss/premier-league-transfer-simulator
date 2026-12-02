@@ -88,7 +88,7 @@ function lookupPlayerMarketData(player, index) {
 }
 
 function playerMarketValueEur(player) {
-  return lookupPlayerMarketData(player, marketValues);
+  return player.transfermarktId ? player.valueEur : lookupPlayerMarketData(player, marketValues);
 }
 
 function validContractDate(value) {
@@ -112,8 +112,8 @@ function estimateWeeklyWageGbp(player) {
 }
 
 function renderContractFacts(player) {
-  const waiting = marketValueState === "idle" || marketValueState === "loading";
-  const date = player && lookupPlayerMarketData(player, marketContractDates);
+  const waiting = player && !player.transfermarktId && (marketValueState === "idle" || marketValueState === "loading");
+  const date = player && !player.transfermarktId && lookupPlayerMarketData(player, marketContractDates);
   document.querySelector("#profile-weekly-wage").textContent = !player ? "Unavailable" : waiting ? "Loading…"
     : new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0}).format(estimateWeeklyWageGbp(player)) + " / week";
   document.querySelector("#profile-contract-end").textContent = waiting && player ? "Loading…" : date
@@ -122,7 +122,7 @@ function renderContractFacts(player) {
 }
 
 function marketValueText(player) {
-  if (marketValueState === "idle" || marketValueState === "loading") return "Loading market value…";
+  if (!player.transfermarktId && (marketValueState === "idle" || marketValueState === "loading")) return "Loading market value…";
   const eur = playerMarketValueEur(player);
   if (!eur) return "Market value unavailable";
   return new Intl.NumberFormat("en-GB", {
@@ -145,7 +145,7 @@ async function fetchMarketValues() {
   } catch {
     marketValueState = "unavailable";
     const note = document.querySelector("#valuation-status");
-    note.textContent = "Market values couldn’t load. Reload to try again.";
+    note.textContent = "Premier League market values couldn’t load. Reload to try again.";
     note.hidden = false;
   }
   for (const element of document.querySelectorAll("[data-market-value]")) {

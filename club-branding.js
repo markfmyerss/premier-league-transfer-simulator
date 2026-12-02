@@ -30,8 +30,8 @@ function clubTileInk(hex) {
   return luminance > 0.179 ? "#000000" : "#FFFFFF";
 }
 
-function clubTile(club) {
-  const [code,background,accent] = clubBranding[club] ?? [club.slice(0,3).toUpperCase(),"#263956","#fff"];
+function clubTile(club, palette = clubBranding[club]) {
+  const [code,background,accent] = palette ?? [club.slice(0,3).toUpperCase(),"#263956","#fff"];
   const badge = document.createElement("span");
   badge.className = "club-tile";
   badge.style.setProperty("--tile-bg",background);

@@ -211,7 +211,7 @@ function renderTeamSheet() {
 function playerImpact(player, club) {
   if (!player) return 0.88;
   if (Number.isFinite(player.impact)) return player.impact;
-  const value = lookupPlayerMarketData({name:player.name, club}, seasonPlayerValues);
+  const value = player.transfermarktId ? player.valueEur : lookupPlayerMarketData({name:player.name, club}, seasonPlayerValues);
   // The valuation proxy is deliberately bounded so real club performance stays the baseline.
   return value ? Math.min(1.13, 0.88 + 0.07 * Math.log2(1 + value / 1e7)) : 0.94;
 }

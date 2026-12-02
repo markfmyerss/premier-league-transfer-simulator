@@ -60,13 +60,13 @@ async function openNegotiation(id) {
   }
 
   outcome.textContent = "Preparing offer options…";
-  await loadMarketValues();
+  if (!player.transfermarktId) await loadMarketValues();
   if (request !== negotiationRequest || location.hash !== "#negotiate/" + id) return;
   const euroValue = playerMarketValueEur(player);
   const marketValue = transferOfferFee(euroValue ? euroValue * poundsPerEuro : estimateWeeklyWageGbp(player) * 52 * 3, 1);
   const today = negotiationDate(window);
-  const facts = lookupPlayerMarketData(player, marketNegotiationFacts);
-  const contractEnd = lookupPlayerMarketData(player, marketContractDates);
+  const facts = player.transfermarktId ? {birthDate:player.birthDate} : lookupPlayerMarketData(player, marketNegotiationFacts);
+  const contractEnd = player.transfermarktId ? null : lookupPlayerMarketData(player, marketContractDates);
   const daysRemaining = contractEnd
     ? (Date.parse(contractEnd) - Date.parse(today)) / 86400000 : null;
   const terms = sellerTerms({
@@ -114,10 +114,13 @@ offer.addEventListener("submit", event => {
     return;
   }
 
-  const seller = leagueRosters[player.club];
-  const index = seller?.findIndex(entry => entry.name === player.name) ?? -1;
-  if (index < 0 || signedMarketPlayer(player)) return;
-  seller.splice(index,1);
+  if (signedMarketPlayer(player)) return;
+  if (!player.transfermarktId) {
+    const seller = leagueRosters[player.club];
+    const index = seller?.findIndex(entry => entry.name === player.name) ?? -1;
+    if (index < 0) return;
+    seller.splice(index, 1);
+  }
   signed = true;
   budget = (Math.round(budget * 1e6) - amount) / 1e6;
   snapshot.players.push({
