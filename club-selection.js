@@ -1,54 +1,137 @@
 const clubGrid = document.querySelector("#club-grid");
-const resumeCareer = document.querySelector("#resume-career");
-const resumeClub = document.querySelector("#resume-club");
 const careerFeedback = document.querySelector("#career-feedback");
-let displayedSave = null;
+const savesDialog = document.querySelector("#saves-dialog");
+const savesList = document.querySelector("#saves-list");
+const savesFeedback = document.querySelector("#saves-feedback");
 let enteringCareer = false;
 
-function refreshCareerPicker() {
+function resetClubSelection() {
   enteringCareer = false;
   clubGrid.removeAttribute("aria-busy");
   clubGrid.querySelector("[data-selected]")?.removeAttribute("data-selected");
   careerFeedback.textContent = "";
-  resumeCareer.hidden = true;
-  try {
-    displayedSave = localStorage.getItem(seasonSaveKey);
-    if (displayedSave === null) return;
-    const save = parseSeasonSave(displayedSave);
-    const club = save.managedClub ?? originalManagedClub;
-    resumeClub.textContent = club;
-    resumeCareer.hidden = false;
-  } catch {
-    if (displayedSave !== null) careerFeedback.textContent = "The saved career could not be opened.";
-  }
 }
 
 function startCareer(club, card) {
   if (enteringCareer) return;
-  try {
-    const currentSave = localStorage.getItem(seasonSaveKey);
-    if (currentSave !== displayedSave) {
-      refreshCareerPicker();
-      careerFeedback.textContent = "The saved career changed in another tab. Select a club again or resume the save.";
-      return;
-    }
-    if (currentSave !== null) {
-      if (!window.confirm("Start a new career with " + club + "? This replaces the career saved in this browser.")) return;
-      localStorage.removeItem(seasonSaveKey);
-    }
-  } catch {
-    if (displayedSave !== null) {
-      careerFeedback.textContent = "The browser could not replace your saved career.";
-      return;
-    }
-  }
-
   enteringCareer = true;
   card.setAttribute("data-selected", "");
   clubGrid.setAttribute("aria-busy", "true");
   careerFeedback.textContent = "Opening " + club + "…";
-  location.assign("career.html?club=" + encodeURIComponent(club) + "#calendar");
+  location.assign(careerUrl(crypto.randomUUID(), club));
 }
+
+function readCareers() {
+  const careers = [];
+  for (let index = 0; index < localStorage.length; index++) {
+    const key = localStorage.key(index);
+    const id = key === legacySaveKey ? legacyCareerId
+      : key?.startsWith(careerSavePrefix) ? key.slice(careerSavePrefix.length) : null;
+    if (!validCareerId(id) || key !== careerStorageKey(id)) continue;
+    const raw = localStorage.getItem(key);
+    if (raw === null) continue;
+    try {
+      const save = parseSeasonSave(raw);
+      careers.push({id, raw, club:save.managedClub ?? originalManagedClub, date:save.clock.date,
+        complete:save.clock.atEnd, savedAt:Number(save.savedAt) || 0});
+    } catch {
+      careers.push({id, raw, club:null, savedAt:0});
+    }
+  }
+  return careers.sort((a, b) => b.savedAt - a.savedAt || (b.date ?? "").localeCompare(a.date ?? ""));
+}
+
+function deleteCareer(career) {
+  if (!window.confirm("Delete " + (career.club ? "this " + career.club + " career" : "this unreadable save") + "?")) return;
+  try {
+    const key = careerStorageKey(career.id);
+    if (localStorage.getItem(key) !== career.raw) {
+      renderSaves();
+      savesFeedback.textContent = "This save changed in another tab. Review it before deleting.";
+      return;
+    }
+    localStorage.removeItem(key);
+    if (career.id !== legacyCareerId) localStorage.removeItem(shortlistKey(career.id, career.club));
+    renderSaves();
+    savesFeedback.textContent = "Career deleted." + (savesList.children.length ? "" : " Choose a club to start a new one.");
+  } catch {
+    savesFeedback.textContent = "The browser could not delete this save.";
+  }
+}
+
+const gameDateFormat = new Intl.DateTimeFormat("en-GB", {
+  day:"numeric", month:"long", year:"numeric", timeZone:"UTC",
+});
+const savedTimeFormat = new Intl.DateTimeFormat("en-GB", {dateStyle:"medium", timeStyle:"short"});
+
+function saveListItem(career) {
+  const row = document.createElement("li");
+  row.className = "save-entry";
+  const details = document.createElement("span");
+  details.className = "save-details";
+  const name = document.createElement("strong");
+  name.textContent = career.club ?? "Unreadable save";
+  details.append(name);
+
+  if (career.club) {
+    const date = document.createElement("small");
+    const dateText = gameDateFormat.format(new Date(career.date + "T00:00:00Z"));
+    date.textContent = career.complete ? "Season complete · " + dateText : dateText;
+    details.append(date);
+    const savedAt = new Date(career.savedAt);
+    if (career.savedAt && Number.isFinite(savedAt.getTime())) {
+      const timestamp = document.createElement("small");
+      timestamp.textContent = "Saved " + savedTimeFormat.format(savedAt);
+      details.append(timestamp);
+    }
+    const resume = document.createElement("a");
+    resume.className = "save-link";
+    resume.href = careerUrl(career.id);
+    resume.setAttribute("aria-label", "Open " + career.club + " career · " + dateText
+      + (career.savedAt && Number.isFinite(savedAt.getTime()) ? " · Saved " + savedTimeFormat.format(savedAt) : ""));
+    resume.append(clubCrest(career.club), details);
+    row.append(resume);
+  } else {
+    row.append(details);
+  }
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "saves-button save-delete";
+  remove.textContent = "Delete";
+  remove.setAttribute("aria-label", "Delete " + (career.club ?? "unreadable") + " save");
+  remove.addEventListener("click", () => deleteCareer(career));
+  row.append(remove);
+  return row;
+}
+
+function renderSaves() {
+  try {
+    const careers = readCareers();
+    savesList.replaceChildren(...careers.map(saveListItem));
+    savesFeedback.textContent = careers.length ? "" : "No saved careers yet. Choose a club to start one.";
+  } catch {
+    savesList.replaceChildren();
+    savesFeedback.textContent = "Browser storage is unavailable.";
+  }
+}
+
+function openSaves() {
+  renderSaves();
+  if (!savesDialog.open) savesDialog.showModal();
+}
+
+document.querySelector("#open-saves").addEventListener("click", openSaves);
+savesDialog.addEventListener("close", () => {
+  if (location.hash === "#my-saves") history.replaceState(null, "", location.pathname + location.search);
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#my-saves") openSaves();
+});
+window.addEventListener("pageshow", () => {
+  resetClubSelection();
+  if (location.hash === "#my-saves") openSaves();
+});
 
 clubGrid.replaceChildren(...careerClubs.map(club => {
   const card = document.createElement("button");
@@ -65,5 +148,4 @@ clubGrid.replaceChildren(...careerClubs.map(club => {
   card.addEventListener("click", () => startCareer(club, card));
   return card;
 }));
-refreshCareerPicker();
-window.addEventListener("pageshow", refreshCareerPicker);
+if (location.hash === "#my-saves") openSaves();

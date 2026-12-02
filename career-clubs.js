@@ -1,4 +1,27 @@
-const seasonSaveKey = "pl-transfer-simulator:season";
+const legacySaveKey = "pl-transfer-simulator:season";
+const careerSavePrefix = legacySaveKey + ":";
+const legacyCareerId = "legacy";
+
+function validCareerId(id) {
+  return id === legacyCareerId || /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id ?? "");
+}
+
+function careerStorageKey(id) {
+  return id === legacyCareerId ? legacySaveKey : careerSavePrefix + id;
+}
+
+function careerUrl(id, club) {
+  const params = new URLSearchParams({save:id});
+  if (club) params.set("club", club);
+  return "career.html?" + params + "#calendar";
+}
+
+function shortlistKey(id, club) {
+  const prefix = "pl-transfer-simulator:shortlist:v1";
+  if (id !== legacyCareerId) return prefix + ":save:" + id;
+  return club === originalManagedClub ? prefix : prefix + ":managed:" + club;
+}
+
 const originalManagedClub = "Manchester United";
 const careerClubs = startingTable.map(([club]) => club).sort((a, b) => a.localeCompare(b, "en-GB"));
 

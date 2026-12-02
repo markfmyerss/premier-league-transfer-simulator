@@ -232,6 +232,8 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .transfer-deal-totals{margin:0;padding:.65rem .75rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem .7rem;border-bottom:1px solid var(--line);background:#172943}
 .transfer-deal-totals dt{color:var(--muted);font-size:.8rem}
 .transfer-deal-totals dd{margin:.12rem 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.career-saves-link{margin-left:auto;white-space:nowrap}
+@media(max-width:720px){.chrome .nav{order:1;flex-basis:100%}}
 @view-transition{navigation:auto}
 #club-banner{view-transition-name:club-handoff}
 ::view-transition-group(club-handoff){animation-duration:360ms}
@@ -242,7 +244,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 @media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s}}
 </style>
 <div class="chrome"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">TS</span>Transfer Simulator</a>
-<nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#team-sheet">Team Sheet</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav></div>
+<nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#team-sheet">Team Sheet</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav><a class="button career-saves-link" href="./#my-saves">My saves</a></div>
 <header id="club-banner" class="club-banner"><div class="hero-inner club-hero"><div id="united-crest"></div><h1 id="managed-club-name"></h1><p class="hero-competition"><span id="league-crest"></span><span id="season-label">Premier League · 2026/27</span></p></div></header>
 <main>
 <section id="view-calendar" class="stack" aria-labelledby="calendar-title">
@@ -429,8 +431,8 @@ const europeanScouting = [];
 <script src="scouting/contracts.js?v=1"></script>
 <script src="market-values.js?v=9"></script>
 <script src="budget-history.js?v=3"></script>
-<script src="career-clubs.js?v=1"></script>
-<script src="season-save.js?v=6"></script>
+<script src="career-clubs.js?v=2"></script>
+<script src="season-save.js?v=7"></script>
 <script src="budgets.js?v=9"></script>
 <script src="outgoing.js?v=17"></script>
 <script src="team-sheet.js?v=10"></script>
@@ -448,7 +450,7 @@ const europeanScouting = [];
 <script src="scouting/ligue-1.js?v=1"></script>
 <script src="scouting/home-kit-themes.js?v=1"></script>
 <script src="scouting/primary-positions.js?v=1"></script>
-<script src="transfer-market.js?v=28"></script>
+<script src="transfer-market.js?v=29"></script>
 <script src="negotiation-model.js?v=2"></script>
 <script src="negotiations.js?v=14"></script>
 <script>

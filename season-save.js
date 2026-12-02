@@ -1,5 +1,11 @@
 const seasonSaveStatus = document.querySelector("#season-save-status");
 const seasonSaveError = document.querySelector("#season-save-error");
+const careerParams = new URLSearchParams(location.search);
+const requestedClub = careerParams.get("club");
+const requestedCareerId = careerParams.get("save");
+const careerId = validCareerId(requestedCareerId) ? requestedCareerId : legacyCareerId;
+const canStartCareer = validCareerId(requestedCareerId) && careerId !== legacyCareerId && careerClubs.includes(requestedClub);
+const seasonSaveKey = careerStorageKey(careerId);
 let lastStoredSeason = null;
 let blockedSeasonSave = false;
 
@@ -20,15 +26,14 @@ function readSeasonSave() {
     return parseSeasonSave(lastStoredSeason);
   } catch {
     blockedSeasonSave = true;
-    showSeasonSaveError("This season save could not be opened. Start a new season to replace it.");
+    showSeasonSaveError("This career could not be opened. You can choose another career in My saves.");
     return null;
   }
 }
 
 const restoredSeason = readSeasonSave();
-const requestedClub = new URLSearchParams(location.search).get("club");
 const managedClub = restoredSeason ? (restoredSeason.managedClub ?? originalManagedClub)
-  : careerClubs.includes(requestedClub) ? requestedClub : null;
+  : canStartCareer ? requestedClub : null;
 const managedClubId = managedClub === originalManagedClub ? "manchester-united" : "managed:" + managedClub;
 
 function storeSeason(rollover = {}) {
@@ -36,12 +41,13 @@ function storeSeason(rollover = {}) {
   try {
     if (localStorage.getItem(seasonSaveKey) !== lastStoredSeason) {
       blockedSeasonSave = true;
-      showSeasonSaveError("Another tab changed the save. Reload this page to continue from the latest saved season.");
+      showSeasonSaveError("This career changed in another tab. Reopen it from My saves to continue.");
       return false;
     }
     const save = JSON.stringify({
       version: seasonSaveVersion,
       managedClub,
+      savedAt:Date.now(),
       opening: rollover.opening ?? seasonOpening,
       clock: rollover.clock ?? {
         date: iso(simulationDate), atEnd, matchStatus: live.textContent,
@@ -57,12 +63,16 @@ function storeSeason(rollover = {}) {
     });
     localStorage.setItem(seasonSaveKey, save);
     lastStoredSeason = save;
+    if (canStartCareer && careerParams.has("club")) {
+      careerParams.delete("club");
+      history.replaceState(null, "", "?" + careerParams + (location.hash || "#calendar"));
+    }
     const status = "Saved through " + seasonDateLabel();
     if (seasonSaveStatus.textContent !== status) seasonSaveStatus.textContent = status;
     seasonSaveError.hidden = true;
     return true;
   } catch {
-    showSeasonSaveError("The season could not be saved. Any previous save is still available.");
+    showSeasonSaveError("This career could not be saved. Check available browser storage in My saves.");
     return false;
   }
 }

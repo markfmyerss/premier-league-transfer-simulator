@@ -9,20 +9,13 @@ body {margin:0}
 [hidden] {display:none!important}
 .site-width {width:min(76rem,100%);margin-inline:auto;padding-inline:clamp(1rem,4vw,2.5rem)}
 .site-header {border-bottom:1px solid #30343f}
-.brand {display:flex;align-items:center;min-height:3.75rem;font-weight:650}
+.brand {display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.75rem;font-weight:650}
 .choose-club {padding-block:clamp(1.8rem,5vw,3.75rem) 3rem}
 .selection-heading {display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.45rem}
 .competition {margin:0 0 .3rem;font-size:.9rem;font-weight:600;color:#d6dae5}
 .competition span {margin-left:.65rem;color:#adb6c7}
 h1 {margin:0;font:700 clamp(2.4rem,6vw,4.15rem)/1 "IBM Plex Sans Condensed",system-ui,sans-serif;letter-spacing:-.025em}
 .intro {margin:.75rem 0 0;color:#c0c8d9}
-.resume-career {
-  position:relative;display:grid;gap:.05rem;min-width:min(16rem,100%);padding:.65rem 2.55rem .65rem .85rem;
-  border:1px solid #45536b;border-radius:.65rem;background:#1a2232;color:#f4f5f9;text-decoration:none;
-}
-.resume-career:hover {background:#252e42}
-.resume-career > span:first-child {font-size:.8rem;color:#c0c8d9}
-.resume-career .arrow {position:absolute;right:.85rem;top:50%;transform:translateY(-50%)}
 .feedback {margin:.5rem 0;color:#dbe3f5}
 .feedback:empty {display:none}
 .club-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15.75rem,100%),1fr));gap:.75rem}
@@ -46,7 +39,7 @@ h1 {margin:0;font:700 clamp(2.4rem,6vw,4.15rem)/1 "IBM Plex Sans Condensed",syst
   border-radius:.4rem;background:var(--tile-bg);color:var(--tile-ink);font-size:.74rem;font-weight:700;
 }
 .club-choice:hover,.club-choice:focus-visible {transform:translateY(-2px);filter:brightness(1.09);box-shadow:0 6px 16px #0005}
-.club-choice:focus-visible,.resume-career:focus-visible {outline:2px solid white;outline-offset:3px}
+.club-choice:focus-visible,.saves-button:focus-visible,.save-link:focus-visible {outline:2px solid white;outline-offset:3px}
 .club-choice[data-selected] {view-transition-name:club-handoff;outline:2px solid white;outline-offset:2px}
 .club-grid[aria-busy="true"] .club-choice:not([data-selected]) {opacity:.48}
 @view-transition {navigation:auto}
@@ -55,3 +48,28 @@ h1 {margin:0;font:700 clamp(2.4rem,6vw,4.15rem)/1 "IBM Plex Sans Condensed",syst
   .club-choice {transition:none}
   ::view-transition-group(*) {animation-duration:0s}
 }
+
+.brand a {color:inherit;text-decoration:none}
+.saves-button {
+  font:inherit;font-weight:600;cursor:pointer;background:#252934;color:inherit;
+  border:1px solid #45536b;border-radius:.55rem;padding:.45rem .8rem;
+}
+.saves-button:hover {background:#30394b}
+#saves-dialog {
+  width:min(34rem,calc(100% - 2rem));padding:1.2rem;border:1px solid #45536b;border-radius:.85rem;
+  background:#191c23;color:#f4f5f9;
+}
+#saves-dialog::backdrop {background:#050913c9}
+.saves-heading {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.saves-heading h2 {margin:0;font:700 1.85rem/1 "IBM Plex Sans Condensed",system-ui,sans-serif}
+#saves-list {display:grid;gap:.55rem;padding:0;margin:1rem 0;list-style:none}
+#saves-list:empty,#saves-feedback:empty {display:none}
+.save-entry {display:flex;align-items:center;gap:.5rem;border:1px solid #343d50;border-radius:.6rem;padding:.5rem}
+.save-entry .crest-box {display:grid;place-items:center;width:2.25rem;height:2.25rem;flex:none}
+.save-entry img {width:100%;height:100%;object-fit:contain}
+.save-link {display:flex;align-items:center;gap:.65rem;flex:1;padding:.25rem;color:inherit;text-decoration:none;border-radius:.3rem}
+.save-link:hover {background:#272d3b}
+.save-details {display:grid;gap:.15rem}
+.save-details small,.saves-note {color:#c0c8d9}
+.saves-note {font-size:.85rem;margin-bottom:0}
+.save-delete {font-size:.82rem}

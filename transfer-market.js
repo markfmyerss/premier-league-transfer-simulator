@@ -55,8 +55,7 @@ const marketNext = document.querySelector("#market-next");
 const marketPageSize = 24;
 let marketPage = 0;
 
-const shortlistStorageKey = managedClub === originalManagedClub ? "pl-transfer-simulator:shortlist:v1"
-  : "pl-transfer-simulator:shortlist:v1:" + managedClubId;
+const shortlistStorageKey = shortlistKey(careerId, managedClub);
 const marketKey = player => JSON.stringify([player.club, player.name]);
 function loadShortlist() {
   try {
