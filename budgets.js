@@ -93,7 +93,7 @@ budgetForm.addEventListener("submit", event => {
     budgetPlan = realisticPlan();
   }
   budget = budgetPlan[atEnd ? "summer" : "january"];
-  storeSeason();
+  autosaveCareerChange();
   showDate();
   renderBudgetSettings();
   budgetMessage.textContent = "Budget settings applied.";

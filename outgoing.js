@@ -255,7 +255,7 @@ outgoingForm.addEventListener("submit", event => {
   outgoingDeals.push({player,kind,window,fee,club,year:seasonYear});
   outgoingSelection = null;
   if (kind === "sale") budget = Math.round((budget + fee) * 1e6) / 1e6;
-  storeSeason();
+  autosaveCareerChange();
   outgoingForm.hidden = true;
   document.querySelector("#outgoing-status").textContent = kind === "sale"
     ? "Sale complete. " + budgetLabel(fee) + " added. Remaining budget: " + budgetLabel(budget) + "."

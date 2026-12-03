@@ -77,6 +77,11 @@ function storeSeason(rollover = {}) {
   }
 }
 
+function autosaveCareerChange() {
+  // Changes in a new career stay in this tab until the simulation advances or the career is saved manually.
+  return lastStoredSeason === null || storeSeason();
+}
+
 function seasonDateLabel() {
   return format({day:"numeric", month:"short", year:"numeric"}).format(simulationDate);
 }

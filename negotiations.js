@@ -138,7 +138,7 @@ offer.addEventListener("submit", event => {
     ...(player.transfermarktId ? {transfermarktId:player.transfermarktId, valueEur:player.valueEur} : {}),
   });
   negotiatedSignings.set(player.marketId, {player,fee:amount,window:negotiation.window,year:seasonYear});
-  storeSeason();
+  autosaveCareerChange();
   renderIncomingLog();
   negotiation = null;
   outcome.textContent = "Deal accepted. " + player.name + " joins " + managedClub + " for " + feeLabel(amount) + ".";

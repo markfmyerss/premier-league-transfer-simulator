@@ -96,7 +96,7 @@ extensionForm.addEventListener("submit", event => {
   const previous = player.careerContract;
   const expiry = extensionExpiry(profile, years);
   player.careerContract = {expiry, weeklyGbp};
-  if (!storeSeason()) {
+  if (!autosaveCareerChange()) {
     if (previous) player.careerContract = previous;
     else delete player.careerContract;
     setExtensionStatus("The extension could not be saved. Reopen the career or check browser storage.");

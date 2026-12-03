@@ -336,7 +336,7 @@ saveSheet.addEventListener("click", () => {
   reconcileTeamOrder();
   savedTeamSheet = {formation:chosenFormation,order:teamOrder.slice()};
   selectedSlot = null;
-  sheetStatus.textContent = storeSeason() ? "Lineup saved for the next kick-off."
+  sheetStatus.textContent = autosaveCareerChange() ? "Lineup saved for the next kick-off."
     : "Lineup applied for this tab. The season could not be saved.";
   renderTeamSheet();
 });
