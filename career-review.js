@@ -4,7 +4,8 @@ const reviewPalette = clubBranding[managedClub] ?? ["", "#304563", "#ffffff"];
 let displayedReview;
 
 function reviewSeason(year, table, actual, simulated, historyAvailable) {
-  const standings = [...table].sort(compareStanding);
+  const standings = [...table];
+  if (!isLaLigaCareer) standings.sort(compareStanding);
   const place = standings.findIndex(row => row.club === managedClub);
   const games = actual.filter(isManagedFixture).map(([date, home, away, homeGoals, awayGoals]) => ({
     date, home, away, homeGoals, awayGoals, real:true,
@@ -162,7 +163,7 @@ async function renderCareerReview() {
   const seasons = [
     reviewSeason(seasonYear - 1, pastTable, archive?.realResults ?? [],
       [...archivedReports.keys()].map(id => [id, archivedMatchReport(id)]), Boolean(archive)),
-    reviewSeason(seasonYear, standings.values(), seasonRealResults, reports, true),
+    reviewSeason(seasonYear, rankedStandings(), seasonRealResults, reports, true),
   ];
   const total = seasons.reduce((combined, {record}) => {
     if (record) for (const key of Object.keys(combined)) combined[key] += record[key];

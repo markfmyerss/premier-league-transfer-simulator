@@ -18,8 +18,7 @@ if (!Object.hasOwn(seasonOpening, "cpuRosters")) {
 }
 const seasonYear = seasonOpening.year ?? 2026;
 const finalSeasonYear = 2027;
-const januaryOpening = (seasonYear + 1) + "-01-01";
-const januaryClosing = (seasonYear + 1) + "-02-01";
+const {opening:januaryOpening, closing:januaryClosing} = winterTransferWindow(seasonYear, isLaLigaCareer);
 const nextSeasonButtons = document.querySelectorAll("[data-next-season]");
 const seasonPlayerValues = new Map(seasonOpening.playerValues ?? simulationPlayerValues);
 const seasonCpuProfiles = new Map(seasonOpening.cpuSelection?.players);
@@ -55,7 +54,17 @@ function compareStanding(a, b) {
 }
 
 function rankedStandings() {
-  return [...standings.values()].sort(compareStanding);
+  if (!isLaLigaCareer) return [...standings.values()].sort(compareStanding);
+  const matches = seasonRealResults.map(match => match.slice(1));
+  for (const report of reports.values()) {
+    if (report.scoreline) {
+      matches.push(report.scoreline);
+      continue;
+    }
+    const match = /^(.*?) (\d+)–(\d+) (.+)$/.exec(report.label);
+    if (match) matches.push([match[1], match[4], Number(match[2]), Number(match[3])]);
+  }
+  return rankLaLiga(standings.values(), matches, compareStanding);
 }
 
 function renderStandings(sorted = rankedStandings()) {
@@ -90,13 +99,14 @@ function finishLeagueMatch({sides, events}) {
     else club.losses++;
   }
   const label = home + " " + homeGoals + "–" + awayGoals + " " + away;
-  const rank = renderStandings();
-  document.querySelector("#league-ticker").textContent = label + " · " + managedClub + " #" + rank + ", " + standings.get(managedClub).points + " pts";
   const id = String(reports.size + 1);
   const lineups = sides.map(side => [side.club, side.lineup.filter(Boolean)]);
   const teamSheets = Object.fromEntries(sides.map(({club, formation, subs}) => [club, {formation, subs}]));
-  const report = {label, date:iso(simulationDate), events, lineups, teamSheets};
+  const report = {label, date:iso(simulationDate), events, lineups, teamSheets,
+    ...(isLaLigaCareer ? {scoreline:[home, away, homeGoals, awayGoals]} : {})};
   reports.set(id, report);
+  const rank = renderStandings();
+  document.querySelector("#league-ticker").textContent = label + " · " + managedClub + " #" + rank + ", " + standings.get(managedClub).points + " pts";
   if (location.hash === "#table/leaders") renderLeagueLeaders(false);
   addReportToView(id, report);
   document.querySelector("#league-results").replaceChildren(...recent);
@@ -650,7 +660,8 @@ function updateTransfers() {
   document.querySelector("#window-status").textContent = open
     ? (window === "summer" ? "Summer" : "January") + " window open · " + budgetLabel(budget) + " available"
     : careerComplete() ? "Career complete. The final transfer window has closed."
-    : "Transfer window closed. January deals are available from 1 January to 1 February.";
+    : "Transfer window closed. Winter deals are available from "
+      + [januaryOpening, januaryClosing].map(date => format({day:"numeric",month:"long"}).format(new Date(date))).join(" to ") + ".";
   document.querySelector("#negotiation-budget").textContent = "Transfer budget · " + budgetLabel(budget);
   updateOutgoingWindow(window);
 }
@@ -705,7 +716,8 @@ function renderLeagueView(leaders, showingPrevious) {
 function renderLeagueTableView(showingPrevious) {
   const archiveYear = showingPrevious ? previousSeasonArchive?.year : null;
   const oldTable = showingPrevious ? seasonOpening.ratingTable.map(([club, played, wins, draws, losses, gf, ga, points]) =>
-    ({club, played, wins, draws, losses, gf, ga, points})).sort(compareStanding) : null;
+    ({club, played, wins, draws, losses, gf, ga, points})) : null;
+  if (oldTable && !isLaLigaCareer) oldTable.sort(compareStanding);
   renderStandings(oldTable ?? rankedStandings());
   const oldMatches = archiveYear ? [...archivedReports.values()] : [];
   document.querySelector("#league-results").replaceChildren(...(showingPrevious

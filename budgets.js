@@ -32,7 +32,8 @@ function clubBudget(history, position = history.priorPosition, summerBalance = h
 const clubBudgets = new Map(Object.entries(careerBudgetHistory).map(([club, history]) => [club, clubBudget(history)]));
 
 function calculateFollowOnBudgets(finalTable, includeLegacySales = false, promoted = [], relegated = []) {
-  const ranked = finalTable.filter(([club]) => !relegated.includes(club)).sort((a, b) =>
+  const ranked = finalTable.filter(([club]) => !relegated.includes(club));
+  if (!isLaLigaCareer) ranked.sort((a, b) =>
     b[7] - a[7] || (b[5] - b[6]) - (a[5] - a[6]) || b[5] - a[5] || a[0].localeCompare(b[0]));
   const clubs = [...ranked.map(([club]) => club), ...promoted];
   const balances = new Map(clubs.map(club => [club, 0]));
