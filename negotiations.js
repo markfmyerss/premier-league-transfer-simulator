@@ -5,6 +5,11 @@ const offerPreset = document.querySelector("#offer-preset");
 const customFee = document.querySelector("#fee");
 const counterButton = document.querySelector("#use-counter");
 const negotiationLog = document.querySelector("#incoming-log");
+const personalTerms = document.querySelector("#personal-terms");
+const personalYears = document.querySelector("#personal-contract-years");
+const personalWage = document.querySelector("#personal-weekly-wage");
+const personalWageDemand = document.querySelector("#personal-wage-demand");
+const personalPreview = document.querySelector("#personal-contract-preview");
 let negotiation;
 let negotiationRequest = 0;
 let sellerCounter = 0;
@@ -47,6 +52,7 @@ async function openNegotiation(id) {
   negotiation = null;
   sellerCounter = 0;
   offer.hidden = true;
+  personalTerms.hidden = true;
   counterButton.hidden = true;
   negotiationContext.textContent = "";
   outcome.textContent = "";
@@ -62,6 +68,12 @@ async function openNegotiation(id) {
   outcome.textContent = "Preparing offer options…";
   if (!player.promoted && !player.transfermarktId) await loadMarketValues();
   if (request !== negotiationRequest || location.hash !== "#negotiate/" + id) return;
+  if (availability.freeAgent) {
+    negotiation = {player, window, sellerClub:availability.club};
+    negotiationContext.textContent = "Free agent · No transfer fee";
+    showPersonalTerms(0, availability);
+    return;
+  }
   const euroValue = playerMarketValueEur(player);
   const marketValue = transferOfferFee(euroValue ? euroValue * poundsPerEuro : estimateWeeklyWageGbp(player) * 52 * 3, 1);
   const today = negotiationDate(window);
@@ -127,6 +139,55 @@ offer.addEventListener("submit", event => {
     return;
   }
 
+  showPersonalTerms(amount, availability);
+});
+
+function showPersonalTerms(amount, availability) {
+  const {player} = negotiation;
+  const profile = availability.buyback?.careerContract
+    ? {...player, careerContract:availability.buyback.careerContract} : player;
+  const wage = playerWeeklyWage(profile);
+  negotiation.fee = amount;
+  negotiation.minimumWage = wage.pounds;
+  personalYears.value = "3";
+  personalWage.value = String(wage.pounds);
+  personalWageDemand.textContent = "Minimum gross weekly wage · " + weeklyWageFormat.format(wage.pounds)
+    + (wage.source ? " · Capology estimate" : wage.agreed ? " · Previous terms" : " · Game estimate");
+  offer.hidden = true;
+  counterButton.hidden = true;
+  personalTerms.hidden = false;
+  outcome.textContent = amount ? "Transfer fee agreed at " + feeLabel(amount) + ". Agree personal terms to complete the signing."
+    : "Agree personal terms to complete the free transfer.";
+  showSigningExpiry();
+  personalYears.focus();
+}
+
+function showSigningExpiry() {
+  if (negotiation) personalPreview.textContent = "Contract ends · "
+    + contractDateText(newSigningExpiry(negotiation.window, Number(personalYears.value)));
+}
+
+personalYears.addEventListener("change", showSigningExpiry);
+personalTerms.addEventListener("submit", event => {
+  event.preventDefault();
+  if (!negotiation || personalTerms.hidden || negotiation.window !== activeTransferWindow()) return;
+  const {player, fee:amount, minimumWage, sellerClub, window} = negotiation;
+  const availability = marketTransferAvailability(player);
+  if (availability.reason || availability.club !== sellerClub) {
+    outcome.textContent = availability.reason || "The player’s club changed. Reopen negotiations.";
+    return;
+  }
+  const years = Number(personalYears.value);
+  const weeklyGbp = Number(personalWage.value);
+  if (![1, 2, 3, 4, 5].includes(years) || !Number.isSafeInteger(weeklyGbp) || weeklyGbp < minimumWage) {
+    outcome.textContent = "The player is asking for at least " + weeklyWageFormat.format(minimumWage) + " per week.";
+    return;
+  }
+  if (amount > Math.round(budget * 1e6)) {
+    outcome.textContent = "The agreed fee exceeds your remaining transfer budget.";
+    return;
+  }
+  const careerContract = {expiry:newSigningExpiry(window, years), weeklyGbp};
   const {buyback, club:currentSeller} = availability;
   const seller = leagueRosters[currentSeller];
   const needsDomesticRoster = buyback ? Boolean(seller) : player.promoted || !player.transfermarktId;
@@ -147,6 +208,8 @@ offer.addEventListener("submit", event => {
   };
   const sellerPlayer = sellerIndex >= 0 ? seller.splice(sellerIndex, 1)[0] : null;
   const previousClubId = buyback?.currentClubId;
+  const previousContract = signing.careerContract;
+  signing.careerContract = careerContract;
   const purchaseId = buyback ? "buyback:" + player.marketId + ":" + negotiatedSignings.size : player.marketId;
   signed = true;
   budget = (Math.round(budget * 1e6) - amount) / 1e6;
@@ -158,8 +221,11 @@ offer.addEventListener("submit", event => {
   });
   if (!autosaveCareerChange()) {
     negotiatedSignings.delete(purchaseId);
-    if (buyback) buyback.currentClubId = previousClubId;
-    else snapshot.players.pop();
+    if (buyback) {
+      buyback.currentClubId = previousClubId;
+      if (previousContract) buyback.careerContract = previousContract;
+      else delete buyback.careerContract;
+    } else snapshot.players.pop();
     if (sellerPlayer) seller.splice(sellerIndex, 0, sellerPlayer);
     budget = previousBudget;
     signed = previouslySigned;
@@ -168,7 +234,9 @@ offer.addEventListener("submit", event => {
   }
   renderIncomingLog();
   negotiation = null;
-  outcome.textContent = "Deal accepted. " + player.name + " joins " + managedClub + " for " + feeLabel(amount) + "." + unsavedCareerNote();
+  outcome.textContent = player.name + " joins " + managedClub + (amount ? " for " + feeLabel(amount) : " on a free transfer")
+    + " at " + weeklyWageFormat.format(weeklyGbp) + " per week." + unsavedCareerNote();
+  personalTerms.hidden = true;
   counterButton.hidden = true;
   offer.hidden = true;
   renderBudgetSettings();
@@ -190,7 +258,8 @@ function renderDealTotals() {
 function renderIncomingLog() {
   negotiationLog.replaceChildren(...[...negotiatedSignings.values()].sort((a, b) => b.fee - a.fee).map(({player, fee, sellerClub}) => {
     const item = document.createElement("li");
-    item.textContent = player.name + " · Signed from " + (sellerClub ?? player.club) + " · " + feeLabel(fee);
+    item.textContent = player.name + (fee ? " · Signed from " + (sellerClub ?? player.club) + " · " + feeLabel(fee)
+      : " · Free transfer");
     return item;
   }));
   renderDealTotals();

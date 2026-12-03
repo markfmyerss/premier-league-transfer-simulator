@@ -102,6 +102,8 @@ function marketTransferAvailability(player) {
   const window = activeTransferWindow();
   const club = currentMarketClub(player);
   if (club === managedClub) return {club, reason:"Already at " + managedClub + "."};
+  if (club === freeAgentClub.name) return {club, buyback:careerMarketPlayer(player), freeAgent:true,
+    reason:window ? "" : "Free agent · Offers open during the next transfer window."};
   const record = careerMarketPlayer(player);
   const departure = record && outgoingDeals.findLast(deal => deal.player.id === record.id);
   if (departure?.kind === "loan" && !departure.returned) {
@@ -115,7 +117,9 @@ function marketTransferAvailability(player) {
 }
 
 function registerDepartedMarketPlayers() {
-  for (const {player} of outgoingDeals) {
+  const departed = new Set([...outgoingDeals.map(deal => deal.player),
+    ...snapshot.players.filter(player => player.currentClubId === freeAgentClub.id)]);
+  for (const player of departed) {
     const marketId = "career-outgoing-" + encodeURIComponent(player.id);
     if (marketPlayers.some(entry => entry.marketId === marketId || careerMarketPlayer(entry)?.id === player.id)) continue;
     marketPlayers.push({
@@ -260,6 +264,7 @@ const populateLeagueMenu = setupFilterMenu(marketLeague, "league", renderMarketC
 const populatePositionMenu = setupFilterMenu(marketPosition, "position");
 const scoutingSources = [
   "scouting/contracts.js?v=1",
+  "scouting/pl-contract-expiries.js?v=1",
   "scouting/wages.js?v=1",
   "scouting/la-liga.js?v=1",
   "scouting/serie-a.js?v=1",
@@ -320,6 +325,7 @@ function renderMarketClubFilter() {
   const allClubs = [
     ...[...new Set([...Object.keys(leagueRosters), ...promotedClubs])].map(club => [club, domesticLeague(club)]),
     ...[...europeanClubs].map(([club, record]) => [club, record.league]),
+    ...(snapshot.players.some(player => player.currentClubId === freeAgentClub.id) ? [[freeAgentClub.name, premierLeagueName]] : []),
   ];
   const clubs = allClubs.filter(([, league]) => !marketLeague.value || league === marketLeague.value)
     .map(([club]) => club).sort((a, b) => a.localeCompare(b));
@@ -397,7 +403,10 @@ function renderMarketProfile() {
   const availability = player && marketTransferAvailability(player);
   const negotiate = document.querySelector("#player-negotiate");
   negotiate.hidden = !availability || Boolean(availability.reason);
-  if (!negotiate.hidden) negotiate.href = "#negotiate/" + player.marketId;
+  if (!negotiate.hidden) {
+    negotiate.href = "#negotiate/" + player.marketId;
+    negotiate.textContent = availability.freeAgent ? "Negotiate contract" : "Make an offer";
+  }
   document.querySelector("#player-market-status").textContent = availability?.reason ??
     (player ? "This player is unavailable." : "");
 }

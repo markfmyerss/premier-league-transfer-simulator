@@ -132,7 +132,8 @@ function playerContractEnd(player) {
   if (player.careerContract) return [player.careerContract.expiry, "career"];
   if (player.promoted) return player.promotedContract ?? null;
   if (player.transfermarktId) return overseasContracts[player.transfermarktId] ?? null;
-  const date = lookupPlayerMarketData(player, marketContractDates);
+  const date = lookupPlayerMarketData(player, marketContractDates)
+    ?? lookupPlayerMarketData(player, publishedPremierExpiries);
   return validContractDate(date) ? [date, "pl-catalogue"] : null;
 }
 

@@ -279,6 +279,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 <p id="match" aria-live="polite"></p>
 <a class="button" id="window-link" href="#transfers" hidden>Open transfer window</a>
 <button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button>
+<p data-rollover-status class="source" role="status" hidden></p>
 <p class="source relegation-notice" hidden></p>
 <details class="simulation-details"><summary>Simulation details</summary>
 <p id="previous-season-summary" hidden></p><p id="calendar-budget"></p><p id="start-snapshot"></p><p id="league-ticker"></p>
@@ -327,6 +328,8 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 </nav>
 <div id="squad-roster" class="squad-moves-list"></div>
 <div id="squad-financial" class="stack" hidden>
+  <p id="squad-payroll" class="source"></p>
+  <p id="squad-expiries" class="source" hidden></p>
   <p id="squad-financial-note" class="source" hidden>Open a player’s profile to sell or loan them.</p>
   <div class="squad-table-scroll"><table class="squad-table">
     <thead><tr><th scope="col">Player</th><th scope="col"><button type="button" data-squad-sort="value">Market value</button></th><th scope="col"><button type="button" data-squad-sort="wage">Est. weekly wage</button></th><th scope="col"><button type="button" data-squad-sort="expiry">Contract ends</button></th></tr></thead>
@@ -342,7 +345,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 </div>
 </section>
 <section id="view-transfers" class="panel stack" aria-labelledby="transfers-title" hidden>
-<h2 id="transfers-title">Transfers</h2><nav class="transfer-shortcuts" aria-label="Transfer shortcuts"><a class="button" href="#squad">My squad</a><a class="button" href="#budgets">Budgets</a><a class="button" href="#shortlist">My shortlist</a></nav><p id="window-status"></p><div class="season-transition"><button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button><p class="source relegation-notice" hidden></p><p id="season-transition-error" class="source" role="status" hidden></p></div><details class="transfer-log">
+<h2 id="transfers-title">Transfers</h2><nav class="transfer-shortcuts" aria-label="Transfer shortcuts"><a class="button" href="#squad">My squad</a><a class="button" href="#budgets">Budgets</a><a class="button" href="#shortlist">My shortlist</a></nav><p id="window-status"></p><div class="season-transition"><button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button><p class="source relegation-notice" hidden></p><p data-rollover-status class="source" role="status" hidden></p></div><details class="transfer-log">
 <summary>Completed deals</summary>
 <dl class="transfer-deal-totals">
 <div><dt>Sales income</dt><dd id="deal-total-sales">£0</dd></div>
@@ -463,6 +466,16 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <label id="custom-fee" hidden>Custom fee (£m) <input id="fee" type="number" min="0.001" step="0.001" required></label>
 <div><button class="primary" type="submit">Submit offer</button> <button id="use-counter" type="button" hidden>Use counteroffer</button></div>
 </form>
+<form id="personal-terms" class="stack" hidden>
+<h3>Personal terms</h3>
+<p id="personal-wage-demand" class="source"></p>
+<div class="controls">
+  <label>Contract length <select id="personal-contract-years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5">5 years</option></select></label>
+  <label>Gross weekly wage (£) <input id="personal-weekly-wage" type="number" inputmode="numeric" min="1" step="1" required></label>
+</div>
+<p id="personal-contract-preview" class="source"></p>
+<div><button type="submit" class="primary">Confirm signing</button></div>
+</form>
 <p id="outcome" role="status"></p>
 </section>
 </main>
@@ -484,12 +497,12 @@ const europeanScouting = [];
 </script>
 <script src="league-data.js?v=2"></script>
 <script src="league-rosters.js?v=1"></script>
-<script src="market-values.js?v=11"></script>
+<script src="market-values.js?v=12"></script>
 <script src="budget-history.js?v=3"></script>
 <script src="career-clubs.js?v=2"></script>
-<script src="season-save.js?v=9"></script>
+<script src="season-save.js?v=10"></script>
 <script src="budgets.js?v=11"></script>
-<script src="outgoing.js?v=25"></script>
+<script src="outgoing.js?v=26"></script>
 <script src="scouting/primary-positions.js?v=1"></script>
 <script src="team-sheet.js?v=13"></script>
 <script src="club-branding.js?v=10"></script>
@@ -497,14 +510,15 @@ const europeanScouting = [];
 <script src="cpu-selection-data.js?v=1"></script>
 <script src="promotion-rosters.js?v=1"></script>
 <script src="promotion.js?v=1"></script>
-<script src="calendar.js?v=37"></script>
+<script src="calendar.js?v=38"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
-<script src="transfer-market.js?v=36"></script>
+<script src="transfer-market.js?v=37"></script>
 <script src="negotiation-model.js?v=2"></script>
-<script src="negotiations.js?v=19"></script>
+<script src="negotiations.js?v=20"></script>
 <script src="squad-stats.js?v=3"></script>
 <script src="contract-extension.js?v=2"></script>
+<script src="contract-lifecycle.js?v=1"></script>
 <script>
 if (!managedClub) {
   location.replace("./");

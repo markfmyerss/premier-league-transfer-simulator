@@ -682,13 +682,40 @@ function generateNextFixtures(clubs, start) {
     });
 }
 
-function finishSummerWindow() {
-  if (!atEnd || seasonYear !== 2026) return;
+let preparingSeasonRollover = false;
+function showRolloverStatus(message) {
+  for (const status of document.querySelectorAll("[data-rollover-status]")) {
+    status.textContent = message;
+    status.hidden = !message;
+  }
+}
+
+async function finishSummerWindow() {
+  if (!atEnd || seasonYear !== 2026 || preparingSeasonRollover) return;
   const ranked = rankedStandings();
   const relegated = ranked.slice(-3).map(({club}) => club);
-  if (relegated.includes(managedClub) ||
-      !window.confirm("Close the summer 2027 window and start 2027/28 with your current squad?")) return;
-  const startDate = "2027-08-14";
+  if (relegated.includes(managedClub)) return;
+  preparingSeasonRollover = true;
+  showRolloverStatus("Checking contracts for next season…");
+  try {
+    await loadScoutingData();
+    await loadMarketValues();
+  } catch {
+    showRolloverStatus("Contract data couldn’t load. Try closing the window again.");
+    return;
+  } finally {
+    preparingSeasonRollover = false;
+  }
+  const startDate = nextSeasonKickoff;
+  const releases = expiringManagedPlayers(startDate);
+  const roster = managedPlayers().filter(player => !releases.includes(player));
+  if (roster.length < 11 || !roster.some(player => player.position === "GK")) {
+    showRolloverStatus("You need eleven players and a goalkeeper after expiring contracts. Renew or sign players before closing the window.");
+    return;
+  }
+  showRolloverStatus("");
+  const warning = releases.length ? "\n\nLeaving when their contracts expire: " + releases.map(player => player.name).join(", ") + "." : "";
+  if (!window.confirm("Close the summer 2027 window and start 2027/28?" + warning)) return;
   const promoted = fixedPromotions;
   const clubs = [...ranked.slice(0, -3).map(({club}) => club), ...promoted];
   const ratingTable = ranked.map(({club, played, wins, draws, losses, gf, ga, points}) =>
@@ -703,10 +730,11 @@ function finishSummerWindow() {
   const league = {standings:table.map(([club]) => [club, {club, played:0, wins:0, draws:0, losses:0, gf:0, ga:0, points:0}]),
     results:[], reports:[]};
   const rosters = {...leagueRosters, ...promotionRosters};
-  if (!storeSeason({opening, clock, league, rosters, budget:plan.january, plan})) {
-    const error = document.querySelector("#season-transition-error");
-    error.textContent = seasonSaveError.textContent;
-    error.hidden = false;
+  const players = snapshot.players.map(player => releases.includes(player) ? {...player, currentClubId:freeAgentClub.id} : player);
+  const careerClubsAfterExpiry = releases.length && !snapshot.clubs.some(club => club.id === freeAgentClub.id)
+    ? [...snapshot.clubs, freeAgentClub] : snapshot.clubs;
+  if (!storeSeason({opening, clock, league, rosters, players, clubs:careerClubsAfterExpiry, budget:plan.january, plan})) {
+    showRolloverStatus(seasonSaveError.textContent);
     return;
   }
   location.hash = "#calendar";

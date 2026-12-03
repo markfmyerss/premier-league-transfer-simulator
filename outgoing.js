@@ -161,6 +161,13 @@ function renderSquadFinancial() {
       expiry:contract ? Date.parse(contractExpiryForOffers(contract)) : null,
     };
   }).sort((a, b) => compareSquadValues(a, b, financialSquadSort));
+  const payroll = financials.reduce((sum, player) => sum + (player.wage ?? 0), 0);
+  document.querySelector("#squad-payroll").textContent = financials.some(player => player.wage === null)
+    ? "Loading weekly squad wages…" : "Squad wages · " + weeklyWageFormat.format(payroll) + " per week";
+  const expiryNote = document.querySelector("#squad-expiries");
+  const expiring = seasonYear === 2026 && atEnd ? expiringManagedPlayers(nextSeasonKickoff) : [];
+  expiryNote.hidden = !expiring.length;
+  if (expiring.length) expiryNote.textContent = "Contracts ending before next season · " + expiring.map(player => player.name).join(", ");
   const rows = financials.map(({player, profile, waiting, contract, wage, wageSource, wageAgreed}) => {
     const row = document.createElement("tr");
     const name = document.createElement("th");
