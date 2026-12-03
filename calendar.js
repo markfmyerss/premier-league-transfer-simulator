@@ -152,17 +152,6 @@ function expectedGoals(home, away, homePlan, awayPlan) {
   return matchGoalMeans(matchModel, home, away, homePlan, awayPlan);
 }
 
-function sampleGoals(mean) {
-  const limit = Math.exp(-mean);
-  let goals = 0;
-  let product = Math.random();
-  while (product > limit) {
-    goals++;
-    product *= Math.random();
-  }
-  return goals;
-}
-
 function createLeagueMatch(home, away) {
   const clubs = [home, away];
   const plans = clubs.map(club => club === managedClub ? managedMatchPlan() : cpuMatchPlan(club));
@@ -171,33 +160,68 @@ function createLeagueMatch(home, away) {
     club:clubs[index], mean:means[index], lineup, bench, roles, formation,
     onPitch:lineup.slice(), goals:0, subs:[],
   }));
-  return {sides, minute:0, events:[], modelVersion:goalModelVersion};
+  return {
+    sides, minute:0, events:[], modelVersion:goalModelVersion,
+    firstStoppage:1 + Math.floor(Math.random() * 3),
+    secondStoppage:3 + Math.floor(Math.random() * 5),
+  };
+}
+
+function addMatchCommentary(match, kind, text) {
+  if (!match.commentary) return;
+  match.commentary.push({clock:matchClockMinute(match), kind, text});
+  if (match.commentary.length > 8) match.commentary.shift();
+  if (kind === "goal" || kind === "phase") document.querySelector("#match-announcement").textContent = text;
 }
 
 function advanceLeagueMatch(match) {
-  const segment = 15;
-  match.minute += segment;
-  for (const side of match.sides) {
-    const goals = sampleGoals(side.mean * segment / 90);
-    side.goals += goals;
-    for (let i = 0; i < goals; i++) {
-      const minute = match.minute - Math.floor(Math.random() * segment);
-      const roles = match.modelVersion === goalModelVersion ? side.roles : null;
-      match.events.push(goalEvent(side.club, side.onPitch, minute, roles));
+  if (match.minute >= matchLength(match)) return;
+  match.minute++;
+  const [home, away] = match.sides;
+  const duration = matchLength(match);
+  const goaltender = side => side.onPitch[side.roles.indexOf("GK")];
+  const goalSide = goalSideForMinute(home.mean, away.mean, duration, Math.random(), Math.random());
+  if (goalSide !== null) {
+    const side = match.sides[goalSide];
+    const roles = match.modelVersion === goalModelVersion ? side.roles : null;
+    const event = goalEvent(side.club, side.onPitch, match.minute, roles);
+    event.clock = matchClockMinute(match);
+    side.goals++;
+    match.events.push(event);
+    const scorer = event.scorer?.name ?? side.club;
+    const assist = event.assist ? " Assisted by " + event.assist.name + "." : "";
+    addMatchCommentary(match, "goal", "Goal for " + side.club + ". " + scorer + "." + assist);
+  } else if (match.commentary && Math.random() < (5 + 2.2 * (home.mean + away.mean)) / duration) {
+    const side = Math.random() * (home.mean + away.mean) < home.mean ? home : away;
+    const keeper = goaltender(side === home ? away : home);
+    const shooter = pickPlayer(side.onPitch, player => scoringWeights[player.position] ?? 0);
+    if (shooter) {
+      const description = keeper && Math.random() < 0.5
+        ? keeper.name + " saves a shot from " + shooter.name + "."
+        : shooter.name + " fires wide for " + side.club + ".";
+      addMatchCommentary(match, "chance", description);
     }
-    if (match.minute === 60) makeMatchSubstitutions(side, match.minute);
   }
-  if (match.minute === 60 && match.modelVersion === goalModelVersion && match.sides.some(side => side.subs.length)) {
-    const [home, away] = match.sides;
-    const plans = match.sides.map(side => evaluateLineup(side.club, side.formation, side.onPitch, []));
-    [home.mean, away.mean] = expectedGoals(home.club, away.club, ...plans);
+
+  if (match.minute === matchHalfEnd(match)) addMatchCommentary(match, "phase", "Half-time.");
+  if (match.minute === 60 + (match.firstStoppage ?? 0)) {
+    for (const side of match.sides) {
+      if (!side.roles.length) continue;
+      makeMatchSubstitutions(side, 60);
+      if (side.subs.length) {
+        addMatchCommentary(match, "substitution", side.club + " bring on " + side.subs.map(change => change.in.name).join(", ") + ".");
+      }
+    }
+    if (match.modelVersion === goalModelVersion && match.sides.some(side => side.subs.length)) {
+      const plans = match.sides.map(side => evaluateLineup(side.club, side.formation, side.onPitch, []));
+      [home.mean, away.mean] = expectedGoals(home.club, away.club, ...plans);
+    }
   }
-  match.events.sort((a, b) => a.minute - b.minute);
 }
 
 function simulateOtherMatch(home, away) {
   const match = createLeagueMatch(home, away);
-  while (match.minute < 90) advanceLeagueMatch(match);
+  while (match.minute < matchLength(match)) advanceLeagueMatch(match);
   finishLeagueMatch(match);
 }
 
@@ -226,6 +250,9 @@ const previousMonth = document.querySelector("#previous");
 const firstSeasonMonth = new Date(seasonYear + "-08-01T00:00:00Z");
 const live = document.querySelector("#match");
 const step = document.querySelector("#step");
+const matchSpeed = document.querySelector("#match-speed");
+let pendingMatchSave = false;
+let shownCommentary = null;
 const iso = date => date.toISOString().slice(0, 10);
 const format = options => new Intl.DateTimeFormat("en-GB", {...options, timeZone:"UTC"});
 const latestResultDate = seasonRealResults.at(-1)?.[0];
@@ -245,47 +272,49 @@ let selectedFixture;
 let scheduleView = "matchdays";
 
 
-function showFixture(fixture) {
+function showFixture(fixture, updateOnly = false) {
   const result = results.get(fixture.date);
   const liveMatch = active?.fixture === fixture ? active : null;
   const teams = fixture.home ? [managedClub, fixture.opponent] : [fixture.opponent, managedClub];
   const score = result?.score ?? (liveMatch && matchScore(liveMatch));
   document.querySelector("#fixture-title").textContent = teams.join(score ? " " + score + " " : " v ");
-  const marks = document.querySelector("#fixture-clubs");
-  marks.replaceChildren(...teams.map(club => clubCrest(club)));
-  marks.hidden = false;
+  if (!updateOnly) {
+    const marks = document.querySelector("#fixture-clubs");
+    marks.replaceChildren(...teams.map(club => clubCrest(club)));
+    marks.hidden = false;
+  }
   const date = format({day:"numeric", month:"long", year:"numeric"}).format(new Date(fixture.date));
   const status = result ? (result.real ? "Real result" : "Full time") + " · " + managedClub + " " + result.outcome.toLowerCase()
-    : liveMatch ? (liveMatch.minute ? "Live · " + liveMatch.minute + "′" : "Kick-off") : "Scheduled";
+    : liveMatch ? (liveMatch.minute && liveMatch.minute !== matchHalfEnd(liveMatch)
+      ? "Live · " + matchClockStatus(liveMatch) : matchClockStatus(liveMatch)) : "Scheduled";
   const original = rescheduledManagedFixtures.get(fixture.date);
   const moved = original ? " · Originally scheduled for "
     + format({day:"numeric",month:"short"}).format(new Date(original)) : "";
   document.querySelector("#fixture-note").textContent = date + " · " + status + moved;
-  const report = result ?? liveMatch;
+  renderFixtureCommentary(liveMatch);
+  if (updateOnly) return;
+  const report = result ?? (liveMatch?.commentary ? null : liveMatch);
   document.querySelector("#goal-events").replaceChildren(...(report?.events ?? []).map(event => {
     const item = document.createElement("li");
     const scorer = event.scorer?.name ?? event.team;
-    item.textContent = event.minute + "′ · " + scorer + (event.assist ? " · Assist: " + event.assist.name : "");
+    item.textContent = matchEventMinute(event) + " · " + scorer + (event.assist ? " · Assist: " + event.assist.name : "");
     return item;
   }));
-  const players = document.querySelector("#match-players");
-  players.replaceChildren();
-  if (!result || result.real) return;
-  const table = document.createElement("table");
-  const labels = table.insertRow();
-  for (const label of [managedClub + " · " + result.formation, "Goals", "Assists"]) {
-    const heading = document.createElement("th");
-    heading.scope = "col";
-    heading.textContent = label;
-    labels.append(heading);
-  }
-  for (const player of [...result.lineup,...result.subs.map(sub => sub.in)]) {
-    const sub = result.subs.find(entry => sameMatchPlayer(entry.in, player));
-    setCells(table.insertRow(), [player.name + (sub ? " · on " + sub.minute + "′" : ""),
-      result.events.filter(event => sameMatchPlayer(event.scorer, player)).length,
-      result.events.filter(event => sameMatchPlayer(event.assist, player)).length]);
-  }
-  players.append(table);
+
+}
+
+function renderFixtureCommentary(match) {
+  const feed = document.querySelector("#fixture-commentary");
+  feed.hidden = !match?.commentary;
+  const latest = match?.commentary?.at(-1);
+  if (shownCommentary === latest) return;
+  shownCommentary = latest;
+  document.querySelector("#commentary-events").replaceChildren(...(match?.commentary ?? []).slice().reverse().map(event => {
+    const row = document.createElement("li");
+    row.dataset.kind = event.kind;
+    row.textContent = event.clock + " · " + event.text;
+    return row;
+  }));
 }
 
 function selectFixture(fixture) {
@@ -338,7 +367,7 @@ function renderMatchdays() {
       score.className = "result";
       score.textContent = result ? result.score : matchScore(active);
       scoreline.append(score);
-      status.textContent = result ? (result.real ? result.outcome + " · Real" : result.outcome) : active.minute + "′";
+      status.textContent = result ? (result.real ? result.outcome + " · Real" : result.outcome) : matchClockStatus(active);
     } else {
       status.textContent = "Scheduled";
     }
@@ -401,11 +430,11 @@ function renderCalendar() {
       opponentCode.textContent = code;
       opponent.append(opponentCode,venue);
       day.append(opponent,clubCrest(fixture.opponent,"crest-calendar"));
-      if (result) {
+      if (result || active?.fixture === fixture) {
         const score = document.createElement("span");
         score.className = "score";
-        score.textContent = result.score + " " + result.outcome[0];
-        day.dataset.result = result.outcome;
+        score.textContent = result ? result.score + " " + result.outcome[0] : matchScore(active);
+        if (result) day.dataset.result = result.outcome;
         day.append(score);
       }
     } else if (key === januaryOpening) {
@@ -435,6 +464,7 @@ function pause() {
   running = false;
   advance.textContent = atEnd ? "Season complete" : "Play simulation";
   advance.disabled = atEnd;
+  flushMatchSave();
 }
 
 function queueMatchday(date) {
@@ -448,14 +478,24 @@ function matchScore(match) {
 
 function kickOffManagedFixture(fixture) {
   const [home, away] = fixture.home ? [managedClub, fixture.opponent] : [fixture.opponent, managedClub];
-  active = {...createLeagueMatch(home, away), fixture};
-  selectFixture(fixture);
-  renderMatchdays();
-  live.textContent = "Kick-off · " + (fixture.home ? managedClub + " v " + fixture.opponent : fixture.opponent + " v " + managedClub);
+  active = {...createLeagueMatch(home, away), fixture, commentary:[]};
+  addMatchCommentary(active, "phase", "Kick-off.");
+  selectedFixture = fixture;
+  const [year, monthNumber] = fixture.date.split("-").map(Number);
+  month = new Date(Date.UTC(year, monthNumber - 1, 1));
+  renderCalendar();
+  showFixture(fixture);
+  live.textContent = "Kick-off · " + home + " 0–0 " + away;
 }
 
 function restoreActiveMatch(saved, fixture) {
-  if (saved.sides) return {...saved, fixture};
+  if (saved.sides) {
+    const commentary = saved.commentary ?? saved.events.map(event => ({
+      clock:matchEventMinute(event), kind:"goal",
+      text:"Goal for " + event.team + ". " + (event.scorer?.name ?? "") + (event.scorer ? "." : ""),
+    }));
+    return {...saved, fixture, commentary:commentary.slice(-8)};
+  }
 
   // Older saves retain the score, original odds, lineups, and events of a match already in progress.
   const controlled = {
@@ -466,14 +506,34 @@ function restoreActiveMatch(saved, fixture) {
     club:fixture.opponent, goals:saved.opponent, mean:saved.means[1], lineup:saved.opponentLineup,
     bench:[], roles:[], formation:null, onPitch:saved.opponentLineup.slice(), subs:[],
   };
-  return {fixture, minute:saved.minute, events:saved.events, sides:fixture.home ? [controlled, opponent] : [opponent, controlled]};
+  return {fixture, minute:saved.minute, events:saved.events, commentary:[], sides:fixture.home ? [controlled, opponent] : [opponent, controlled]};
 }
 
-function tick() {
+function flushMatchSave() {
+  if (pendingMatchSave && storeSeason()) pendingMatchSave = false;
+}
+
+window.addEventListener("pagehide", flushMatchSave);
+
+function tick(forceSave = true) {
   if (atEnd) return false;
+  const previousMatch = active;
+  const previousGoals = active?.events.length;
   const shouldContinue = advanceSeason();
-  storeSeason();
+  pendingMatchSave = true;
+  if (forceSave || !active || previousMatch !== active || active.events.length !== previousGoals
+      || active.minute % 5 === 0 || active.minute === matchHalfEnd(active)) flushMatchSave();
   return shouldContinue;
+}
+
+function updateLiveFixture(fixture) {
+  const key = '[data-fixture="' + fixture.date + '"]';
+  const score = matchScore(active);
+  for (const node of document.querySelectorAll(key + " .result, " + key + " .score")) node.textContent = score;
+  for (const node of document.querySelectorAll(key + " .matchcard-status")) node.textContent = matchClockStatus(active);
+  const gridCell = document.querySelector("#calendar " + key);
+  gridCell?.setAttribute("aria-label", (fixture.home ? "Home against " : "Away at ") + fixture.opponent
+    + ", " + matchClockStatus(active) + ", " + score);
 }
 
 function advanceSeason() {
@@ -486,8 +546,9 @@ function advanceSeason() {
     advanceLeagueMatch(active);
     const score = matchScore(active);
     const teams = active.sides.map(side => side.club);
-    live.textContent = (active.minute === 90 ? "Full time" : active.minute + "′") + " · " + teams.join(" " + score + " ");
-    if (active.minute === 90) {
+    live.textContent = matchClockStatus(active) + " · " + teams.join(" " + score + " ");
+    if (active.minute >= matchLength(active)) {
+      document.querySelector("#match-announcement").textContent = live.textContent;
       const played = active.sides.find(side => side.club === managedClub);
       const opponent = active.sides.find(side => side.club !== managedClub);
       results.set(active.fixture.date, {
@@ -504,9 +565,9 @@ function advanceSeason() {
       selectFixture(finished);
       renderCalendar();
     } else {
-      if (selectedFixture === active.fixture) showFixture(active.fixture);
+      if (selectedFixture === active.fixture) showFixture(active.fixture, true);
       else selectFixture(active.fixture);
-      renderMatchdays();
+      updateLiveFixture(active.fixture);
     }
     return true;
   }
@@ -539,8 +600,12 @@ function advanceSeason() {
 }
 
 function play() {
-  if (!running || !tick()) return;
-  timer = setTimeout(play, active ? 420 : 145);
+  if (!running || !tick(false)) return;
+  const fast = matchSpeed.value === "fast";
+  const delay = !active ? (fast ? 45 : 145)
+    : active.minute === matchHalfEnd(active) ? (fast ? 200 : 650)
+    : fast ? 50 : 170;
+  timer = setTimeout(play, delay);
 }
 
 advance.addEventListener("click", () => {
@@ -583,10 +648,6 @@ function updateTransfers() {
   updateOutgoingWindow(window);
 }
 
-function sameMatchPlayer(candidate, player) {
-  return candidate && (player.id ? candidate.id === player.id : candidate.name === player.name);
-}
-
 function renderReport(report) {
   document.querySelector("#report-title").textContent = report?.label ?? "Match report";
   document.querySelector("#report-date").textContent = report
@@ -594,30 +655,11 @@ function renderReport(report) {
     : "Select a completed result from the league table.";
   document.querySelector("#report-events").replaceChildren(...(report?.events ?? []).map(event => {
     const item = document.createElement("li");
-    item.textContent = event.minute + "′ · " + (event.scorer?.name ?? event.team) + " (" + event.team + ")"
+    item.textContent = matchEventMinute(event) + " · " + (event.scorer?.name ?? event.team) + " (" + event.team + ")"
       + (event.assist ? " · Assist: " + event.assist.name : "");
     return item;
   }));
-  document.querySelector("#report-lineups").replaceChildren(...(report?.lineups ?? []).map(([club, lineup]) => {
-    const table = document.createElement("table");
-    const sheet = report.teamSheets?.[club] ?? (club === managedClub ? report.teamSheet : null);
-    table.createCaption().textContent = club + (sheet?.formation ? " · " + sheet.formation : " · Starting XI");
-    const header = table.insertRow();
-    for (const label of ["Player", "Goals", "Assists"]) {
-      const th = document.createElement("th");
-      th.scope = "col";
-      th.textContent = label;
-      header.append(th);
-    }
-    for (const player of [...lineup,...(sheet?.subs ?? []).map(sub => sub.in)]) {
-      const change = sheet?.subs.find(sub => sameMatchPlayer(sub.in, player) || sameMatchPlayer(sub.out, player));
-      const action = change ? " · " + (sameMatchPlayer(change.in, player) ? "on " : "off ") + change.minute + "′" : "";
-      setCells(table.insertRow(), [player.name + action,
-        report.events.filter(event => event.team === club && sameMatchPlayer(event.scorer, player)).length,
-        report.events.filter(event => event.team === club && sameMatchPlayer(event.assist, player)).length]);
-    }
-    return table;
-  }));
+
 }
 
 function careerSeasonLabel(year) {

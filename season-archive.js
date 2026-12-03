@@ -13,7 +13,7 @@ function archiveCompletedSeason() {
   }
   const matches = [...reports].map(([id, report]) => {
     const events = (report.events ?? []).map(event =>
-      [event.team, playerIndex(event.scorer), playerIndex(event.assist), event.minute]);
+      [event.team, playerIndex(event.scorer), playerIndex(event.assist), event.minute, event.clock]);
     const lineups = (report.lineups ?? []).map(([club, lineup]) => {
       const sheet = report.teamSheets?.[club] ?? (club === managedClub ? report.teamSheet : null);
       const subs = (sheet?.subs ?? []).map(sub => [playerIndex(sub.in), playerIndex(sub.out), sub.minute]);
@@ -39,8 +39,8 @@ function archivedPlayer(index) {
 }
 
 function archivedMatchEvents(match) {
-  return match[3].map(([team, scorer, assist, minute]) => ({
-    team, scorer:archivedPlayer(scorer), assist:archivedPlayer(assist), minute,
+  return match[3].map(([team, scorer, assist, minute, clock]) => ({
+    team, scorer:archivedPlayer(scorer), assist:archivedPlayer(assist), minute, clock,
   }));
 }
 
