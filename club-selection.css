@@ -53,7 +53,7 @@ h1 {margin:0;font:700 clamp(2.4rem,6vw,4.15rem)/1 "IBM Plex Sans Condensed",syst
   ::view-transition-group(*) {animation-duration:0s}
 }
 
-.brand a {color:inherit;text-decoration:none}
+.brand a {color:inherit;font:700 clamp(1.35rem,2.5vw,1.85rem)/1 "IBM Plex Sans Condensed",system-ui,sans-serif;letter-spacing:.025em;text-decoration:none;text-transform:uppercase;white-space:nowrap}
 .saves-button {
   font:inherit;font-weight:600;cursor:pointer;background:#252934;color:inherit;
   border:1px solid #45536b;border-radius:.55rem;padding:.45rem .8rem;
