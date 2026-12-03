@@ -277,7 +277,9 @@ function reviewImage(review, portrait) {
     text(award.name, 290, y + 40, 39, 726);
     if (award.note) text(award.note, 290, y + 76, 26, 726, 500, "#c7d5eb");
   }
-  if (review.incomplete) text("Some older match or player data was unavailable.", 64, height - 58, 23, 952, 500, "#c7d5eb");
+  if (review.incomplete) text("Some older match or player data was unavailable.", 64, height - 58, 23, 680, 500, "#c7d5eb");
+  ctx.textAlign = "right";
+  text("built by: markfm18", width - 64, height - 58, 25, 240, 600, "#c7d5eb");
   return canvas;
 }
 
