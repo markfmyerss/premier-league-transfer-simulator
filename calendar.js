@@ -249,7 +249,6 @@ const title = document.querySelector("#month");
 const previousMonth = document.querySelector("#previous");
 const firstSeasonMonth = new Date(seasonYear + "-08-01T00:00:00Z");
 const live = document.querySelector("#match");
-const step = document.querySelector("#step");
 const matchSpeed = document.querySelector("#match-speed");
 let pendingMatchSave = false;
 let shownCommentary = null;
@@ -515,13 +514,13 @@ function flushMatchSave() {
 
 window.addEventListener("pagehide", flushMatchSave);
 
-function tick(forceSave = true) {
+function tick() {
   if (atEnd) return false;
   const previousMatch = active;
   const previousGoals = active?.events.length;
   const shouldContinue = advanceSeason();
   pendingMatchSave = true;
-  if (forceSave || !active || previousMatch !== active || active.events.length !== previousGoals
+  if (!active || previousMatch !== active || active.events.length !== previousGoals
       || active.minute % 5 === 0 || active.minute === matchHalfEnd(active)) flushMatchSave();
   return shouldContinue;
 }
@@ -583,7 +582,6 @@ function advanceSeason() {
     if (seasonYear > 2026) returnWindowLoans("summer");
     budget = budgetPlan.summer;
     showDate();
-    step.disabled = true;
     pause();
     return false;
   }
@@ -600,7 +598,7 @@ function advanceSeason() {
 }
 
 function play() {
-  if (!running || !tick(false)) return;
+  if (!running || !tick()) return;
   const fast = matchSpeed.value === "fast";
   const delay = !active ? (fast ? 45 : 145)
     : active.minute === matchHalfEnd(active) ? (fast ? 200 : 650)
@@ -613,10 +611,6 @@ advance.addEventListener("click", () => {
   running = true;
   advance.textContent = "Pause";
   play();
-});
-step.addEventListener("click", () => {
-  pause();
-  tick();
 });
 previousMonth.addEventListener("click", () => {
   if (month <= firstSeasonMonth) return;
@@ -903,7 +897,6 @@ function initializeSeason() {
   initializeBudgets();
   if (atEnd) {
     if (!restoredSeason) budget = budgetPlan.summer;
-    step.disabled = true;
     pause();
   }
   showDate();

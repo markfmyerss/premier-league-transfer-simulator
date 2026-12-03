@@ -189,12 +189,20 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .budget-balance.sales { color:#a3efc6; }
 .budget-method summary { cursor:pointer; }
 .calendar-control{display:grid;gap:.65rem}
-.calendar-control-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.65rem 1rem}
+.calendar-control-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem 1.25rem}
 .calendar-control #calendar-title{font-size:1.55rem}
 .calendar-control #state{font-size:.9rem;margin-top:.15rem}
-.calendar-control-actions{display:flex;align-items:center;gap:.45rem}
-.calendar-control #step{background:transparent;border-color:transparent;color:var(--muted)}
-.calendar-control #step:hover:not(:disabled){background:#20334e;color:var(--text)}
+.calendar-control-actions{display:grid;grid-template-columns:repeat(3,auto);gap:.55rem}
+.calendar-control-actions > *{display:flex;align-items:center;justify-content:center;min-height:2.75rem;line-height:1.2;white-space:nowrap}
+.simulation-pace{gap:.45rem;padding:0 .6rem;border:1px solid var(--line);border-radius:.6rem;background:#213653}
+.simulation-pace label{font-size:.85rem;color:var(--muted)}
+.simulation-pace select{width:auto;margin:0;padding:.3rem .2rem;border:0;background:transparent}
+.simulation-pace option{background:#213653;color:var(--text)}
+.calendar-control-actions #advance{min-width:9.5rem}
+@media(max-width:540px){
+  .calendar-control-actions{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .calendar-control-actions #advance{grid-column:1/-1}
+}
 .calendar-control #match{justify-self:start;margin:0;padding:.3rem .6rem;border-left:2px solid var(--accent);background:#1c304b;border-radius:.24rem;font-size:.95rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
 .calendar-control #match:empty{position:absolute;clip-path:inset(50%);padding:0}
 .calendar-control #window-link{justify-self:start;font-size:.875rem}
@@ -265,9 +273,6 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .season-history-tabs{display:flex;gap:.45rem;flex-wrap:wrap}
 .season-history-tabs [aria-current]{border-color:#a7c6f9;background:#2c466e}
 .squad-wage-source{display:block;font-size:.75rem}
-.calendar-control-actions{flex-wrap:wrap}
-.simulation-pace{display:grid;gap:.1rem;color:var(--muted);font-size:.75rem}
-.simulation-pace select{margin:0;padding:.35rem .5rem;font-size:.9rem}
 .match-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #fixture-commentary h4{margin:.7rem 0 .3rem}
 #commentary-events{list-style:none;padding:0;margin:0;display:grid;gap:.25rem}
@@ -285,7 +290,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 <div class="panel calendar-control">
 <div class="calendar-control-head">
 <div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status"></p></div>
-<div class="calendar-control-actions"><a class="button" href="./#choose-club">New career</a><label class="simulation-pace">Match speed<select id="match-speed"><option value="live">Live</option><option value="fast">Fast</option></select></label><button class="primary" type="button" id="advance">Play simulation</button><button type="button" id="step" title="Advance one minute during a match">Step</button></div>
+<div class="calendar-control-actions"><a class="button" href="./#choose-club">New career</a><div class="simulation-pace"><label for="match-speed">Match speed</label><select id="match-speed"><option value="live">Live</option><option value="fast">Fast</option></select></div><button class="primary" type="button" id="advance">Play simulation</button></div>
 </div>
 <p id="match"></p><p id="match-announcement" class="match-announcement" role="status"></p>
 <a class="button" id="window-link" href="#transfers" hidden>Open transfer window</a>
@@ -294,7 +299,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 <p class="source relegation-notice" hidden></p>
 <details class="simulation-details"><summary>Simulation details</summary>
 <p id="previous-season-summary" hidden></p><p id="calendar-budget"></p><p id="start-snapshot"></p><p id="league-ticker"></p>
-<p id="season-save-status" role="status">This career autosaves after your first simulation step.</p>
+<p id="season-save-status" role="status">This career autosaves when you start the simulation.</p>
 <div class="season-save-actions"><button type="button" id="save-season">Save season</button></div>
 </details>
 <p id="season-save-error" class="source" role="status" hidden></p>
@@ -527,7 +532,7 @@ const europeanScouting = [];
 <script src="promotion.js?v=1"></script>
 <script src="live-start.js?v=1"></script>
 <script src="match-clock.js?v=1"></script>
-<script src="calendar.js?v=42"></script>
+<script src="calendar.js?v=43"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
 <script src="transfer-market.js?v=38"></script>
