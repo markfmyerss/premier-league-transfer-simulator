@@ -12,6 +12,11 @@ const aliases = {
   "Nott'm Forest": "Nottingham Forest",
   Spurs: "Tottenham Hotspur",
 };
+// The league confirms this final while the feed still flags it as in progress.
+// https://www.premierleague.com/en/clubs/9/stats
+const verifiedFinals = new Map([
+  ["125", ["2026-12-01", "Coventry City", "Ipswich Town", 2, 0]],
+]);
 const londonDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit",
 });
@@ -69,12 +74,16 @@ for (const match of matches) {
     if (clubDates.has(key)) throw new Error(club + " has two fixtures dated " + date);
     clubDates.add(key);
   }
-  if (match.finished === "0") {
+  const verified = match.finished === "0" ? verifiedFinals.get(match.fixture_id) : null;
+  if (verified && (verified[0] !== date || verified[1] !== home || verified[2] !== away)) {
+    throw new Error("Verified result does not match the fixture: " + match.fixture_id);
+  }
+  if (match.finished === "0" && !verified) {
     fixtures.push([date, home, away]);
     continue;
   }
 
-  const scores = [match.home_score, match.away_score].map(score => score?.trim() ? Number(score) : NaN);
+  const scores = verified ? verified.slice(3) : [match.home_score, match.away_score].map(score => score?.trim() ? Number(score) : NaN);
   if (!scores.every(score => Number.isSafeInteger(score) && score >= 0)) {
     throw new Error("Missing or invalid final score: " + match.fixture_id);
   }

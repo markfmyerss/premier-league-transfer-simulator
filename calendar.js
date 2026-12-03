@@ -1,6 +1,7 @@
 const londonToday = new Intl.DateTimeFormat("en-CA", {
   timeZone:"Europe/London", year:"numeric", month:"2-digit", day:"2-digit",
 }).format(new Date());
+reconcileRescheduledResults(restoredSeason, realLeagueResults, managedClub);
 const seasonOpening = restoredSeason?.opening ?? {
   ...buildLiveStart(londonToday, startingTable, leagueFixtures, realLeagueResults),
   playerValues: simulationPlayerValues,
@@ -355,7 +356,7 @@ function renderMatchdays() {
     button.dataset.fixture = fixture.date;
     button.setAttribute("aria-pressed", String(selectedFixture === fixture));
     const label = document.createElement("small");
-    label.textContent = date + (fixture.home ? " · Home" : " · Away") + (liveMatch ? " · Live" : "");
+    label.textContent = date + (fixture.home ? " · Home" : " · Away") + (liveMatch ? " · Live" : rescheduledManagedFixtures.has(fixture.date) && !result ? " · Sim date" : "");
     const opponent = document.createElement("strong");
     opponent.textContent = fixture.opponent;
     const scoreline = document.createElement("span");

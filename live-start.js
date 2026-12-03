@@ -53,3 +53,43 @@ function buildLiveStart(startDate, table, publishedFixtures, publishedResults) {
     rescheduledFixtures,
   };
 }
+
+// Apply late confirmations only to fixtures still waiting to be played in a live-start save.
+function reconcileRescheduledResults(save, publishedResults, managedClub) {
+  const opening = save?.opening;
+  if (!opening?.rescheduledFixtures?.length || (opening.year ?? 2026) !== 2026) return;
+  const {clock, league} = save;
+  const finals = new Map(publishedResults.filter(([date]) => date <= opening.startDate)
+    .map(result => [JSON.stringify(result.slice(0, 3)), result]));
+  const settled = new Set();
+  const standings = new Map(league.standings);
+  for (const [date, home, away, original] of opening.rescheduledFixtures) {
+    const actual = finals.get(JSON.stringify([original, home, away]));
+    if (!actual || clock.atEnd || date < clock.date) continue;
+    const managed = home === managedClub || away === managedClub;
+    const queued = clock.otherMatches.some(match => match[0] === date && match[1] === home && match[2] === away);
+    if (date === clock.date && !(managed ? clock.nextUnitedFixture === date : queued)) continue;
+    if (managed && (clock.active?.fixture.date === date || league.results.some(([day]) => day === date))) continue;
+
+    opening.realResults.push(actual);
+    settled.add(JSON.stringify([date, home, away]));
+    if (managed && clock.nextUnitedFixture === date) delete clock.nextUnitedFixture;
+    const [, , , homeGoals, awayGoals] = actual;
+    for (const [club, gf, ga] of [[home, homeGoals, awayGoals], [away, awayGoals, homeGoals]]) {
+      const row = standings.get(club);
+      row.played++;
+      row.gf += gf;
+      row.ga += ga;
+      if (gf > ga) { row.wins++; row.points += 3; }
+      else if (gf === ga) { row.draws++; row.points++; }
+      else row.losses++;
+    }
+  }
+  if (!settled.size) return;
+  const keep = match => !settled.has(JSON.stringify(match.slice(0, 3)));
+  opening.fixtures = opening.fixtures.filter(keep);
+  opening.rescheduledFixtures = opening.rescheduledFixtures.filter(keep);
+  clock.otherMatches = clock.otherMatches.filter(keep);
+  opening.realResults.sort(([a, homeA], [b, homeB]) => a.localeCompare(b) || homeA.localeCompare(homeB));
+  opening.table = startingTableThrough(opening.table, opening.realResults);
+}
