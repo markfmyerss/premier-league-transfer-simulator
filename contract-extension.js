@@ -7,7 +7,7 @@ const extensionStatus = document.querySelector("#contract-extension-status");
 
 function resetContractExtension(player) {
   closeContractExtension();
-  openExtension.hidden = !player || careerComplete();
+  openExtension.hidden = !player || careerComplete() || Boolean(laLigaCapology(player)?.loanExpiry);
   setExtensionStatus("");
 }
 
@@ -20,7 +20,7 @@ function activeExtensionPlayer() {
   if (careerComplete()) return null;
   const [view, id] = location.hash.slice(1).split("/");
   const player = view === "squad-player" ? managedPlayerByProfileId(id) : null;
-  return player ? {player, profile:squadProfilePlayer(id)} : null;
+  return player && !laLigaCapology(player)?.loanExpiry ? {player, profile:squadProfilePlayer(id)} : null;
 }
 
 function extensionExpiry(profile, years) {
@@ -65,7 +65,7 @@ openExtension.addEventListener("click", async () => {
   const current = activeExtensionPlayer();
   if (!current) return;
   extensionYears.value = "1";
-  extensionWage.value = String(playerWeeklyWage(current.profile).pounds);
+  extensionWage.value = String(Math.round(careerMoney(playerWeeklyWage(current.profile).pounds)));
   showExtensionPreview(current.profile);
   setExtensionStatus("");
   extensionForm.hidden = false;
@@ -89,9 +89,9 @@ extensionForm.addEventListener("submit", event => {
   if (extensionForm.hidden || !current) return;
   const {player, profile} = current;
   const years = Number(extensionYears.value);
-  const weeklyGbp = Number(extensionWage.value);
+  const weeklyGbp = careerPounds(Number(extensionWage.value));
   if (![1, 2, 3].includes(years) || !Number.isSafeInteger(weeklyGbp) || weeklyGbp < 1) {
-    setExtensionStatus("Choose a term and enter a positive weekly wage in pounds.");
+    setExtensionStatus("Choose a term and enter a positive weekly wage.");
     return;
   }
   const previous = player.careerContract;
@@ -106,5 +106,5 @@ extensionForm.addEventListener("submit", event => {
   renderContractFacts(activeExtensionPlayer().profile);
   closeContractExtension();
   openExtension.focus();
-  setExtensionStatus("Contract extended to " + contractDateText(expiry) + " at " + weeklyWageFormat.format(weeklyGbp) + " per week.");
+  setExtensionStatus("Contract extended to " + contractDateText(expiry) + " at " + weeklyWageText(weeklyGbp) + " per week.");
 });

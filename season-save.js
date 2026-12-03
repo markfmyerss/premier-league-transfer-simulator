@@ -58,7 +58,7 @@ function storeSeason(rollover = {}) {
       },
       league: rollover.league ?? {standings: [...standings], results: [...results], reports: [...reports]},
       transfers: {
-        budget: rollover.budget ?? budget, plan: rollover.plan ?? budgetPlan, players: rollover.players ?? snapshot.players, clubs: rollover.clubs ?? snapshot.clubs, rosters: rollover.rosters ?? leagueRosters,
+        budget: rollover.budget ?? budget, plan: rollover.plan ?? budgetPlan, players: rollover.players ?? snapshot.players, clubs: rollover.clubs ?? snapshot.clubs, rosters: rollover.rosters ?? careerRosters,
         outgoing: outgoingDeals, signings: [...negotiatedSignings],
       },
       teamSheet: savedTeamSheet,
@@ -104,7 +104,7 @@ function restoreSeasonTransfers(save) {
   budgetPlan = transfers.plan;
   snapshot.players = transfers.players;
   snapshot.clubs = transfers.clubs;
-  Object.assign(leagueRosters, transfers.rosters);
+  Object.assign(careerRosters, transfers.rosters);
   const playersById = new Map(snapshot.players.map(player => [player.id, player]));
   for (const deal of transfers.outgoing) {
     outgoingDeals.push({...deal, player: playersById.get(deal.player.id)});

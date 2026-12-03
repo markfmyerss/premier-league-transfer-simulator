@@ -1,18 +1,19 @@
-const londonToday = new Intl.DateTimeFormat("en-CA", {
-  timeZone:"Europe/London", year:"numeric", month:"2-digit", day:"2-digit",
+const leagueToday = new Intl.DateTimeFormat("en-CA", {
+  timeZone:isLaLigaCareer ? "Europe/Madrid" : "Europe/London", year:"numeric", month:"2-digit", day:"2-digit",
 }).format(new Date());
-reconcileRescheduledResults(restoredSeason, realLeagueResults, managedClub);
+reconcileRescheduledResults(restoredSeason, careerLeagueData.realResults, managedClub);
 const seasonOpening = restoredSeason?.opening ?? {
-  ...buildLiveStart(londonToday, startingTable, leagueFixtures, realLeagueResults),
+  ...buildLiveStart(leagueToday, careerLeagueData.table, careerLeagueData.fixtures, careerLeagueData.realResults),
   playerValues: simulationPlayerValues,
 };
 if (!Object.hasOwn(seasonOpening, "cpuSelection")) {
-  seasonOpening.cpuSelection = cpuSelectionSnapshot.asOf <= seasonOpening.startDate
-    && cpuSelectionSnapshot.matchCount <= seasonOpening.realResults.length ? cpuSelectionSnapshot : null;
+  const selection = isLaLigaCareer ? laLigaCareerData.selection : cpuSelectionSnapshot;
+  seasonOpening.cpuSelection = selection.asOf <= seasonOpening.startDate
+    && selection.matchCount <= seasonOpening.realResults.length ? selection : null;
 }
 if (!Object.hasOwn(seasonOpening, "cpuRosters")) {
   const current = simulationRosterSnapshot;
-  seasonOpening.cpuRosters = !restoredSeason && current.asOf <= seasonOpening.startDate
+  seasonOpening.cpuRosters = !isLaLigaCareer && !restoredSeason && current.asOf <= seasonOpening.startDate
     && current.matchCount <= seasonOpening.realResults.length ? current : null;
 }
 const seasonYear = seasonOpening.year ?? 2026;
@@ -117,14 +118,14 @@ function addReportToView(id, {date, label}) {
   if (recent.length > 12) recent.pop();
 }
 
-const publishedOpeningRosters = new Map(Object.entries(leagueRosters));
+const publishedOpeningRosters = new Map(Object.entries(careerRosters));
 let matchModel;
 
 function initializeMatchModel() {
   const references = {...seasonOpening.lineupReferences};
   for (const [club] of seasonTable) {
     if (references[club]) continue;
-    const roster = seasonOpening.cpuRosters?.squads[club] ?? publishedOpeningRosters.get(club) ?? leagueRosters[club];
+    const roster = seasonOpening.cpuRosters?.squads[club] ?? publishedOpeningRosters.get(club) ?? careerRosters[club];
     references[club] = referenceLineup(cpuMatchPlan(club, roster));
   }
   seasonOpening.lineupReferences = references;
@@ -333,7 +334,7 @@ function applyFixtureBranding(button, opponent) {
   button.classList.add("club-day");
   button.style.setProperty("--opponent-color", background);
   button.style.setProperty("--opponent-accent", kit?.trim ?? accent);
-  button.style.setProperty("--opponent-ink", clubTileInk(background));
+  button.style.setProperty("--opponent-ink", clubBrandText(opponent, background));
   if (kit) {
     button.style.setProperty("--opponent-pattern", kit.motif);
     button.style.setProperty("--opponent-pattern-opacity", kit.opacity);
@@ -852,15 +853,20 @@ async function finishSummerWindow() {
   }
   const startDate = nextSeasonKickoff;
   const releases = expiringManagedPlayers(startDate);
-  const roster = managedPlayers().filter(player => !releases.includes(player));
+  const loans = isLaLigaCareer ? managedPlayers().filter(player => laLigaCapology(player)?.loanExpiry < startDate) : [];
+  const roster = managedPlayers().filter(player => !releases.includes(player) && !loans.includes(player));
   if (roster.length < 11 || !roster.some(player => player.position === "GK")) {
     showRolloverStatus("You need eleven players and a goalkeeper after expiring contracts. Renew or sign players before closing the window.");
     return;
   }
   showRolloverStatus("");
-  const warning = releases.length ? "\n\nLeaving when their contracts expire: " + releases.map(player => player.name).join(", ") + "." : "";
+  const departures = [
+    releases.length ? "Contracts ending: " + releases.map(player => player.name).join(", ") : "",
+    loans.length ? "Loans ending: " + loans.map(player => player.name).join(", ") : "",
+  ].filter(Boolean);
+  const warning = departures.length ? "\n\n" + departures.join("\n") : "";
   if (!window.confirm("Close the summer 2027 window and start 2027/28?" + warning)) return;
-  const promoted = fixedPromotions;
+  const promoted = isLaLigaCareer ? Object.keys(laLigaPromotionRosters) : fixedPromotions;
   const clubs = [...ranked.slice(0, -3).map(({club}) => club), ...promoted];
   const ratingTable = ranked.map(({club, played, wins, draws, losses, gf, ga, points}) =>
     [club, played, wins, draws, losses, gf, ga, points]);
@@ -874,8 +880,14 @@ async function finishSummerWindow() {
     fixture[0] === startDate && !isManagedFixture(fixture)), nextUnitedFixture:startDate};
   const league = {standings:table.map(([club]) => [club, {club, played:0, wins:0, draws:0, losses:0, gf:0, ga:0, points:0}]),
     results:[], reports:[]};
-  const rosters = {...leagueRosters, ...promotionRosters};
-  const players = snapshot.players.map(player => releases.includes(player) ? {...player, currentClubId:freeAgentClub.id} : player);
+  const rosters = {...careerRosters, ...(isLaLigaCareer ? laLigaPromotionRosters : promotionRosters)};
+  const players = snapshot.players.filter(player => !loans.includes(player))
+    .map(player => releases.includes(player) ? {...player, currentClubId:freeAgentClub.id} : player);
+  if (isLaLigaCareer) {
+    for (const [club, roster] of Object.entries(rosters)) {
+      rosters[club] = roster.filter(player => !(laLigaCapology({...player, club})?.loanExpiry < startDate));
+    }
+  }
   const careerClubsAfterExpiry = releases.length && !snapshot.clubs.some(club => club.id === freeAgentClub.id)
     ? [...snapshot.clubs, freeAgentClub] : snapshot.clubs;
   const archive = archiveCompletedSeason();
@@ -890,7 +902,15 @@ for (const button of nextSeasonButtons) button.addEventListener("click", finishS
 
 function initializeSeason() {
   mountClubBranding();
-  document.querySelector("#season-label").textContent = "Premier League · " + seasonYear + "/" + String(seasonYear + 1).slice(-2);
+  for (const label of document.querySelectorAll("[data-currency]")) label.textContent = careerCurrencySymbol;
+  document.querySelector("#table-title").textContent = careerLeagueName;
+  if (isLaLigaCareer) {
+    document.querySelector("#calendar-data-source").textContent = "Fixtures and results from open-matchday.";
+    document.querySelector("#calendar-data-source").href = "https://github.com/oladeeayo/open-matchday";
+    for (const note of document.querySelectorAll("[data-premier-source]")) note.hidden = true;
+    document.querySelector("#la-liga-budget-note").hidden = false;
+  }
+  document.querySelector("#season-label").textContent = careerLeagueName + " · " + seasonYear + "/" + String(seasonYear + 1).slice(-2);
   document.querySelector("#previous-season-summary").hidden = !seasonOpening.ratingTable;
   if (seasonOpening.ratingTable) {
     const previous = seasonOpening.ratingTable.find(([club]) => club === managedClub);

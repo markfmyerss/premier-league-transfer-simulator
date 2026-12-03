@@ -4,14 +4,15 @@ const januaryInput = document.querySelector("#custom-january");
 const summerInput = document.querySelector("#custom-summer");
 const budgetMessage = document.querySelector("#budget-message");
 const budgetFormat = new Intl.NumberFormat("en-GB", {maximumFractionDigits:2});
-const budgetLabel = amount => "£" + budgetFormat.format(amount) + "m";
+const budgetLabel = amount => careerCurrencySymbol + budgetFormat.format(careerMoney(amount)) + "m";
 
 const averageSpending = amounts => amounts.reduce((total, amount) => total + amount, 0) / amounts.length;
 const promotedJanuaryAverage = averageSpending(promotedJanuarySpending);
 function clubBudget(history, position = history.priorPosition, summerBalance = history.summerBalanceEurMillions * poundsPerEuro, simulated = false) {
   const fcSummer = Math.round(history.summerEurMillions * poundsPerEuro);
   const januaryAverage = history.january.length ? averageSpending(history.january) : promotedJanuaryAverage;
-  const historicalJanuary = Math.round(Math.max(promotedJanuaryAverage, 0.7 * januaryAverage + 0.06 * fcSummer));
+  const historicalJanuary = isLaLigaCareer ? Math.max(5, 0.22 * fcSummer)
+    : Math.round(Math.max(promotedJanuaryAverage, 0.7 * januaryAverage + 0.06 * fcSummer));
   const trialAnnual = 0.12 * history.squadValueGbpMillions;
   const summerFinishFactor = simulated ? 1.15 - 0.30 * (position - 1) / 19 : 1;
   const trialSummer = 0.75 * trialAnnual * summerFinishFactor;
@@ -28,7 +29,7 @@ function clubBudget(history, position = history.priorPosition, summerBalance = h
   };
 }
 
-const clubBudgets = new Map(Object.entries(clubSpendingHistory).map(([club, history]) => [club, clubBudget(history)]));
+const clubBudgets = new Map(Object.entries(careerBudgetHistory).map(([club, history]) => [club, clubBudget(history)]));
 
 function calculateFollowOnBudgets(finalTable, includeLegacySales = false, promoted = [], relegated = []) {
   const ranked = finalTable.filter(([club]) => !relegated.includes(club)).sort((a, b) =>
@@ -48,7 +49,7 @@ function calculateFollowOnBudgets(finalTable, includeLegacySales = false, promot
     }
   }
   return clubs.map((club, index) => [
-    club, clubBudget(promotionSpendingHistory[club] ?? clubSpendingHistory[club], index + 1, balances.get(club), true),
+    club, clubBudget(careerBudgetHistory[club] ?? (isLaLigaCareer ? laLigaPromotionBudgetHistory[club] : promotionSpendingHistory[club]), index + 1, balances.get(club), true),
   ]);
 }
 
@@ -82,8 +83,8 @@ budgetForm.addEventListener("submit", event => {
   event.preventDefault();
   if (careerComplete() || signed || outgoingDeals.length > 0) return;
   if (budgetMode.value === "custom") {
-    const january = januaryInput.valueAsNumber;
-    const summer = seasonYear >= finalSeasonYear ? budgetPlan.summer : summerInput.valueAsNumber;
+    const january = fromCareerMoney(januaryInput.valueAsNumber);
+    const summer = seasonYear >= finalSeasonYear ? budgetPlan.summer : fromCareerMoney(summerInput.valueAsNumber);
     if (![january,summer].every(amount => Number.isFinite(amount) && amount >= 0
       && Number.isSafeInteger(Math.round(amount * 1e6)))) {
       budgetMessage.textContent = "Enter a non-negative amount for each window.";
@@ -152,7 +153,7 @@ function renderClubBudgets() {
     const amount = Math.round(Math.abs(plan.summerBalance));
     const spent = plan.summerBalance < 0;
     balance.className = "budget-balance " + (amount === 0 ? "" : spent ? "spent" : "sales");
-    balance.textContent = amount === 0 ? "£0m net" : budgetLabel(amount) + (spent ? " net spent" : " net sales");
+    balance.textContent = amount === 0 ? careerCurrencySymbol + "0m net" : budgetLabel(amount) + (spent ? " net spent" : " net sales");
     return row;
   }));
 
@@ -188,8 +189,8 @@ function initializeBudgets() {
   }
   budget ??= budgetPlan.january;
   budgetMode.value = budgetPlan.mode;
-  januaryInput.value = budgetPlan.january;
-  summerInput.value = budgetPlan.summer;
+  januaryInput.value = careerMoney(budgetPlan.january).toFixed(2);
+  summerInput.value = careerMoney(budgetPlan.summer).toFixed(2);
   renderClubBudgets();
   renderBudgetSettings();
 }

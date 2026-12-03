@@ -4,15 +4,17 @@ const premierLeagueName = "Premier League";
 const championshipName = "Championship";
 const promotedClubs = seasonOpening.promoted ?? [];
 const relegatedClubs = seasonOpening.relegated ?? [];
-const domesticLeague = club => relegatedClubs.includes(club) ? championshipName : premierLeagueName;
-const domesticLeagues = relegatedClubs.length ? [premierLeagueName, championshipName] : [premierLeagueName];
+const careerSecondTier = isLaLigaCareer ? "Segunda División" : championshipName;
+const domesticLeague = club => relegatedClubs.includes(club) ? careerSecondTier
+  : isLaLigaCareer && Object.hasOwn(careerRosters, club) ? careerLeagueName : premierLeagueName;
+const domesticLeagues = [careerLeagueName, ...(isLaLigaCareer ? [premierLeagueName] : []), ...(relegatedClubs.length ? [careerSecondTier] : [])];
 const europeanClubs = new Map();
 const premierMarketPlayers = Object.entries(leagueRosters)
   .flatMap(([club, roster]) => roster.map(player => ({...player, club, league:domesticLeague(club)})))
   .map((player, index) => ({...player, marketId:String(index + 1)}))
   .filter(player => !inactiveYouthKeys.has(JSON.stringify([player.club, player.name])));
-const promotedMarketPlayers = promotedClubs.flatMap(club => promotionRosters[club].map(player => ({
-  ...player, club, league:premierLeagueName, marketId:player.id,
+const promotedMarketPlayers = promotedClubs.flatMap(club => (isLaLigaCareer ? laLigaPromotionRosters : promotionRosters)[club].map(player => ({
+  ...player, club, league:careerLeagueName, marketId:player.id,
 })));
 const specificPositions = {
   CB:["Centre-back", "DEF"], LB:["Left-back", "DEF"], RB:["Right-back", "DEF"],
@@ -101,6 +103,7 @@ function currentMarketClub(player) {
 function marketTransferAvailability(player) {
   const window = activeTransferWindow();
   const club = currentMarketClub(player);
+  if (laLigaCapology(player)?.loanExpiry) return {club, reason:"This player is on a real-world loan."};
   if (club === managedClub) return {club, reason:"Already at " + managedClub + "."};
   if (club === freeAgentClub.name) return {club, buyback:careerMarketPlayer(player), freeAgent:true,
     reason:window ? "" : "Free agent · Offers open during the next transfer window."};
@@ -123,7 +126,7 @@ function registerDepartedMarketPlayers() {
     const marketId = "career-outgoing-" + encodeURIComponent(player.id);
     if (marketPlayers.some(entry => entry.marketId === marketId || careerMarketPlayer(entry)?.id === player.id)) continue;
     marketPlayers.push({
-      ...player, club:managedClub, league:premierLeagueName, marketId, careerPlayerId:player.id,
+      ...player, club:managedClub, league:careerLeagueName, marketId, careerPlayerId:player.id,
     });
   }
   marketPlayers.sort((a, b) => a.name.localeCompare(b.name));
@@ -167,7 +170,7 @@ function marketCard(player) {
   const background = kit?.base ?? clubColor;
   card.style.setProperty("--card-club-bg",background);
   card.style.setProperty("--card-club-accent",kit?.trim ?? clubAccent);
-  card.style.setProperty("--card-club-ink",displayedClub === "Arsenal" ? "#fff" : clubTileInk(background));
+  card.style.setProperty("--card-club-ink",clubBrandText(displayedClub, background));
   if (kit) {
     card.style.setProperty("--card-kit-pattern",kit.motif);
     card.style.setProperty("--card-kit-opacity",kit.opacity);
@@ -266,11 +269,9 @@ const scoutingSources = [
   "scouting/contracts.js?v=1",
   "scouting/pl-contract-expiries.js?v=1",
   "scouting/wages.js?v=1",
-  "scouting/la-liga.js?v=1",
   "scouting/serie-a.js?v=1",
   "scouting/bundesliga.js?v=1",
   "scouting/ligue-1.js?v=1",
-  "scouting/home-kit-themes.js?v=1",
 ];
 const scoutingScripts = new Map();
 let scoutingReady = false;
@@ -302,13 +303,13 @@ function loadScoutingData() {
     }
     const overseasMarketPlayers = europeanScouting.flatMap(({league, key, clubs}) =>
       clubs.flatMap(club => club.players.map(([transfermarktId, name, position, birthDate, valueEur]) => ({
-        club:club.name, league, archiveKey:key, transfermarktId, name, position, birthDate, valueEur,
+        club:club.name, league:isLaLigaCareer && relegatedClubs.includes(club.name) ? careerSecondTier : league, archiveKey:key, transfermarktId, name, position, birthDate, valueEur,
         marketId:"tm-" + transfermarktId,
       })))
     );
     marketPlayers.push(...overseasMarketPlayers);
     registerDepartedMarketPlayers();
-    populateLeagueMenu([["", "All leagues"], ...[...domesticLeagues, ...europeanScouting.map(entry => entry.league)]
+    populateLeagueMenu([["", "All leagues"], ...[...new Set([...domesticLeagues, ...europeanScouting.map(entry => entry.league)])]
       .map(league => [league, league])]);
     populatePositionMenu([["", "All positions"], ...Object.entries(positions),
       ...Object.entries(specificPositions).map(([code, [label]]) => [code, label])]);
@@ -323,8 +324,8 @@ function loadScoutingData() {
 
 function renderMarketClubFilter() {
   const allClubs = [
-    ...[...new Set([...Object.keys(leagueRosters), ...promotedClubs])].map(club => [club, domesticLeague(club)]),
-    ...[...europeanClubs].map(([club, record]) => [club, record.league]),
+    ...[...new Set([...Object.keys(leagueRosters), ...Object.keys(careerRosters), ...promotedClubs])].map(club => [club, domesticLeague(club)]),
+    ...[...europeanClubs].filter(([club]) => !Object.hasOwn(careerRosters, club)).map(([club, record]) => [club, record.league]),
     ...(snapshot.players.some(player => player.currentClubId === freeAgentClub.id) ? [[freeAgentClub.name, premierLeagueName]] : []),
   ];
   const clubs = allClubs.filter(([, league]) => !marketLeague.value || league === marketLeague.value)
@@ -363,7 +364,7 @@ function squadProfilePlayer(id) {
   const marketRecord = signing?.player ?? premierMarketPlayers.find(player =>
     player.club === managedClub && valuationKey(player.name) === valuationKey(record.name));
   return marketRecord ? {...marketRecord, careerContract:record.careerContract}
-    : {...record, club:managedClub, league:premierLeagueName, marketId:"squad-" + id};
+    : {...record, club:managedClub, league:careerLeagueName, marketId:"squad-" + id};
 }
 
 function marketPlayerById(id) {

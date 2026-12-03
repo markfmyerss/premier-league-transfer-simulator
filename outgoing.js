@@ -18,7 +18,7 @@ function managedPlayers() {
 }
 
 function canDepart(player) {
-  return player?.currentClubId === managedClubId && managedPlayers().length > 11
+  return player?.currentClubId === managedClubId && !laLigaCapology(player)?.loanExpiry && managedPlayers().length > 11
     && (player.position !== "GK" || managedPlayers().filter(entry => entry.position === "GK").length > 1);
 }
 
@@ -163,7 +163,7 @@ function renderSquadFinancial() {
   }).sort((a, b) => compareSquadValues(a, b, financialSquadSort));
   const payroll = financials.reduce((sum, player) => sum + (player.wage ?? 0), 0);
   document.querySelector("#squad-payroll").textContent = financials.some(player => player.wage === null)
-    ? "Loading weekly squad wages…" : "Squad wages · " + weeklyWageFormat.format(payroll) + " per week";
+    ? "Loading weekly squad wages…" : "Squad wages · " + weeklyWageText(payroll) + " per week";
   const expiryNote = document.querySelector("#squad-expiries");
   const expiring = seasonYear === 2026 && atEnd ? expiringManagedPlayers(nextSeasonKickoff) : [];
   expiryNote.hidden = !expiring.length;
@@ -176,7 +176,7 @@ function renderSquadFinancial() {
     row.append(name);
     setCells(row, [
       marketValueText(profile),
-      wage === null ? "Loading…" : weeklyWageFormat.format(wage),
+      wage === null ? "Loading…" : weeklyWageText(wage),
       waiting && !profile.careerContract ? "Loading…" : contract ? contractDateText(contract[0]) : "Unavailable",
     ]);
     if (wage !== null) {
@@ -221,11 +221,11 @@ async function renderOutgoing(kind, id) {
 
   const fee = kind === "sale" ? saleFeeInMillions(player) : 0;
   outgoingSelection = {player, kind, window, fee};
-  outgoingLeague.value = premierLeagueName;
+  outgoingLeague.value = careerLeagueName;
   updateOutgoingDestinations();
   outgoingConfirm.textContent = kind === "sale" ? "Confirm sale" : "Confirm loan";
   status.textContent = kind === "sale"
-    ? (fee >= 1 ? budgetLabel(fee) : "£" + Math.round(fee * 1000) + "k") + " will be credited to your transfer budget immediately."
+    ? (fee >= 1 ? budgetLabel(fee) : careerCurrencySymbol + Math.round(careerMoney(fee) * 1000) + "k") + " will be credited to your transfer budget immediately."
     : "The player will join the selected club on loan. Your transfer budget stays the same.";
   outgoingForm.hidden = false;
 }
@@ -251,12 +251,12 @@ outgoingForm.addEventListener("submit", event => {
   if (!outgoingSelection) return;
   const {player,kind,window,fee} = outgoingSelection;
   const club = outgoingDestination.value;
-  const premierClub = Object.hasOwn(leagueRosters, club);
+  const premierClub = Object.hasOwn(leagueRosters, club) || Object.hasOwn(careerRosters, club);
   const overseasClub = europeanClubs.has(club);
   if ((!premierClub && !overseasClub) || club === managedClub
     || window !== activeTransferWindow() || !canDepart(player)) return;
   const clubId = "outgoing:" + club;
-  const roster = leagueRosters[club];
+  const roster = careerRosters[club];
   const arrival = {id:player.id,name:player.name,position:player.position,
     impact:playerImpact(player, managedClub),impactVersion:goalModelVersion,selectionProfile:cpuPlayerProfile(player, managedClub),
     primaryPosition:primaryPosition(player, managedClub)};
@@ -300,7 +300,7 @@ function returnJanuaryLoans() {
 function returnWindowLoans(window) {
   for (const deal of outgoingDeals) {
     if (deal.kind !== "loan" || deal.window !== window || deal.returned) continue;
-    const roster = leagueRosters[deal.club];
+    const roster = careerRosters[deal.club];
     const index = roster?.findIndex(player => player.id === deal.player.id) ?? -1;
     if (index >= 0) roster.splice(index,1);
     deal.player.currentClubId = managedClubId;
@@ -313,7 +313,7 @@ function returnWindowLoans(window) {
 
 function updateOutgoingDestinations() {
   const domestic = domesticLeagues.includes(outgoingLeague.value);
-  const clubs = domestic ? Object.keys(leagueRosters).filter(club => club !== managedClub && domesticLeague(club) === outgoingLeague.value)
+  const clubs = domestic ? [...new Set([...Object.keys(leagueRosters), ...Object.keys(careerRosters)])].filter(club => club !== managedClub && domesticLeague(club) === outgoingLeague.value)
     : [...europeanClubs].filter(([, club]) => club.league === outgoingLeague.value).map(([name]) => name);
   clubs.sort((a, b) => a.localeCompare(b, "en-GB"));
   outgoingDestination.replaceChildren(selectOption("", "Select a club"), ...clubs.map(club => selectOption(club)));
@@ -321,9 +321,9 @@ function updateOutgoingDestinations() {
 }
 
 function initializeOutgoingDestinations() {
-  const leagues = [...domesticLeagues, ...europeanScouting.map(entry => entry.league)];
+  const leagues = [...new Set([...domesticLeagues, ...europeanClubs.values()].map(entry => entry.league ?? entry))];
   outgoingLeague.replaceChildren(...leagues.map(league => selectOption(league)));
-  outgoingLeague.value = premierLeagueName;
+  outgoingLeague.value = careerLeagueName;
 }
 
 outgoingLeague.addEventListener("change", updateOutgoingDestinations);

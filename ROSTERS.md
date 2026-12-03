@@ -125,3 +125,37 @@ node refresh-wages.mjs path/to/capology-snapshot.json
 Player profiles and the Financial table show whether an amount comes from
 Capology or from the game's fallback formula. Transfermarkt remains the source
 for player market valuations.
+
+### La Liga pilot
+
+Open `la-liga-pilot.html` for the standalone season test. Run
+`node refresh-la-liga.mjs` to refresh its 2026/27 dates and scores from
+[open-matchday](https://github.com/oladeeayo/open-matchday). For an offline
+refresh, pass a directory containing `results.csv` and `fixtures.csv`.
+The importer checks the schedule against the 20 scouting squads, requires all
+380 home-away pairings, and refuses to replace a snapshot if completed results
+disappear. The pilot shows which date the source last reported a final.
+
+Run `node refresh-la-liga-match-details.mjs [CACHE_DIRECTORY]` after refreshing
+the calendar. It checks ESPN match reports against the published date, club
+IDs, and score before recording goal credits and starting XIs in
+`la-liga-match-details.json`. Goal credit excludes own goals. ESPN player IDs
+remain distinct from Transfermarkt roster IDs.
+
+`la-liga-finance.json` contains FC 27 opening budget inputs and reported
+summer 2026 net balances in €m, keyed to the 20 scouting clubs. Negative
+balances mean net spending. Opening budgets are game figures, and the net
+balances are inputs for estimating January budgets.
+
+### La Liga career inputs
+
+Run `node refresh-la-liga-career.mjs` after updating the verified match
+reports, finance inputs, or user-supplied Capology snapshot. It builds the
+compact browser file with wages, expiries, and recent starter and formation
+usage. La Liga screens display euros. Saves use the existing internal pound
+representation so the negotiation and budget engines share the same units.
+
+Almería, Granada, and Girona are the fixed 2027/28 entrants. To refresh
+their rosters, collect ESPN 2026 Segunda roster JSON for club IDs 6832,
+3747 and 9812 in a cache directory as `ID.json`, then run
+`python3 refresh-promotion-rosters.py CACHE_DIRECTORY historical-players.csv.gz la-liga > la-liga-promotion-rosters.js`.

@@ -327,7 +327,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 </div>
 <div class="panel"><div class="monthbar"><button type="button" id="previous" aria-label="Previous month">Previous</button><h3 id="month" tabindex="-1"></h3><button type="button" id="next" aria-label="Next month">Next</button></div>
 <div class="view-switch" aria-label="Schedule view"><button type="button" id="matchday-view" aria-pressed="true">Matchdays</button><button type="button" id="grid-view" aria-pressed="false">Calendar grid</button></div><div id="matchdays" class="matchdays"></div><div class="calendar" id="calendar" hidden></div><div id="fixture-detail"><strong id="fixture-title">Match details</strong><div id="fixture-clubs" class="match-clubs" hidden></div><p id="fixture-note">Select a fixture to see the full result.</p><section id="fixture-commentary" aria-labelledby="commentary-title" hidden><h4 id="commentary-title">Match commentary</h4><ol id="commentary-events"></ol></section><ol id="goal-events"></ol></div></div>
-<p class="source">The calendar marks real scores for your club. Remaining fixtures are simulated. <a href="https://github.com/oladeeayo/pl-catalogue">Fixtures and results feed</a></p>
+<p class="source">The calendar marks real scores for your club. Remaining fixtures are simulated. <a id="calendar-data-source" href="https://github.com/oladeeayo/pl-catalogue">Fixtures and results feed</a></p>
 </section>
 <section id="view-table" class="panel stack" aria-labelledby="table-title" hidden>
 <h2 id="table-title">Premier League</h2>
@@ -338,11 +338,11 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 <div style="overflow:auto"><table><thead><tr><th scope="col">#</th><th scope="col">Club</th><th scope="col">P</th><th scope="col">W</th><th scope="col">D</th><th scope="col">L</th><th scope="col">GF</th><th scope="col">GA</th><th scope="col">GD</th><th scope="col">Pts</th></tr></thead><tbody id="standings"></tbody></table></div>
 <h3>Latest results</h3><ol id="league-results"></ol>
 <label>Open a completed match <select id="report-picker"><option value="">Select a result</option><optgroup id="simulated-report-options" label="Simulated results"></optgroup><optgroup id="real-report-options" label="Real results"></optgroup></select></label>
-<p class="source">Starting results and refreshed simulation squads: <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a>.
+<p class="source" data-premier-source>Starting results and refreshed simulation squads: <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a>.
 Squads: <a href="https://github.com/florentfougeres/OpenFootballBase-Data/releases/tag/data-1.29.1">OpenFootballBase</a>,
 Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and Wikidata (CC0). United uses the September registration baseline.</p>
 </div>
-<section id="league-leaders" class="stack" aria-label="Premier League stat leaders" hidden>
+<section id="league-leaders" class="stack" aria-label="League stat leaders" hidden>
 <p id="league-leaders-status" class="source"></p>
 <div class="league-leader-grid">
 <section><h3>Goals</h3><table aria-label="Goals leaders"><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Goals</th></tr></thead><tbody id="league-goals"></tbody></table></section>
@@ -376,7 +376,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <section class="stack sheet-roster" aria-labelledby="bench-title"><div class="sheet-section-head"><h3 id="bench-title">Bench</h3><span id="bench-count" class="sheet-count"></span></div><div id="sheet-bench" class="sheet-list"></div></section>
 <section class="stack sheet-roster" aria-labelledby="reserves-title"><div class="sheet-section-head"><h3 id="reserves-title">Reserves</h3><span id="reserves-count" class="sheet-count"></span></div><div id="sheet-reserves" class="sheet-list"></div></section>
 </aside></div>
-<p class="source">Your saved lineup and formation affect scoring chances. Players can play their primary and secondary positions without a penalty. Blue shirt markers show players covering a role. Amber marks players out of position. Every club plays by the same rules and can use up to three substitutes. CPU selection uses recent minutes and starts from <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a> and starting formations from <a href="https://www.espn.com/soccer/scoreboard/_/league/eng.1">ESPN match reports</a>.</p>
+<p class="source" data-premier-source>Your saved lineup and formation affect scoring chances. Players can play their primary and secondary positions without a penalty. Blue shirt markers show players covering a role. Amber marks players out of position. Every club plays by the same rules and can use up to three substitutes. CPU selection uses recent minutes and starts from <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a> and starting formations from <a href="https://www.espn.com/soccer/scoreboard/_/league/eng.1">ESPN match reports</a>.</p>
 </section>
 <section id="view-squad" class="panel stack" aria-labelledby="squad-moves-title" hidden>
 <div class="squad-intro"><h2 id="squad-moves-title">Squad</h2><div class="squad-intro-line"><span id="squad-player-count"></span></div></div>
@@ -452,8 +452,8 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <form id="budget-form" class="stack">
 <label>Budget mode <select id="budget-mode"><option value="realistic">Realistic</option><option value="custom">Custom</option></select></label>
 <div id="custom-budgets" class="controls" hidden>
-<label>January budget (£m) <input id="custom-january" type="number" min="0" step="0.01" required></label>
-<label data-summer-budget>Summer budget (£m) <input id="custom-summer" type="number" min="0" step="0.01" required></label>
+<label>January budget (<span data-currency>£</span>m) <input id="custom-january" type="number" min="0" step="0.01" required></label>
+<label data-summer-budget>Summer budget (<span data-currency>£</span>m) <input id="custom-summer" type="number" min="0" step="0.01" required></label>
 </div>
 <div><button class="primary" type="submit" id="save-budget">Apply budget</button></div>
 <p id="budget-message" role="status"></p>
@@ -467,8 +467,9 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <th scope="col" data-budget-sort="summerBalance"><button type="button" id="budget-balance-heading">Summer 2026 balance</button></th>
 </tr></thead><tbody id="club-budgets"></tbody></table>
 </div>
+<p id="la-liga-budget-note" class="source" hidden>La Liga budgets use FC 27 opening figures, squad values, and summer transfer balances. January amounts are simulator estimates.</p>
 <p id="follow-on-budget-note" class="source" hidden>2026/27 simulated finishes adjust the squad-value component. Recorded summer 2027 fees inform January 2028. A zero balance means no fees were recorded in this save.</p>
-<details class="budget-method"><summary>How budgets are calculated</summary>
+<details class="budget-method" data-premier-source><summary>How budgets are calculated</summary>
 <p>Summer blends 75% of the FC 27 starting budget with 25% of the squad-value estimate. January blends 70% of the history-based preset with 30% of the squad-value estimate, using last season’s position. It then adjusts for reported net spending in summer 2026.</p>
 <p class="source">January applies 10% of the summer balance, with a £5m minimum, a maximum 50% reduction and a maximum 25% increase. <a href="https://football-finance.com/premier-league-transfer-income-and-expenditure-in-2026-27/" target="_blank" rel="noopener noreferrer">Summer balances</a> · <a href="https://fifauteam.com/transfer-budget-list-fc-27-career-mode/" target="_blank" rel="noopener noreferrer">FC 27 starting budgets</a> · <a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener noreferrer">January transfer history</a> · <a href="https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/11/20261130.pdf" target="_blank" rel="noopener noreferrer">ECB reference exchange rate</a></p>
 </details>
@@ -484,7 +485,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <p id="player-details"></p><p id="profile-secondary-position" class="source" hidden></p><div class="contract-facts">
 <div><p>Estimated market value</p><strong id="profile-market-value"></strong><small id="profile-market-value-date" hidden>Transfermarkt · July 2026</small></div>
 <div><p>Gross weekly wage</p><strong id="profile-weekly-wage"></strong><a id="profile-wage-source" class="source" target="_blank" rel="noopener noreferrer" hidden>Capology estimate</a><small id="profile-wage-fallback" class="source" hidden>Game estimate</small><small id="profile-wage-agreed" class="source" hidden>Agreed in this save</small></div>
-<div><p>Existing contract ends</p><strong id="profile-contract-end"></strong><a class="source" id="profile-contract-source" target="_blank" rel="noopener noreferrer" hidden></a><small id="profile-contract-agreed" class="source" hidden>Extended in this save</small></div>
+<div><p>Existing contract ends</p><small id="profile-loan-expiry" class="source" hidden></small><strong id="profile-contract-end"></strong><a class="source" id="profile-contract-source" target="_blank" rel="noopener noreferrer" hidden></a><small id="profile-contract-agreed" class="source" hidden>Extended in this save</small></div>
 </div>
 <p class="source">Published weekly wages are gross base pay estimates, excluding bonuses. Premier League contract dates are reported by Transfermarkt via <a href="https://github.com/oladeeayo/pl-catalogue" target="_blank" rel="noopener noreferrer">pl-catalogue</a>. Where an overseas source reports only the month, offers use the last day of that month.</p>
 <p id="player-market-status"></p>
@@ -495,7 +496,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <form id="contract-extension" class="stack" hidden>
   <div class="controls">
     <label>Years to add <select id="contract-extension-years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option></select></label>
-    <label>Gross weekly wage (£) <input id="contract-extension-wage" type="number" inputmode="numeric" min="1" step="1" required></label>
+    <label>Gross weekly wage (<span data-currency>£</span>) <input id="contract-extension-wage" type="number" inputmode="numeric" min="1" step="1" required></label>
   </div>
   <p id="contract-extension-expiry" class="source"></p>
   <div><button type="submit" class="primary">Confirm extension</button> <button type="button" id="cancel-contract-extension">Cancel</button></div>
@@ -523,7 +524,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <option id="offer-above" value="above">Above market</option>
 <option value="custom">Custom offer</option>
 </select></label>
-<label id="custom-fee" hidden>Custom fee (£m) <input id="fee" type="number" min="0.001" step="0.001" required></label>
+<label id="custom-fee" hidden>Custom fee (<span data-currency>£</span>m) <input id="fee" type="number" min="0.001" step="0.001" required></label>
 <div><button class="primary" type="submit">Submit offer</button> <button id="use-counter" type="button" hidden>Use counteroffer</button></div>
 </form>
 <form id="personal-terms" class="stack" hidden>
@@ -531,7 +532,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <p id="personal-wage-demand" class="source"></p>
 <div class="controls">
   <label>Contract length <select id="personal-contract-years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5">5 years</option></select></label>
-  <label>Gross weekly wage (£) <input id="personal-weekly-wage" type="number" inputmode="numeric" min="1" step="1" required></label>
+  <label>Gross weekly wage (<span data-currency>£</span>) <input id="personal-weekly-wage" type="number" inputmode="numeric" min="1" step="1" required></label>
 </div>
 <p id="personal-contract-preview" class="source"></p>
 <div><button type="submit" class="primary">Confirm signing</button></div>
@@ -557,30 +558,37 @@ const europeanScouting = [];
 </script>
 <script src="league-data.js?v=3"></script>
 <script src="league-rosters.js?v=1"></script>
-<script src="market-values.js?v=12"></script>
+<script src="market-values.js?v=13"></script>
 <script src="budget-history.js?v=3"></script>
-<script src="career-clubs.js?v=2"></script>
-<script src="season-save.js?v=13"></script>
-<script src="budgets.js?v=12"></script>
-<script src="outgoing.js?v=28"></script>
+<script src="scouting/la-liga.js?v=1"></script>
+<script src="scouting/home-kit-themes.js?v=1"></script>
+<script src="club-branding.js?v=11"></script>
+<script src="la-liga-branding.js?v=1"></script>
+<script src="career-clubs.js?v=3"></script>
+<script src="season-save.js?v=14"></script>
+<script src="la-liga-data.js?v=1"></script>
+<script src="la-liga-career-data.js?v=1"></script>
+<script src="la-liga-promotion-rosters.js?v=1"></script>
+<script src="career-league.js?v=1"></script>
+<script src="budgets.js?v=13"></script>
+<script src="outgoing.js?v=29"></script>
 <script src="scouting/primary-positions.js?v=1"></script>
 <script src="match-model.js?v=1"></script>
-<script src="team-sheet.js?v=15"></script>
-<script src="club-branding.js?v=10"></script>
+<script src="team-sheet.js?v=16"></script>
 <script src="simulation-values.js?v=2"></script>
 <script src="cpu-selection-data.js?v=1"></script>
 <script src="promotion-rosters.js?v=1"></script>
 <script src="promotion.js?v=1"></script>
 <script src="live-start.js?v=2"></script>
 <script src="match-clock.js?v=1"></script>
-<script src="calendar.js?v=47"></script>
+<script src="calendar.js?v=49"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
-<script src="transfer-history.js?v=3"></script>
-<script src="transfer-market.js?v=38"></script>
+<script src="transfer-history.js?v=4"></script>
+<script src="transfer-market.js?v=40"></script>
 <script src="negotiation-model.js?v=2"></script>
-<script src="negotiations.js?v=22"></script>
-<script src="squad-stats.js?v=5"></script>
-<script src="contract-extension.js?v=3"></script>
+<script src="negotiations.js?v=23"></script>
+<script src="squad-stats.js?v=6"></script>
+<script src="contract-extension.js?v=4"></script>
 <script src="contract-lifecycle.js?v=1"></script>
 <script src="season-archive.js?v=2"></script>
 <script src="career-review.js?v=3"></script>

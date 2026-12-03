@@ -88,8 +88,8 @@ function reportedFee(row) {
   if (Number.isFinite(amount) && amount > 0) {
     const pounds = amount * poundsPerEuro;
     return new Intl.NumberFormat("en-GB", {
-      style:"currency", currency:"GBP", notation:"compact", maximumFractionDigits:0,
-    }).format(pounds);
+      style:"currency", currency:careerCurrency, notation:"compact", maximumFractionDigits:0,
+    }).format(careerMoney(pounds));
   }
   return row.fee_type === "loan" || row.fee_type === "end_loan" ? "—" : "Undisclosed";
 }

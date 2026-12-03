@@ -133,7 +133,11 @@ window.addEventListener("pageshow", () => {
   if (location.hash === "#my-saves") openSaves();
 });
 
-clubGrid.replaceChildren(...careerClubs.map(club => {
+const competitionChoice = document.querySelector("#competition-choice");
+function renderClubChoices() {
+  resetClubSelection();
+  const clubs = careerClubs.filter(club => laLigaClubNames.has(club) === (competitionChoice.value === "laliga"));
+  clubGrid.replaceChildren(...clubs.map(club => {
   const card = document.createElement("button");
   card.type = "button";
   card.className = "club-choice";
@@ -147,5 +151,8 @@ clubGrid.replaceChildren(...careerClubs.map(club => {
   card.append(clubCrest(club), name, arrow);
   card.addEventListener("click", () => startCareer(club, card));
   return card;
-}));
+  }));
+}
+competitionChoice.addEventListener("change", renderClubChoices);
+renderClubChoices();
 if (location.hash === "#my-saves") openSaves();

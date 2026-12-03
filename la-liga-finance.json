@@ -1,0 +1,37 @@
+{
+  "currency": "EUR",
+  "units": "millions",
+  "sources": {
+    "fc27Opening": "https://fifauteam.com/transfer-budget-list-fc-27-career-mode/",
+    "summer2026Net": "https://football-finance.com/laliga-transfer-income-and-expenditure-in-2026-27/",
+    "priorRank": "https://www.espn.com/soccer/standings/_/league/esp.1/season/2025",
+    "promotedOrder": "https://www.espn.com/soccer/standings/_/league/esp.2/season/2025"
+  },
+  "columns": [
+    "fc27Opening",
+    "summer2026Net",
+    "priorRank"
+  ],
+  "clubs": {
+    "Athletic Bilbao": [31.26,11,12],
+    "Atlético de Madrid": [120.06,-64,4],
+    "CA Osasuna": [14.86,33.02,17],
+    "Celta de Vigo": [21.09,-11.45,6],
+    "Deportivo A Coruña": [11.31,-25.5,19],
+    "Deportivo Alavés": [13.28,-5.8,14],
+    "Elche CF": [11.24,13.75,15],
+    "FC Barcelona": [163.51,-94.5,1],
+    "Getafe CF": [10.82,-5.4,7],
+    "Levante UD": [5.92,31.9,16],
+    "Málaga CF": [3.64,-0.3,20],
+    "Racing Santander": [3.64,3.8,18],
+    "Rayo Vallecano": [9.81,31.62,8],
+    "RCD Espanyol Barcelona": [13.78,-5.05,11],
+    "Real Betis Balompié": [30.82,1.13,5],
+    "Real Madrid": [207.25,-166.5,2],
+    "Real Sociedad": [30.38,-2.5,10],
+    "Sevilla FC": [20.11,25.5,13],
+    "Valencia CF": [20.51,-7.25,9],
+    "Villarreal CF": [38.12,-13.6,3]
+  }
+}

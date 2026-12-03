@@ -14,8 +14,8 @@ let negotiation;
 let negotiationRequest = 0;
 let sellerCounter = 0;
 const feeLabel = pounds => new Intl.NumberFormat("en-GB",{
-  style:"currency",currency:"GBP",maximumFractionDigits:0,
-}).format(pounds);
+  style:"currency",currency:careerCurrency,maximumFractionDigits:0,
+}).format(careerMoney(pounds));
 
 function signedMarketPlayer(player) {
   return negotiatedSignings.has(player.marketId);
@@ -31,7 +31,7 @@ offerPreset.addEventListener("change", updateNegotiationControls);
 counterButton.addEventListener("click", () => {
   if (!sellerCounter) return;
   offerPreset.value = "custom";
-  customFee.value = sellerCounter / 1e6;
+  customFee.value = (careerMoney(sellerCounter) / 1e6).toFixed(6);
   updateNegotiationControls();
   customFee.focus();
 });
@@ -115,7 +115,7 @@ offer.addEventListener("submit", event => {
     return;
   }
   const amount = offerPreset.value === "custom"
-    ? Math.round(customFee.valueAsNumber * 1e6) : fees[offerPreset.value];
+    ? Math.round(fromCareerMoney(customFee.valueAsNumber) * 1e6) : fees[offerPreset.value];
   if (!Number.isSafeInteger(amount) || amount <= 0) {
     outcome.textContent = "Enter a fee greater than zero.";
     return;
@@ -150,8 +150,8 @@ function showPersonalTerms(amount, availability) {
   negotiation.fee = amount;
   negotiation.minimumWage = wage.pounds;
   personalYears.value = "3";
-  personalWage.value = String(wage.pounds);
-  personalWageDemand.textContent = "Minimum gross weekly wage · " + weeklyWageFormat.format(wage.pounds)
+  personalWage.value = String(Math.ceil(careerMoney(wage.pounds)));
+  personalWageDemand.textContent = "Minimum gross weekly wage · " + weeklyWageText(wage.pounds)
     + (wage.source ? " · Capology estimate" : wage.agreed ? " · Previous terms" : " · Game estimate");
   offer.hidden = true;
   counterButton.hidden = true;
@@ -178,9 +178,9 @@ personalTerms.addEventListener("submit", event => {
     return;
   }
   const years = Number(personalYears.value);
-  const weeklyGbp = Number(personalWage.value);
-  if (![1, 2, 3, 4, 5].includes(years) || !Number.isSafeInteger(weeklyGbp) || weeklyGbp < minimumWage) {
-    outcome.textContent = "The player is asking for at least " + weeklyWageFormat.format(minimumWage) + " per week.";
+  const weeklyGbp = careerPounds(Number(personalWage.value));
+  if (![1, 2, 3, 4, 5].includes(years) || !Number.isSafeInteger(weeklyGbp) || weeklyGbp < Math.round(minimumWage)) {
+    outcome.textContent = "The player is asking for at least " + weeklyWageText(minimumWage) + " per week.";
     return;
   }
   if (amount > Math.round(budget * 1e6)) {
@@ -189,10 +189,10 @@ personalTerms.addEventListener("submit", event => {
   }
   const careerContract = {expiry:newSigningExpiry(window, years), weeklyGbp};
   const {buyback, club:currentSeller} = availability;
-  const seller = leagueRosters[currentSeller];
-  const needsDomesticRoster = buyback ? Boolean(seller) : player.promoted || !player.transfermarktId;
+  const seller = careerRosters[currentSeller];
+  const needsDomesticRoster = Boolean(seller);
   const sellerIndex = needsDomesticRoster ? seller?.findIndex(entry =>
-    buyback ? entry.id === buyback.id : entry.name === player.name) ?? -1 : -1;
+    buyback ? entry.id === buyback.id : player.transfermarktId ? entry.transfermarktId === player.transfermarktId || entry.name === player.name : entry.name === player.name) ?? -1 : -1;
   if (needsDomesticRoster && sellerIndex < 0) {
     outcome.textContent = "This player is no longer available from that club.";
     return;
@@ -236,7 +236,7 @@ personalTerms.addEventListener("submit", event => {
   renderIncomingLog();
   negotiation = null;
   outcome.textContent = player.name + " joins " + managedClub + (amount ? " for " + feeLabel(amount) : " on a free transfer")
-    + " at " + weeklyWageFormat.format(weeklyGbp) + " per week." + unsavedCareerNote();
+    + " at " + weeklyWageText(weeklyGbp) + " per week." + unsavedCareerNote();
   personalTerms.hidden = true;
   counterButton.hidden = true;
   offer.hidden = true;

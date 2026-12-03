@@ -80,6 +80,9 @@ const valuationAliases = {
 };
 
 function lookupPlayerMarketData(player, index) {
+  const published = laLigaCapology(player);
+  if (published) return {pounds:Math.round(published.weekly * poundsPerEuro), source:"https://capology.com/es/la-liga/salaries",
+    verification:published.verification};
   const club = valuationClub(player.club);
   const name = valuationKey(player.name);
   const key = club + ":" + name;
@@ -111,12 +114,20 @@ function estimateWeeklyWageGbp(player) {
   return Math.round(baseline * multiplier / 1000) * 1000;
 }
 
-const weeklyWageFormat = new Intl.NumberFormat("en-GB", {
-  style:"currency", currency:"GBP", maximumFractionDigits:0,
-});
+function weeklyWageText(pounds) {
+  return new Intl.NumberFormat("en-GB", {style:"currency", currency:careerCurrency, maximumFractionDigits:0})
+    .format(careerMoney(pounds));
+}
+
+function laLigaCapology(player) {
+  return laLigaCareerData.facts[player.club ?? managedClub]?.[player.transfermarktId];
+}
 
 function playerWeeklyWage(player, waiting = false) {
   if (player.careerContract) return {pounds:player.careerContract.weeklyGbp, source:null, agreed:true};
+  const published = laLigaCapology(player);
+  if (published) return {pounds:published.weekly * poundsPerEuro, source:"https://capology.com/es/la-liga/salaries",
+    verification:published.verification};
   const club = valuationClub(player.club);
   const name = valuationKey(player.name);
   const key = club + ":" + name;
@@ -130,6 +141,8 @@ function playerWeeklyWage(player, waiting = false) {
 function playerContractEnd(player) {
   if (!player) return null;
   if (player.careerContract) return [player.careerContract.expiry, "career"];
+  const published = laLigaCapology(player);
+  if (published?.expiry) return [published.expiry, "capology"];
   if (player.promoted) return player.promotedContract ?? null;
   if (player.transfermarktId) return overseasContracts[player.transfermarktId] ?? null;
   const date = lookupPlayerMarketData(player, marketContractDates)
@@ -159,20 +172,30 @@ function renderContractFacts(player) {
   const contract = playerContractEnd(player);
   const wage = player && playerWeeklyWage(player, waiting);
   document.querySelector("#profile-weekly-wage").textContent = !wage ? "Unavailable" : wage.pounds === null ? "Loading…"
-    : weeklyWageFormat.format(wage.pounds) + " / week";
+    : weeklyWageText(wage.pounds) + " / week";
   const wageSource = document.querySelector("#profile-wage-source");
   const wageFallback = document.querySelector("#profile-wage-fallback");
   wageSource.hidden = !wage?.source;
-  if (wage?.source) wageSource.href = wage.source;
+  if (wage?.source) {
+    wageSource.href = wage.source;
+    wageSource.textContent = wage.verification === "verified" ? "Capology · verified estimate" : "Capology estimate";
+  }
   wageFallback.hidden = !wage || wage.pounds === null || Boolean(wage.source) || Boolean(wage.agreed);
   document.querySelector("#profile-wage-agreed").hidden = !wage?.agreed;
   document.querySelector("#profile-contract-end").textContent = waiting && !player?.careerContract ? "Loading…"
     : contract ? contractDateText(contract[0]) : "Contract end unavailable";
+  const loan = player && laLigaCapology(player)?.loanExpiry;
+  const loanNote = document.querySelector("#profile-loan-expiry");
+  loanNote.hidden = !loan;
+  if (loan) loanNote.textContent = "Loan ends " + contractDateText(loan);
   const sourceLink = document.querySelector("#profile-contract-source");
   document.querySelector("#profile-contract-agreed").hidden = contract?.[1] !== "career";
   sourceLink.hidden = !player?.transfermarktId || !contract || contract[1] === "career";
   if (sourceLink.hidden) return;
-  if (contract[1] === "month") {
+  if (contract[1] === "capology") {
+    sourceLink.href = "https://capology.com/es/la-liga/salaries";
+    sourceLink.textContent = "Capology";
+  } else if (contract[1] === "month") {
     sourceLink.href = "https://salarysport.com/football/contracts-expiring-" + contract[0].slice(0, 4) + "/";
     sourceLink.textContent = "Salary Sport · month reported";
   } else {
@@ -186,8 +209,8 @@ function marketValueText(player) {
   const eur = playerMarketValueEur(player);
   if (!eur) return "Market value unavailable";
   return new Intl.NumberFormat("en-GB", {
-    style:"currency", currency:"GBP", notation:"compact", maximumFractionDigits:0,
-  }).format(eur * poundsPerEuro);
+    style:"currency", currency:careerCurrency, notation:"compact", maximumFractionDigits:0,
+  }).format(careerMoney(eur * poundsPerEuro));
 }
 
 let marketValueRequest;

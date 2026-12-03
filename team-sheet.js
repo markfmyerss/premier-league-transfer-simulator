@@ -303,13 +303,13 @@ function pickCpuLineup(squad, roles, fit) {
 
 function simulationSquad(club) {
   const published = seasonOpening.cpuRosters?.squads[club];
-  if (!published) return leagueRosters[club];
+  if (!published) return careerRosters[club];
 
   const sold = new Set([...negotiatedSignings.values()].filter(({player, buyback}) => !buyback && player.club === club)
     .map(({player}) => valuationKey(player.name)));
   const addedIds = new Set(outgoingDeals.filter(deal => deal.club === club && !deal.returned)
     .map(deal => deal.player.id));
-  const arrivals = leagueRosters[club].filter(player => addedIds.has(player.id));
+  const arrivals = careerRosters[club].filter(player => addedIds.has(player.id));
   const arrivalNames = new Set(arrivals.map(player => valuationKey(player.name)));
   const remaining = published.filter(player => {
     const name = valuationKey(player.name);

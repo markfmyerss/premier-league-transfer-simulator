@@ -13,11 +13,13 @@ function statsNameKey(name) {
 }
 
 function loadRealPlayerStats() {
-  return squadStatsRequest ??= fetch("player-stats-data.json", {cache:"no-cache", signal:AbortSignal.timeout(12000)})
+  return squadStatsRequest ??= fetch(isLaLigaCareer ? "la-liga-match-details.json" : "player-stats-data.json", {cache:"no-cache", signal:AbortSignal.timeout(12000)})
     .then(response => {
       if (!response.ok) throw new Error("Real player stats unavailable.");
       return response.json();
-    }).then(data => data.matches).catch(error => {
+    }).then(({matches}) => isLaLigaCareer
+      ? Object.fromEntries(Object.entries(matches).filter(([,match]) => match.events).map(([key,match]) => [key,match.events]))
+      : matches).catch(error => {
       squadStatsRequest = null;
       throw error;
     });
@@ -124,7 +126,7 @@ async function renderSquadStats() {
 
   const real = realStatsForSave(data, realFixtures);
   const season = careerSeasonLabel(archive?.year ?? seasonYear);
-  const summary = season + " Premier League";
+  const summary = season + " " + careerLeagueName;
   status.textContent = !count || real.covered === count ? summary
     : summary + " · Starting player records are incomplete. Some totals may be low.";
 

@@ -11,6 +11,7 @@ from datetime import date
 from pathlib import Path
 
 CLUBS = {"369": "Middlesbrough", "380": "Wolverhampton Wanderers", "371": "West Ham United"}
+SPANISH_CLUBS = {"6832": "Almería", "3747": "Granada", "9812": "Girona"}
 POSITIONS = {"G": "GK", "D": "DEF", "M": "MID", "F": "FWD"}
 SPECIFIC = dict(zip(
     ["Centre-Back", "Left-Back", "Right-Back", "Defensive Midfield", "Central Midfield",
@@ -25,11 +26,13 @@ def key(name):
 
 
 def main():
-    roster_dir, archive = map(Path, sys.argv[1:])
+    roster_dir, archive = map(Path, sys.argv[1:3])
+    spanish = sys.argv[3:] == ["la-liga"]
+    clubs = SPANISH_CLUBS if spanish else CLUBS
     spec = importlib.util.spec_from_file_location("contract_sources", Path(__file__).with_name("refresh-european-contracts.py"))
     contract_sources = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(contract_sources)
-    published = contract_sources.published_months(archive.parent, ("Championship",))
+    published = contract_sources.published_months(archive.parent, ("La Liga 2" if spanish else "Championship",))
     snapshot_date = date(2026, 12, 2)
     matches = defaultdict(list)
     with gzip.open(archive, "rt", encoding="utf-8", newline="") as source:
@@ -37,7 +40,7 @@ def main():
             if row["date_of_birth"]:
                 matches[key(row["name"]), row["date_of_birth"][:10]].append(row)
     squads = {}
-    for espn_id, club in CLUBS.items():
+    for espn_id, club in clubs.items():
         data = json.loads((roster_dir / f"{espn_id}.json").read_text(encoding="utf-8"))
         if data["team"]["id"] != espn_id or data["season"]["year"] != 2026:
             raise ValueError(f"Unexpected roster metadata for {club}")
@@ -76,7 +79,7 @@ def main():
             raise ValueError(f"Incomplete roster for {club}: {counts}")
         squads[club] = roster
     print("// 2026/27 ESPN roster snapshot, with matched July 2026 Transfermarkt archive data.")
-    print("const promotionRosters = {")
+    print("const " + ("laLigaPromotionRosters" if spanish else "promotionRosters") + " = {")
     for club, roster in squads.items():
         print(f"  {json.dumps(club)}: [")
         for player in roster:

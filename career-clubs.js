@@ -23,7 +23,8 @@ function shortlistKey(id, club) {
 }
 
 const originalManagedClub = "Manchester United";
-const careerClubs = startingTable.map(([club]) => club).sort((a, b) => a.localeCompare(b, "en-GB"));
+const premierCareerClubs = startingTable.map(([club]) => club);
+const careerClubs = [...premierCareerClubs, ...laLigaClubNames].sort((a, b) => a.localeCompare(b, "en-GB"));
 
 const seasonSaveVersion = 1;
 

@@ -30,13 +30,17 @@ function clubTileInk(hex) {
   return luminance > 0.179 ? "#000000" : "#FFFFFF";
 }
 
+function clubBrandText(club, background) {
+  return club === "Arsenal" || club === "Coventry City" ? "#fff" : clubTileInk(background);
+}
+
 function clubTile(club, palette = clubBranding[club]) {
   const [code,background,accent] = palette ?? [club.slice(0,3).toUpperCase(),"#263956","#fff"];
   const badge = document.createElement("span");
   badge.className = "club-tile";
   badge.style.setProperty("--tile-bg",background);
   badge.style.setProperty("--tile-accent",accent);
-  badge.style.setProperty("--tile-ink",clubTileInk(background));
+  badge.style.setProperty("--tile-ink",clubBrandText(club, background));
   badge.textContent = code;
   badge.setAttribute("aria-hidden","true");
   return badge;
@@ -102,7 +106,7 @@ function applyHomeKit(element, club, prefix) {
   const kit = homeKitThemes[club];
   const background = kit?.base ?? primary;
   element.style.setProperty(prefix + "-base", background);
-  element.style.setProperty(prefix + "-ink", club === "Arsenal" ? "#fff" : clubTileInk(background));
+  element.style.setProperty(prefix + "-ink", clubBrandText(club, background));
   element.style.setProperty(prefix + "-trim", kit?.trim ?? accent);
   if (kit) {
     element.style.setProperty(prefix + "-pattern", kit.motif);
@@ -124,8 +128,8 @@ function mountClubBranding() {
   document.querySelector("#united-crest").replaceChildren(clubCrest(club, "crest-large"));
   const fallback = document.createElement("span");
   fallback.className = "competition-tag";
-  fallback.textContent = "ENG 1";
-  document.querySelector("#league-crest").replaceChildren(crestImage(leagueCrestUrl,fallback,"crest-league"));
+  fallback.textContent = isLaLigaCareer ? "ESP 1" : "ENG 1";
+  document.querySelector("#league-crest").replaceChildren(crestImage(isLaLigaCareer ? "https://a.espncdn.com/i/leaguelogos/soccer/500/15.png" : leagueCrestUrl,fallback,"crest-league"));
 }
 
 // Abstract accents based on the 2026/27 home shirts, used on club banners, player cards, and fixtures.
