@@ -66,6 +66,9 @@ function statsForSquad(real) {
     const signing = negotiatedSignings.get(player.id.replace(/^market-signing-/, ""));
     const keys = new Set([statsIdentity(managedClub, player.name)]);
     if (signing) keys.add(statsIdentity(signing.player.club, signing.player.name));
+    for (const deal of outgoingDeals) {
+      if (deal.player.id === player.id) keys.add(statsIdentity(deal.club, player.name));
+    }
     const realIds = new Set();
     for (const key of keys) {
       byIdentity.set(key, player);

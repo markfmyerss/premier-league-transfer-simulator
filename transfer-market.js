@@ -92,13 +92,43 @@ function updateShortlistButton(button) {
   button.textContent = saved ? "★" : "☆";
 }
 
+function careerMarketPlayer(player) {
+  if (player.careerPlayerId) return snapshot.players.find(entry => entry.id === player.careerPlayerId);
+  if (signedMarketPlayer(player)) return snapshot.players.find(entry => entry.id === "market-signing-" + player.marketId);
+  return player.club === managedClub ? snapshot.players.find(entry =>
+    valuationKey(entry.name) === valuationKey(player.name)) : null;
+}
+
 function currentMarketClub(player) {
-  const id = signedMarketPlayer(player) ? "market-signing-" + player.marketId
-    : player.club === managedClub ? snapshot.players.find(entry =>
-      valuationKey(entry.name) === valuationKey(player.name))?.id : null;
-  if (!id) return player.club;
-  const record = snapshot.players.find(entry => entry.id === id);
+  const record = careerMarketPlayer(player);
   return snapshot.clubs.find(club => club.id === record?.currentClubId)?.name ?? player.club;
+}
+
+function marketTransferAvailability(player) {
+  const window = activeTransferWindow();
+  const club = currentMarketClub(player);
+  if (club === managedClub) return {club, reason:"Already at " + managedClub + "."};
+  const record = careerMarketPlayer(player);
+  const departure = record && outgoingDeals.findLast(deal => deal.player.id === record.id);
+  if (departure?.kind === "loan" && !departure.returned) {
+    return {club, reason:"On loan from " + managedClub + "."};
+  }
+  if (departure?.kind === "sale" && (departure.year ?? 2026) === seasonYear && departure.window === window) {
+    return {club, reason:"Sold to " + club + " this window. You can make an offer from the next transfer window."};
+  }
+  return {club, buyback:departure?.kind === "sale" ? record : null,
+    reason:window ? "" : "Offers open during the next transfer window."};
+}
+
+function registerDepartedMarketPlayers() {
+  for (const {player} of outgoingDeals) {
+    const marketId = "career-outgoing-" + encodeURIComponent(player.id);
+    if (marketPlayers.some(entry => entry.marketId === marketId || careerMarketPlayer(entry)?.id === player.id)) continue;
+    marketPlayers.push({
+      ...player, club:managedClub, league:premierLeagueName, marketId, careerPlayerId:player.id,
+    });
+  }
+  marketPlayers.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function currentMarketLeague(player, club) {
@@ -108,7 +138,7 @@ function currentMarketLeague(player, club) {
 function removeSignedShortlistTargets() {
   let changed = false;
   for (const {player} of negotiatedSignings.values()) {
-    if (shortlist.delete(marketKey(player))) changed = true;
+    if (currentMarketClub(player) === managedClub && shortlist.delete(marketKey(player))) changed = true;
   }
   if (!changed) return;
   try {
@@ -160,7 +190,7 @@ function marketCard(player) {
     : clubCrest(displayedClub, "crest-market");
   link.append(crest,copy);
   card.append(link);
-  if (displayedClub !== managedClub && !signedMarketPlayer(player)) card.append(shortlistButton(player));
+  if (displayedClub !== managedClub) card.append(shortlistButton(player));
   return card;
 }
 
@@ -279,7 +309,7 @@ function loadScoutingData() {
       })))
     );
     marketPlayers.push(...overseasMarketPlayers);
-    marketPlayers.sort((a, b) => a.name.localeCompare(b.name));
+    registerDepartedMarketPlayers();
     populateLeagueMenu([["", "All leagues"], ...[...domesticLeagues, ...europeanScouting.map(entry => entry.league)]
       .map(league => [league, league])]);
     populatePositionMenu([["", "All positions"], ...Object.entries(positions),
@@ -370,17 +400,13 @@ function renderMarketProfile() {
   moveActions.replaceChildren(...(canMove ? [squadMoveActions(ownedPlayer)] : []));
   resetContractExtension(ownedPlayer);
   const actions = document.querySelector("#profile-shortlist");
-  actions.replaceChildren(...(player && club !== managedClub && !signedMarketPlayer(player) ? [shortlistButton(player)] : []));
-  const signed = player && typeof signedMarketPlayer === "function" && signedMarketPlayer(player);
-  const available = player && player.club !== managedClub && !signed;
+  actions.replaceChildren(...(player && club !== managedClub ? [shortlistButton(player)] : []));
+  const availability = player && marketTransferAvailability(player);
   const negotiate = document.querySelector("#player-negotiate");
-  negotiate.hidden = !available || !activeTransferWindow();
-  if (available) negotiate.href = "#negotiate/" + player.marketId;
-  document.querySelector("#player-market-status").textContent = !player ? ""
-    : club !== managedClub && (signed || player.club === managedClub) ? "Moved to " + club + " in this save."
-    : signed ? "Signed by " + managedClub + " in this save."
-    : club === managedClub ? "Already at " + managedClub + "."
-    : activeTransferWindow() ? "" : "Offers open during the next transfer window.";
+  negotiate.hidden = !availability || Boolean(availability.reason);
+  if (!negotiate.hidden) negotiate.href = "#negotiate/" + player.marketId;
+  document.querySelector("#player-market-status").textContent = availability?.reason ??
+    (player ? "This player is unavailable." : "");
 }
 
 for (const control of [marketQuery, marketLeague, marketClub, marketPosition]) {

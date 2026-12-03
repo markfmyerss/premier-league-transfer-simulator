@@ -276,6 +276,7 @@ outgoingForm.addEventListener("submit", event => {
     ? "Sale complete. " + budgetLabel(fee) + " added. Remaining budget: " + budgetLabel(budget) + "."
     : "Loan complete. Remaining budget: " + budgetLabel(budget) + ".";
   status.textContent = confirmation + unsavedCareerNote();
+  registerDepartedMarketPlayers();
   renderOutgoingLog();
   renderMarket();
   renderShortlist();

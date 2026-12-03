@@ -255,7 +255,7 @@ function simulationSquad(club) {
   const published = seasonOpening.cpuRosters?.squads[club];
   if (!published) return leagueRosters[club];
 
-  const sold = new Set([...negotiatedSignings.values()].filter(({player}) => player.club === club)
+  const sold = new Set([...negotiatedSignings.values()].filter(({player, buyback}) => !buyback && player.club === club)
     .map(({player}) => valuationKey(player.name)));
   const addedIds = new Set(outgoingDeals.filter(deal => deal.club === club && !deal.returned)
     .map(deal => deal.player.id));

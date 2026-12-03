@@ -53,9 +53,9 @@ async function openNegotiation(id) {
   const player = marketPlayers.find(entry => entry.marketId === id);
   negotiationTitle.textContent = player ? "Negotiate for " + player.name : "Negotiate a transfer";
   const window = activeTransferWindow();
-  if (!player || player.club === managedClub || signedMarketPlayer(player) || !window) {
-    outcome.textContent = !window ? "Negotiations open during a transfer window."
-      : "This player is unavailable. Return to Transfers to choose another.";
+  const availability = player && marketTransferAvailability(player);
+  if (!availability || availability.reason) {
+    outcome.textContent = availability?.reason || "This player is unavailable. Return to Transfers to choose another.";
     return;
   }
 
@@ -66,7 +66,7 @@ async function openNegotiation(id) {
   const marketValue = transferOfferFee(euroValue ? euroValue * poundsPerEuro : estimateWeeklyWageGbp(player) * 52 * 3, 1);
   const today = negotiationDate(window);
   const facts = player.promoted || player.transfermarktId ? {birthDate:player.birthDate} : lookupPlayerMarketData(player, marketNegotiationFacts);
-  const contract = playerContractEnd(player);
+  const contract = playerContractEnd(availability.buyback?.careerContract ? {...player, careerContract:availability.buyback.careerContract} : player);
   const contractEnd = contractExpiryForOffers(contract);
   const daysRemaining = contractEnd && (!player.promoted || contractEnd >= today)
     ? (Date.parse(contractEnd) - Date.parse(today)) / 86400000 : null;
@@ -79,8 +79,8 @@ async function openNegotiation(id) {
     below:transferOfferFee(marketValue,0.775),
     above:transferOfferFee(marketValue,1.225),
   };
-  negotiation = {player,window,terms,fees};
-  negotiationContext.textContent = player.club + " · " + (euroValue ? (player.promoted ? "July 2026 market value" : "Market value") : "Estimated fee baseline")
+  negotiation = {player,window,terms,fees,sellerClub:availability.club};
+  negotiationContext.textContent = availability.club + " · " + (euroValue ? (player.promoted ? "July 2026 market value" : "Market value") : "Estimated fee baseline")
     + " " + feeLabel(marketValue)
     + (contract ? " · Contract ends " + contractDateText(contract[0]) : " · Contract end unavailable");
   for (const [preset,label] of Object.entries({market:"Market value", below:"Below market (−22.5%)", above:"Above market (+22.5%)"})) {
@@ -96,7 +96,12 @@ async function openNegotiation(id) {
 offer.addEventListener("submit", event => {
   event.preventDefault();
   if (!negotiation || activeTransferWindow() !== negotiation.window) return;
-  const {player,terms,fees} = negotiation;
+  const {player,terms,fees,sellerClub} = negotiation;
+  const availability = marketTransferAvailability(player);
+  if (availability.reason || (sellerClub && sellerClub !== availability.club)) {
+    outcome.textContent = availability.reason || "The player's club changed. Reopen negotiations to make a new offer.";
+    return;
+  }
   const amount = offerPreset.value === "custom"
     ? Math.round(customFee.valueAsNumber * 1e6) : fees[offerPreset.value];
   if (!Number.isSafeInteger(amount) || amount <= 0) {
@@ -115,17 +120,18 @@ offer.addEventListener("submit", event => {
     counterButton.hidden = false;
     const decision = !previousCounter ? " countered at "
       : sellerCounter < previousCounter ? " lowered their counter to " : " held their counter at ";
-    outcome.textContent = player.club + decision + feeLabel(sellerCounter) + ". "
+    outcome.textContent = availability.club + decision + feeLabel(sellerCounter) + ". "
       + (!previousCounter ? (terms.reasons[0] ?? "They want a fee closer to the player’s market value.") + " " : "")
       + (sellerCounter > Math.round(budget * 1e6) ? "Their counter is above your budget. " : "")
       + "You can make another offer.";
     return;
   }
 
-  if (signedMarketPlayer(player)) return;
-  const seller = player.promoted || !player.transfermarktId ? leagueRosters[player.club] : null;
-  const needsDomesticRoster = player.promoted || !player.transfermarktId;
-  const sellerIndex = seller?.findIndex(entry => entry.name === player.name) ?? -1;
+  const {buyback, club:currentSeller} = availability;
+  const seller = leagueRosters[currentSeller];
+  const needsDomesticRoster = buyback ? Boolean(seller) : player.promoted || !player.transfermarktId;
+  const sellerIndex = needsDomesticRoster ? seller?.findIndex(entry =>
+    buyback ? entry.id === buyback.id : entry.name === player.name) ?? -1 : -1;
   if (needsDomesticRoster && sellerIndex < 0) {
     outcome.textContent = "This player is no longer available from that club.";
     return;
@@ -133,20 +139,27 @@ offer.addEventListener("submit", event => {
 
   const previousBudget = budget;
   const previouslySigned = signed;
-  const signing = {
+  const signing = buyback ?? {
     id:"market-signing-" + player.marketId,name:player.name,position:player.position,
     currentClubId:managedClubId,impact:playerImpact(player, player.club),
     selectionProfile:cpuPlayerProfile(player, player.club), registration:{category:"pending",homegrown:null},
     ...(player.transfermarktId ? {transfermarktId:player.transfermarktId, valueEur:player.valueEur} : {}),
   };
-  const sellerPlayer = seller?.splice(sellerIndex, 1)[0];
+  const sellerPlayer = sellerIndex >= 0 ? seller.splice(sellerIndex, 1)[0] : null;
+  const previousClubId = buyback?.currentClubId;
+  const purchaseId = buyback ? "buyback:" + player.marketId + ":" + negotiatedSignings.size : player.marketId;
   signed = true;
   budget = (Math.round(budget * 1e6) - amount) / 1e6;
-  snapshot.players.push(signing);
-  negotiatedSignings.set(player.marketId, {player,fee:amount,window:negotiation.window,year:seasonYear});
+  if (buyback) buyback.currentClubId = managedClubId;
+  else snapshot.players.push(signing);
+  negotiatedSignings.set(purchaseId, {
+    player, fee:amount, window:negotiation.window, year:seasonYear,
+    ...(buyback ? {sellerClub:currentSeller, buyback:true} : {}),
+  });
   if (!autosaveCareerChange()) {
-    negotiatedSignings.delete(player.marketId);
-    snapshot.players.pop();
+    negotiatedSignings.delete(purchaseId);
+    if (buyback) buyback.currentClubId = previousClubId;
+    else snapshot.players.pop();
     if (sellerPlayer) seller.splice(sellerIndex, 0, sellerPlayer);
     budget = previousBudget;
     signed = previouslySigned;
@@ -175,9 +188,9 @@ function renderDealTotals() {
 }
 
 function renderIncomingLog() {
-  negotiationLog.replaceChildren(...[...negotiatedSignings.values()].sort((a, b) => b.fee - a.fee).map(({player, fee}) => {
+  negotiationLog.replaceChildren(...[...negotiatedSignings.values()].sort((a, b) => b.fee - a.fee).map(({player, fee, sellerClub}) => {
     const item = document.createElement("li");
-    item.textContent = player.name + " · Signed from " + player.club + " · " + feeLabel(fee);
+    item.textContent = player.name + " · Signed from " + (sellerClub ?? player.club) + " · " + feeLabel(fee);
     return item;
   }));
   renderDealTotals();

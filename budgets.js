@@ -39,8 +39,8 @@ function calculateFollowOnBudgets(finalTable, includeLegacySales = false, promot
     if (balances.has(buyer)) balances.set(buyer, balances.get(buyer) - fee);
     if (balances.has(seller)) balances.set(seller, balances.get(seller) + fee);
   };
-  for (const {player, fee, window, year} of negotiatedSignings.values()) {
-    if (window === "summer" && year === 2026) record(managedClub, player.club, fee / 1e6);
+  for (const {player, fee, window, year, sellerClub} of negotiatedSignings.values()) {
+    if (window === "summer" && year === 2026) record(managedClub, sellerClub ?? player.club, fee / 1e6);
   }
   for (const {club, kind, fee, window, year} of outgoingDeals) {
     if (kind === "sale" && window === "summer" && (year === 2026 || (includeLegacySales && year == null))) {
