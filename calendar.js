@@ -114,35 +114,42 @@ function addReportToView(id, {date, label}) {
   if (recent.length > 12) recent.pop();
 }
 
-const ratingTable = seasonOpening.ratingTable ?? seasonTable;
-const leagueGoalMean = ratingTable.reduce((sum, row) => sum + row[5], 0)
-  / (ratingTable.reduce((sum, row) => sum + row[1], 0) || 1) || 1.4;
-// Treat early scoring records as noisy. The same bounded squad-strength prior applies to every club.
-const priorMatches = 20;
-const squadValueFor = club => (promotionSpendingHistory[club] ?? clubSpendingHistory[club]).squadValueGbpMillions;
-const squadValues = seasonTable.map(([club]) => squadValueFor(club))
-  .sort((a, b) => a - b);
-const middle = Math.floor(squadValues.length / 2);
-const medianSquadValue = (squadValues[middle - 1] + squadValues[middle]) / 2;
-const priorRatings = new Map(ratingTable.map(([club, played, , , , gf, ga]) => [club, [played, gf, ga]]));
-const ratings = new Map(seasonTable.map(([club]) => {
-  const [played, gf, ga] = priorRatings.get(club) ?? [0, 0, 0];
-  const squadValue = squadValueFor(club);
-  const strength = Math.max(0.82, Math.min(1.18, (squadValue / medianSquadValue) ** 0.18));
-  const games = played + priorMatches;
-  return [club, {
-    attack:(gf + priorMatches * leagueGoalMean * strength) / games,
-    defence:(ga + priorMatches * leagueGoalMean / strength) / games,
-  }];
-}));
+const publishedOpeningRosters = new Map(Object.entries(leagueRosters));
+let matchModel;
+
+function initializeMatchModel() {
+  const references = {...seasonOpening.lineupReferences};
+  for (const [club] of seasonTable) {
+    if (references[club]) continue;
+    const roster = seasonOpening.cpuRosters?.squads[club] ?? publishedOpeningRosters.get(club) ?? leagueRosters[club];
+    references[club] = referenceLineup(cpuMatchPlan(club, roster));
+  }
+  seasonOpening.lineupReferences = references;
+  matchModel = createMatchModel(seasonOpening.ratingTable ?? seasonTable, references);
+}
+
+function rolloverLineupReferences(clubs) {
+  const references = {};
+  const wanted = new Set(clubs);
+  for (const report of [...reports.values()].reverse()) {
+    for (const [club, lineup] of report.lineups ?? []) {
+      if (!wanted.has(club) || references[club] || lineup.length !== 11) continue;
+      const formation = report.teamSheets?.[club]?.formation ?? (club === managedClub ? report.teamSheet?.formation : null);
+      if (formation && Object.hasOwn(formations, formation)) {
+        references[club] = referenceLineup(evaluateLineup(club, formation, lineup, []));
+      }
+    }
+    if (Object.keys(references).length === wanted.size) break;
+  }
+  for (const club of clubs) {
+    if (!references[club] && seasonOpening.lineupReferences?.[club]) references[club] = seasonOpening.lineupReferences[club];
+  }
+  return references;
+}
 
 function expectedGoals(home, away, homePlan, awayPlan) {
-  const homeRating = ratings.get(home);
-  const awayRating = ratings.get(away);
-  return [
-    1.12 * homeRating.attack * awayRating.defence * homePlan.attack * awayPlan.defence / leagueGoalMean,
-    0.88 * awayRating.attack * homeRating.defence * awayPlan.attack * homePlan.defence / leagueGoalMean,
-  ];
+  if (!matchModel) initializeMatchModel();
+  return matchGoalMeans(matchModel, home, away, homePlan, awayPlan);
 }
 
 function sampleGoals(mean) {
@@ -164,7 +171,7 @@ function createLeagueMatch(home, away) {
     club:clubs[index], mean:means[index], lineup, bench, roles, formation,
     onPitch:lineup.slice(), goals:0, subs:[],
   }));
-  return {sides, minute:0, events:[]};
+  return {sides, minute:0, events:[], modelVersion:goalModelVersion};
 }
 
 function advanceLeagueMatch(match) {
@@ -174,9 +181,16 @@ function advanceLeagueMatch(match) {
     const goals = sampleGoals(side.mean * segment / 90);
     side.goals += goals;
     for (let i = 0; i < goals; i++) {
-      match.events.push(goalEvent(side.club, side.onPitch, match.minute - Math.floor(Math.random() * segment)));
+      const minute = match.minute - Math.floor(Math.random() * segment);
+      const roles = match.modelVersion === goalModelVersion ? side.roles : null;
+      match.events.push(goalEvent(side.club, side.onPitch, minute, roles));
     }
     if (match.minute === 60) makeMatchSubstitutions(side, match.minute);
+  }
+  if (match.minute === 60 && match.modelVersion === goalModelVersion && match.sides.some(side => side.subs.length)) {
+    const [home, away] = match.sides;
+    const plans = match.sides.map(side => evaluateLineup(side.club, side.formation, side.onPitch, []));
+    [home.mean, away.mean] = expectedGoals(home.club, away.club, ...plans);
   }
   match.events.sort((a, b) => a.minute - b.minute);
 }
@@ -189,16 +203,20 @@ function simulateOtherMatch(home, away) {
 
 const scoringWeights = {GK:0, DEF:1, MID:3, FWD:7};
 const assistWeights = {GK:0, DEF:2, MID:6, FWD:4};
-function pickPlayer(players, weights) {
-  const total = players.reduce((sum, player) => sum + (weights[player?.position] ?? 0), 0);
-  let pick = Math.random() * total;
-  return players.find(player => (pick -= weights[player?.position] ?? 0) < 0);
+function pickPlayer(players, weightOf) {
+  const weights = players.map((player, index) => player ? weightOf(player, index) : 0);
+  let pick = Math.random() * weights.reduce((sum, value) => sum + value, 0);
+  return players.find((player, index) => (pick -= weights[index]) < 0);
 }
 
-function goalEvent(team, lineup, minute) {
-  const scorer = pickPlayer(lineup, scoringWeights);
+function goalEvent(team, lineup, minute, roles) {
+  const weight = (player, index, field, legacy) => roles?.[index]
+    ? matchRoleWeights[roles[index]][field] * playerImpact(player, team) ** 2
+      * (player.position === "GK" ? 0 : 1 - 0.2 * playerRoleFit(player, team, roles[index]))
+    : legacy[player.position] ?? 0;
+  const scorer = pickPlayer(lineup, (player, index) => weight(player, index, 2, scoringWeights));
   const assist = scorer && Math.random() < 0.75
-    ? pickPlayer(lineup.filter(player => player !== scorer), assistWeights) : null;
+    ? pickPlayer(lineup, (player, index) => player === scorer ? 0 : weight(player, index, 3, assistWeights)) : null;
   return {team, scorer, assist, minute};
 }
 
@@ -779,7 +797,8 @@ async function finishSummerWindow() {
   const fixtures = generateNextFixtures(clubs, startDate + "T00:00:00Z");
   const followOnBudgets = calculateFollowOnBudgets(ratingTable, true, promoted, relegated);
   const plan = budgetPlan.mode === "custom" ? budgetPlan : realisticPlan(new Map(followOnBudgets));
-  const opening = {...seasonOpening, year:2027, startDate, fixtures, table, ratingTable, followOnBudgets, promoted, relegated, realResults:[], behind:false, rescheduledFixtures:[]};
+  const lineupReferences = rolloverLineupReferences(clubs);
+  const opening = {...seasonOpening, lineupReferences, year:2027, startDate, fixtures, table, ratingTable, followOnBudgets, promoted, relegated, realResults:[], behind:false, rescheduledFixtures:[]};
   const clock = {date:startDate, atEnd:false, otherMatches:fixtures.filter(fixture =>
     fixture[0] === startDate && !isManagedFixture(fixture)), nextUnitedFixture:startDate};
   const league = {standings:table.map(([club]) => [club, {club, played:0, wins:0, draws:0, losses:0, gf:0, ga:0, points:0}]),

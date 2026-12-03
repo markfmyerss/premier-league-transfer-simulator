@@ -198,11 +198,20 @@ function renderTeamSheet() {
 }
 
 function playerImpact(player, club) {
-  if (!player) return 0.88;
-  if (Number.isFinite(player.impact)) return player.impact;
-  const value = player.transfermarktId ? player.valueEur : lookupPlayerMarketData({name:player.name, club}, seasonPlayerValues);
-  // The valuation proxy is deliberately bounded so real club performance stays the baseline.
-  return value ? Math.min(1.13, 0.88 + 0.07 * Math.log2(1 + value / 1e7)) : 0.94;
+  if (!player) return 0.60;
+  if (player.impactVersion === goalModelVersion && Number.isFinite(player.impact)) return player.impact;
+  const signing = player.id && negotiatedSignings.get(player.id.replace(/^market-signing-/, ""));
+  const sourceClub = signing?.player.club ?? club;
+  const record = {name:player.name, club:sourceClub};
+  const value = player.valueEur || signing?.player.valueEur || lookupPlayerMarketData(record, seasonPlayerValues)
+    || (player.id && outgoingDeals.some(deal => deal.player.id === player.id)
+      ? lookupPlayerMarketData({name:player.name, club:managedClub}, seasonPlayerValues) : null);
+  if (value) return marketTalent(value);
+  // Earlier saves only stored an impact number for some transfers. Recover its approximate source valuation.
+  const previous = player.impact;
+  const approximate = Number.isFinite(previous) && previous > 0.88 && previous !== 0.94
+    ? 1e7 * (2 ** ((previous - 0.88) / 0.07) - 1) : null;
+  return marketTalent(approximate);
 }
 
 function cpuPlayerProfile(player, club) {
@@ -247,12 +256,11 @@ function roleFit(player, role, primary, profile) {
 function evaluateLineup(club, formation, lineup, bench, fit = (player, role) => playerRoleFit(player, club, role)) {
   const shape = formations[formation];
   const roles = shape.lines.flat();
-  const fitCost = roles.reduce((total, role, index) => total + fit(lineup[index], role), 0);
+  const rating = lineupRatings(roles, lineup, fit, player => playerImpact(player, club));
   const keeper = lineup[roles.indexOf("GK")];
-  const strength = roles.reduce((sum, _, index) => sum + playerImpact(lineup[index], club), 0) / roles.length;
-  return {lineup, bench, formation, roles, fitCost,
-    attack:shape.attack * strength * (1 - 0.0125 * fitCost),
-    defence:shape.defence / strength * (1 + 0.0125 * fitCost + (keeper?.position === "GK" ? 0 : 0.18))};
+  return {lineup, bench, formation, roles, fitCost:rating.fitCost,
+    attack:shape.attack * rating.attack,
+    defence:shape.defence / rating.defence * (keeper?.position === "GK" ? 1 : 1.18)};
 }
 
 function pickCpuLineup(squad, roles, fit) {
@@ -298,7 +306,7 @@ function cpuMatchPlan(club, roster = simulationSquad(club)) {
   const squad = [...profiles].map(([player, profile]) => ({
     player,
     // Recent starts and minutes do most of the selection. Valuation still separates similar regulars.
-    priority: 0.75 * (profile?.[0] ?? 0.2) + 0.25 * ((playerImpact(player, club) - 0.88) / 0.25),
+    priority: 0.65 * (profile?.[0] ?? 0.2) + 0.35 * ((playerImpact(player, club) - 0.66) / 0.79),
   })).sort((a, b) => b.priority - a.priority).map(entry => entry.player);
   const roleFits = new Map(squad.map(player => {
     const primary = primaryPosition(player, club);

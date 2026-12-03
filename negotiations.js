@@ -202,7 +202,8 @@ personalTerms.addEventListener("submit", event => {
   const previouslySigned = signed;
   const signing = buyback ?? {
     id:"market-signing-" + player.marketId,name:player.name,position:player.position,
-    currentClubId:managedClubId,impact:playerImpact(player, player.club),
+    currentClubId:managedClubId,impact:playerMarketValueEur(player) ? marketTalent(playerMarketValueEur(player)) : playerImpact(player, player.club),
+    impactVersion:goalModelVersion,
     selectionProfile:cpuPlayerProfile(player, player.club), primaryPosition:primaryPosition(player), registration:{category:"pending",homegrown:null},
     ...(player.transfermarktId ? {transfermarktId:player.transfermarktId, valueEur:player.valueEur} : {}),
   };
