@@ -321,7 +321,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <section class="stack sheet-roster" aria-labelledby="bench-title"><div class="sheet-section-head"><h3 id="bench-title">Bench</h3><span id="bench-count" class="sheet-count"></span></div><div id="sheet-bench" class="sheet-list"></div></section>
 <section class="stack sheet-roster" aria-labelledby="reserves-title"><div class="sheet-section-head"><h3 id="reserves-title">Reserves</h3><span id="reserves-count" class="sheet-count"></span></div><div id="sheet-reserves" class="sheet-list"></div></section>
 </aside></div>
-<p class="source">Your saved lineup and formation affect scoring chances. Blue shirt markers show players covering a role. Amber marks players out of position. Every club plays by the same rules and can use up to three substitutes. CPU selection uses recent minutes and starts from <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a> and starting formations from <a href="https://www.espn.com/soccer/scoreboard/_/league/eng.1">ESPN match reports</a>.</p>
+<p class="source">Your saved lineup and formation affect scoring chances. Players can play their primary and secondary positions without a penalty. Blue shirt markers show players covering a role. Amber marks players out of position. Every club plays by the same rules and can use up to three substitutes. CPU selection uses recent minutes and starts from <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a> and starting formations from <a href="https://www.espn.com/soccer/scoreboard/_/league/eng.1">ESPN match reports</a>.</p>
 </section>
 <section id="view-squad" class="panel stack" aria-labelledby="squad-moves-title" hidden>
 <div class="squad-intro"><h2 id="squad-moves-title">Squad</h2><div class="squad-intro-line"><span id="squad-player-count"></span></div></div>
@@ -426,7 +426,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <section id="view-player" class="panel stack" aria-labelledby="player-title" hidden>
 <div><a id="player-back" href="#transfers">Back to player search</a></div>
 <div class="player-title-row"><h2 id="player-title">Player profile</h2><div id="profile-shortlist"></div></div>
-<p id="player-details"></p><div class="contract-facts">
+<p id="player-details"></p><p id="profile-secondary-position" class="source" hidden></p><div class="contract-facts">
 <div><p>Estimated market value</p><strong id="profile-market-value"></strong><small id="profile-market-value-date" hidden>Transfermarkt · July 2026</small></div>
 <div><p>Gross weekly wage</p><strong id="profile-weekly-wage"></strong><a id="profile-wage-source" class="source" target="_blank" rel="noopener noreferrer" hidden>Capology estimate</a><small id="profile-wage-fallback" class="source" hidden>Game estimate</small><small id="profile-wage-agreed" class="source" hidden>Agreed in this save</small></div>
 <div><p>Existing contract ends</p><strong id="profile-contract-end"></strong><a class="source" id="profile-contract-source" target="_blank" rel="noopener noreferrer" hidden></a><small id="profile-contract-agreed" class="source" hidden>Extended in this save</small></div>
@@ -510,7 +510,7 @@ const europeanScouting = [];
 <script src="outgoing.js?v=27"></script>
 <script src="scouting/primary-positions.js?v=1"></script>
 <script src="match-model.js?v=1"></script>
-<script src="team-sheet.js?v=14"></script>
+<script src="team-sheet.js?v=15"></script>
 <script src="club-branding.js?v=10"></script>
 <script src="simulation-values.js?v=2"></script>
 <script src="cpu-selection-data.js?v=1"></script>
@@ -520,7 +520,7 @@ const europeanScouting = [];
 <script src="calendar.js?v=41"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
-<script src="transfer-market.js?v=37"></script>
+<script src="transfer-market.js?v=38"></script>
 <script src="negotiation-model.js?v=2"></script>
 <script src="negotiations.js?v=21"></script>
 <script src="squad-stats.js?v=4"></script>

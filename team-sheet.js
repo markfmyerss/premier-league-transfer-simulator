@@ -43,7 +43,7 @@ formationControl.value = chosenFormation;
 const availableTeam = () => new Map(managedPlayers().map(player => [player.id,player]));
 
 function lineupForRoles(pool, roles) {
-  return pickCpuLineup(pool, roles, (player, role) => playerRoleFit(player, managedClub, role)).lineup;
+  return pickCpuLineup(pool, roles, (player, role) => playerRolePreference(player, managedClub, role)).lineup;
 }
 
 function reconciledOrder(order, formation, roster) {
@@ -64,8 +64,8 @@ function reconciledOrder(order, formation, roster) {
     const replacements = order.flatMap((id, at) => id && at >= start ? [at] : []);
     if (index < firstBench) {
       const role = roles[index];
-      replacements.sort((a, b) => playerRoleFit(roster.get(order[a]), managedClub, role)
-        - playerRoleFit(roster.get(order[b]), managedClub, role));
+      replacements.sort((a, b) => playerRolePreference(roster.get(order[a]), managedClub, role)
+        - playerRolePreference(roster.get(order[b]), managedClub, role));
     }
     const replacement = replacements[0] ?? -1;
     if (replacement >= 0) [order[index],order[replacement]] = [order[replacement],null];
@@ -131,13 +131,14 @@ function teamPlayerButton(index, player, role) {
   button.type = "button";
   button.className = role ? "pitch-player" : "sheet-player";
   const fit = role && player ? playerRoleFit(player, managedClub, role) : 0;
+  const naturalSecondary = role && player && secondaryPosition(player, managedClub) === role;
   if (fit) button.classList.add(fit === 1 ? "cover-role" : "out-of-role");
   button.dataset.sheetSlot = index;
   if (role) button.dataset.role = role;
   if (!player) button.dataset.empty = "true";
   button.setAttribute("aria-pressed", String(selectedSlot === index));
   button.setAttribute("aria-label", (player?.name ?? "Empty slot") + (role ? ", " + role : "")
-    + (fit === 1 ? ", can cover" : fit === 2 ? ", out of position" : ""));
+    + (naturalSecondary ? ", natural secondary position" : fit === 1 ? ", can cover" : fit === 2 ? ", out of position" : ""));
   const badge = document.createElement("span");
   badge.className = "sheet-role";
   badge.textContent = role ?? player?.position ?? "—";
@@ -189,9 +190,11 @@ function renderTeamSheet() {
   name.className = "sheet-player-name";
   name.textContent = player.name;
   const primary = primaryPosition(player, managedClub);
+  const secondary = naturalSecondaryRoles[primary];
   const fit = role ? playerRoleFit(player, managedClub, role) : 0;
   details.replaceChildren(name, document.createTextNode(
-    " · " + (primary ?? positions[player.position] ?? "Position unavailable") + " · " + pool
+    " · " + (primary ?? positions[player.position] ?? "Position unavailable")
+    + (secondary ? " / " + secondary : "") + " · " + pool
     + (fit === 1 ? " · Can cover " + role : fit === 2 ? " · Out of position at " + role : "")
   ));
 
@@ -218,12 +221,17 @@ function cpuPlayerProfile(player, club) {
   return player.selectionProfile ?? lookupPlayerMarketData({name:player.name, club}, seasonCpuProfiles);
 }
 
+const naturalSecondaryRoles = {LW:"RW", RW:"LW", CM:"DM", DM:"CM"};
+function secondaryPosition(player, club) {
+  return naturalSecondaryRoles[primaryPosition(player, club)];
+}
+
 const compatibleRoles = {
   LB:["LWB", "RB"], RB:["RWB", "LB"], CB:["DM"],
   LWB:["LB", "LM", "LW", "RWB"], RWB:["RB", "RM", "RW", "LWB"],
-  DM:["CM", "CB"], CM:["DM", "AM", "LM", "RM"], AM:["CM", "SS", "LW", "RW"],
+  DM:["CB"], CM:["AM", "LM", "RM"], AM:["CM", "SS", "LW", "RW"],
   LM:["LW", "LWB", "CM", "RM"], RM:["RW", "RWB", "CM", "LM"],
-  LW:["LM", "LWB", "AM", "RW"], RW:["RM", "RWB", "AM", "LW"],
+  LW:["LM", "LWB", "AM"], RW:["RM", "RWB", "AM"],
   ST:["SS"], SS:["ST", "AM"],
 };
 const domesticPrimaryPositions = new Map(Object.entries(primaryPositions.premier).flatMap(([club, players]) =>
@@ -247,10 +255,19 @@ function playerRoleFit(player, club, role) {
 
 function roleFit(player, role, primary, profile) {
   if (role === "GK" || player.position === "GK") return role === "GK" && player.position === "GK" ? 0 : 2;
-  if (primary === role) return 0;
+  if (primary === role || naturalSecondaryRoles[primary] === role) return 0;
   if (compatibleRoles[role]?.includes(primary) || compatibleRoles[primary]?.includes(role)) return 1;
   if (!primary && (player.position === slotPosition[role] || profile?.[1].includes(slotPosition[role]))) return 1;
   return 2;
+}
+
+function rolePreference(fit, role, primary) {
+  // Team selection prefers the primary role; both natural roles are equal in the match model.
+  return fit === 0 ? Number(naturalSecondaryRoles[primary] === role) : fit + 1;
+}
+
+function playerRolePreference(player, club, role) {
+  return rolePreference(playerRoleFit(player, club, role), role, primaryPosition(player, club));
 }
 
 function evaluateLineup(club, formation, lineup, bench, fit = (player, role) => playerRoleFit(player, club, role)) {
@@ -269,8 +286,8 @@ function pickCpuLineup(squad, roles, fit) {
   const slots = roles.map((role, index) => ({
     index, fits: new Map(squad.map(player => [player, fit(player, role)])),
   }));
-  // Assign exact roles first, then cover, before using an out-of-position player.
-  for (const grade of [0, 1, 2]) {
+  // Fill primary roles before secondary roles, then use cover and out-of-position players.
+  for (const grade of [0, 1, 2, 3]) {
     const unfilled = slots.filter(({index}) => !lineup[index]).map(slot => ({
       ...slot, candidates:squad.filter(player => available.has(player) && slot.fits.get(player) === grade).length,
     })).sort((a, b) => a.candidates - b.candidates);
@@ -308,15 +325,17 @@ function cpuMatchPlan(club, roster = simulationSquad(club)) {
     // Recent starts and minutes do most of the selection. Valuation still separates similar regulars.
     priority: 0.65 * (profile?.[0] ?? 0.2) + 0.35 * ((playerImpact(player, club) - 0.66) / 0.79),
   })).sort((a, b) => b.priority - a.priority).map(entry => entry.player);
+  const primaryByPlayer = new Map(squad.map(player => [player, primaryPosition(player, club)]));
   const roleFits = new Map(squad.map(player => {
-    const primary = primaryPosition(player, club);
+    const primary = primaryByPlayer.get(player);
     return [player, Object.fromEntries(Object.keys(slotPosition).map(role =>
       [role, roleFit(player, role, primary, profiles.get(player))]))];
   }));
   const fit = (player, role) => roleFits.get(player)?.[role] ?? 2;
+  const preference = (player, role) => rolePreference(fit(player, role), role, primaryByPlayer.get(player));
   const habits = seasonOpening.cpuSelection?.clubs[valuationClub(club)] ?? {};
   const plans = Object.entries(formations).map(([formation, shape]) => {
-    const {lineup, bench} = pickCpuLineup(squad, shape.lines.flat(), fit);
+    const {lineup, bench} = pickCpuLineup(squad, shape.lines.flat(), preference);
     return evaluateLineup(club, formation, lineup, bench, fit);
   });
   const bestFit = Math.min(...plans.map(plan => plan.fitCost));
@@ -361,8 +380,8 @@ function makeMatchSubstitutions(side, minute) {
   for (const substitute of side.bench) {
     if (side.subs.length === 3) break;
     const target = eligible.filter(({index}) => !usedPositions.has(index))
-      .map(slot => ({...slot, fit:playerRoleFit(substitute, side.club, side.roles[slot.index])}))
-      .filter(slot => slot.fit < 2).sort((a, b) => a.fit - b.fit)[0];
+      .map(slot => ({...slot, rank:playerRolePreference(substitute, side.club, side.roles[slot.index])}))
+      .filter(slot => slot.rank < 3).sort((a, b) => a.rank - b.rank)[0];
     if (!target) continue;
     usedPositions.add(target.index);
     side.onPitch[target.index] = substitute;

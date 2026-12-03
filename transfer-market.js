@@ -385,6 +385,10 @@ function renderMarketProfile() {
   const club = player && currentMarketClub(player);
   document.querySelector("#player-details").textContent = player
     ? club + " · " + currentMarketLeague(player, club) + " · " + marketPositionLabel(player) : "";
+  const secondary = player && specificPositions[secondaryPosition(player)]?.[0];
+  const secondaryDetails = document.querySelector("#profile-secondary-position");
+  secondaryDetails.hidden = !secondary;
+  secondaryDetails.textContent = secondary ? "Secondary position · " + secondary : "";
   renderTransferHistory(player);
   const value = document.querySelector("#profile-market-value");
   value.dataset.marketValue = player?.marketId ?? "";
