@@ -21,12 +21,6 @@ const specificPositions = {
   LW:["Left winger", "FWD"], RW:["Right winger", "FWD"], ST:["Centre-forward", "FWD"], SS:["Second striker", "FWD"],
 };
 
-function primaryPosition(player) {
-  if (player.promoted) return player.primaryPosition;
-  return player.transfermarktId ? primaryPositions.abroad[player.transfermarktId]
-    : primaryPositions.premier[player.club]?.[player.name];
-}
-
 function marketPositionLabel(player) {
   return specificPositions[primaryPosition(player)]?.[0] ?? positions[player.position] ?? "Position unavailable";
 }
@@ -272,7 +266,6 @@ const scoutingSources = [
   "scouting/bundesliga.js?v=1",
   "scouting/ligue-1.js?v=1",
   "scouting/home-kit-themes.js?v=1",
-  "scouting/primary-positions.js?v=1",
 ];
 const scoutingScripts = new Map();
 let scoutingReady = false;

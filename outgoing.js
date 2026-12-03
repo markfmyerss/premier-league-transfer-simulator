@@ -251,7 +251,8 @@ outgoingForm.addEventListener("submit", event => {
   const clubId = "outgoing:" + club;
   const roster = leagueRosters[club];
   const arrival = {id:player.id,name:player.name,position:player.position,
-    impact:playerImpact(player, managedClub),selectionProfile:cpuPlayerProfile(player, managedClub)};
+    impact:playerImpact(player, managedClub),selectionProfile:cpuPlayerProfile(player, managedClub),
+    primaryPosition:primaryPosition(player, managedClub)};
   const newClub = !snapshot.clubs.some(entry => entry.id === clubId);
   const previousBudget = budget;
   const previousClubId = player.currentClubId;

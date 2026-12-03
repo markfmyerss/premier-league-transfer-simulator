@@ -67,6 +67,7 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 .sheet-role{background:#324763;color:#eaf2ff;font-size:.72rem;font-weight:800;border-radius:.3rem;padding:.2rem;min-width:2rem;text-align:center;flex:none}
 .pitch-player .sheet-role{display:grid;place-items:center;width:2.45rem;height:1.75rem;padding:.25rem .4rem .12rem;background:linear-gradient(100deg,#e03732,#a81725);color:#fff;clip-path:polygon(23% 0,36% 0,42% 14%,58% 14%,64% 0,77% 0,100% 24%,88% 52%,77% 45%,77% 100%,23% 100%,23% 45%,12% 52%,0 24%)}
 .pitch-player[data-role="GK"] .sheet-role{background:#f6d968;color:#1a230e}
+.pitch-player.cover-role .sheet-role{background:#c9e2fc;color:#122b48}
 .pitch-player.out-of-role .sheet-role{background:#ffc687;color:#3a210a}
 .pitch-player:hover,.sheet-player:hover{border-color:#fff0aa}
 .pitch-player[aria-pressed="true"],.sheet-player[aria-pressed="true"]{border-color:#ffe477;box-shadow:0 0 0 2px #ffe477;background:#563044}
@@ -315,7 +316,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <section class="stack sheet-roster" aria-labelledby="bench-title"><div class="sheet-section-head"><h3 id="bench-title">Bench</h3><span id="bench-count" class="sheet-count"></span></div><div id="sheet-bench" class="sheet-list"></div></section>
 <section class="stack sheet-roster" aria-labelledby="reserves-title"><div class="sheet-section-head"><h3 id="reserves-title">Reserves</h3><span id="reserves-count" class="sheet-count"></span></div><div id="sheet-reserves" class="sheet-list"></div></section>
 </aside></div>
-<p class="source">Your saved lineup, formation, and positional fit affect your club’s scoring chances. Every club plays by the same rules and can use up to three substitutes. CPU selection uses recent minutes and starts from <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a> and starting formations from <a href="https://www.espn.com/soccer/scoreboard/_/league/eng.1">ESPN match reports</a>.</p>
+<p class="source">Your saved lineup and formation affect scoring chances. Blue shirt markers show players covering a role. Amber marks players out of position. Every club plays by the same rules and can use up to three substitutes. CPU selection uses recent minutes and starts from <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a> and starting formations from <a href="https://www.espn.com/soccer/scoreboard/_/league/eng.1">ESPN match reports</a>.</p>
 </section>
 <section id="view-squad" class="panel stack" aria-labelledby="squad-moves-title" hidden>
 <div class="squad-intro"><h2 id="squad-moves-title">Squad</h2><div class="squad-intro-line"><span id="squad-player-count"></span></div></div>
@@ -488,8 +489,9 @@ const europeanScouting = [];
 <script src="career-clubs.js?v=2"></script>
 <script src="season-save.js?v=9"></script>
 <script src="budgets.js?v=11"></script>
-<script src="outgoing.js?v=24"></script>
-<script src="team-sheet.js?v=12"></script>
+<script src="outgoing.js?v=25"></script>
+<script src="scouting/primary-positions.js?v=1"></script>
+<script src="team-sheet.js?v=13"></script>
 <script src="club-branding.js?v=10"></script>
 <script src="simulation-values.js?v=2"></script>
 <script src="cpu-selection-data.js?v=1"></script>
@@ -498,9 +500,9 @@ const europeanScouting = [];
 <script src="calendar.js?v=37"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
-<script src="transfer-market.js?v=35"></script>
+<script src="transfer-market.js?v=36"></script>
 <script src="negotiation-model.js?v=2"></script>
-<script src="negotiations.js?v=18"></script>
+<script src="negotiations.js?v=19"></script>
 <script src="squad-stats.js?v=3"></script>
 <script src="contract-extension.js?v=2"></script>
 <script>

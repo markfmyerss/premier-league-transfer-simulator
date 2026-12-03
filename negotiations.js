@@ -142,7 +142,7 @@ offer.addEventListener("submit", event => {
   const signing = buyback ?? {
     id:"market-signing-" + player.marketId,name:player.name,position:player.position,
     currentClubId:managedClubId,impact:playerImpact(player, player.club),
-    selectionProfile:cpuPlayerProfile(player, player.club), registration:{category:"pending",homegrown:null},
+    selectionProfile:cpuPlayerProfile(player, player.club), primaryPosition:primaryPosition(player), registration:{category:"pending",homegrown:null},
     ...(player.transfermarktId ? {transfermarktId:player.transfermarktId, valueEur:player.valueEur} : {}),
   };
   const sellerPlayer = sellerIndex >= 0 ? seller.splice(sellerIndex, 1)[0] : null;
