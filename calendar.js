@@ -1,13 +1,9 @@
 const londonToday = new Intl.DateTimeFormat("en-CA", {
   timeZone:"Europe/London", year:"numeric", month:"2-digit", day:"2-digit",
 }).format(new Date());
-const earliestRemainingDate = leagueFixtures[0]?.[0];
-const behind = earliestRemainingDate && earliestRemainingDate < londonToday;
-const seasonOpening = {
-  table: startingTable, fixtures: leagueFixtures, realResults: realLeagueResults,
-  startDate: behind ? earliestRemainingDate : londonToday, behind: Boolean(behind),
+const seasonOpening = restoredSeason?.opening ?? {
+  ...buildLiveStart(londonToday, startingTable, leagueFixtures, realLeagueResults),
   playerValues: simulationPlayerValues,
-  ...restoredSeason?.opening,
 };
 if (!Object.hasOwn(seasonOpening, "cpuSelection")) {
   seasonOpening.cpuSelection = cpuSelectionSnapshot.asOf <= seasonOpening.startDate
@@ -22,7 +18,7 @@ const seasonYear = seasonOpening.year ?? 2026;
 const januaryOpening = (seasonYear + 1) + "-01-01";
 const januaryClosing = (seasonYear + 1) + "-02-01";
 const nextSeasonButtons = document.querySelectorAll("[data-next-season]");
-const seasonPlayerValues = new Map(seasonOpening.playerValues);
+const seasonPlayerValues = new Map(seasonOpening.playerValues ?? simulationPlayerValues);
 const seasonCpuProfiles = new Map(seasonOpening.cpuSelection?.players);
 const {table: seasonTable, fixtures: seasonFixtures, realResults: seasonRealResults} = seasonOpening;
 const isManagedFixture = ([, home, away]) => home === managedClub || away === managedClub;
@@ -30,6 +26,8 @@ const managedFixture = ([date, home, away]) => ({date, opponent:home === managed
 const remainingManagedFixtures = seasonFixtures.filter(isManagedFixture).map(managedFixture);
 const playedManagedFixtures = seasonRealResults.filter(isManagedFixture);
 const fixtures = [...playedManagedFixtures.map(managedFixture), ...remainingManagedFixtures];
+const rescheduledManagedFixtures = new Map((seasonOpening.rescheduledFixtures ?? [])
+  .filter(isManagedFixture).map(([date, , , original]) => [date, original]));
 const standings = new Map(restoredSeason?.league.standings ?? seasonTable.map(([club, played, wins, draws, losses, gf, ga, points]) =>
   [club, {club, played, wins, draws, losses, gf, ga, points}]));
 const recent = [];
@@ -241,7 +239,10 @@ function showFixture(fixture) {
   const date = format({day:"numeric", month:"long", year:"numeric"}).format(new Date(fixture.date));
   const status = result ? (result.real ? "Real result" : "Full time") + " · " + managedClub + " " + result.outcome.toLowerCase()
     : liveMatch ? (liveMatch.minute ? "Live · " + liveMatch.minute + "′" : "Kick-off") : "Scheduled";
-  document.querySelector("#fixture-note").textContent = date + " · " + status;
+  const original = rescheduledManagedFixtures.get(fixture.date);
+  const moved = original ? " · Originally scheduled for "
+    + format({day:"numeric",month:"short"}).format(new Date(original)) : "";
+  document.querySelector("#fixture-note").textContent = date + " · " + status + moved;
   const report = result ?? liveMatch;
   document.querySelector("#goal-events").replaceChildren(...(report?.events ?? []).map(event => {
     const item = document.createElement("li");
@@ -778,7 +779,7 @@ async function finishSummerWindow() {
   const fixtures = generateNextFixtures(clubs, startDate + "T00:00:00Z");
   const followOnBudgets = calculateFollowOnBudgets(ratingTable, true, promoted, relegated);
   const plan = budgetPlan.mode === "custom" ? budgetPlan : realisticPlan(new Map(followOnBudgets));
-  const opening = {...seasonOpening, year:2027, startDate, fixtures, table, ratingTable, followOnBudgets, promoted, relegated, realResults:[], behind:false};
+  const opening = {...seasonOpening, year:2027, startDate, fixtures, table, ratingTable, followOnBudgets, promoted, relegated, realResults:[], behind:false, rescheduledFixtures:[]};
   const clock = {date:startDate, atEnd:false, otherMatches:fixtures.filter(fixture =>
     fixture[0] === startDate && !isManagedFixture(fixture)), nextUnitedFixture:startDate};
   const league = {standings:table.map(([club]) => [club, {club, played:0, wins:0, draws:0, losses:0, gf:0, ga:0, points:0}]),
@@ -808,13 +809,14 @@ function initializeSeason() {
   }
   const startingRank = renderStandings();
   const finals = seasonRealResults.length + " real results loaded";
+  const rescheduled = seasonOpening.rescheduledFixtures?.length ?? 0;
   document.querySelector("#start-snapshot").textContent = seasonYear > 2026
     ? "Generated 2027/28 fixtures" + (seasonOpening.promoted ? " · Promoted " + seasonOpening.promoted.join(", ") : "")
     : seasonOpening.behind
     ? "Latest available start · " + finals + ". An earlier fixture still has no confirmed result."
     : "Live start · " + finals + (latestResultDate
       ? " through " + format({day:"numeric", month:"short"}).format(new Date(latestResultDate))
-      : "");
+      : "") + (rescheduled ? " · " + rescheduled + (rescheduled === 1 ? " unresolved fixture moved" : " unresolved fixtures moved") + " in this save" : "");
   const rank = managedClub + " #" + startingRank + ", " + standings.get(managedClub).points + " pts";
   document.querySelector("#league-ticker").textContent =
     ([...reports.values()].at(-1)?.label ?? "Starting table") + " · " + rank;
