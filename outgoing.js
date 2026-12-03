@@ -249,17 +249,33 @@ outgoingForm.addEventListener("submit", event => {
   if ((!premierClub && !overseasClub) || club === managedClub
     || window !== activeTransferWindow() || !canDepart(player)) return;
   const clubId = "outgoing:" + club;
-  if (!snapshot.clubs.some(entry => entry.id === clubId)) snapshot.clubs.push({id:clubId,name:club});
-  leagueRosters[club]?.push({id:player.id,name:player.name,position:player.position,impact:playerImpact(player, managedClub),selectionProfile:cpuPlayerProfile(player, managedClub)});
+  const roster = leagueRosters[club];
+  const arrival = {id:player.id,name:player.name,position:player.position,
+    impact:playerImpact(player, managedClub),selectionProfile:cpuPlayerProfile(player, managedClub)};
+  const newClub = !snapshot.clubs.some(entry => entry.id === clubId);
+  const previousBudget = budget;
+  const previousClubId = player.currentClubId;
+  const status = document.querySelector("#outgoing-status");
+  if (newClub) snapshot.clubs.push({id:clubId,name:club});
+  roster?.push(arrival);
   player.currentClubId = clubId;
   outgoingDeals.push({player,kind,window,fee,club,year:seasonYear});
-  outgoingSelection = null;
   if (kind === "sale") budget = Math.round((budget + fee) * 1e6) / 1e6;
-  autosaveCareerChange();
+  if (!autosaveCareerChange()) {
+    budget = previousBudget;
+    player.currentClubId = previousClubId;
+    outgoingDeals.pop();
+    roster?.pop();
+    if (newClub) snapshot.clubs.pop();
+    status.textContent = "The move could not be saved. " + seasonSaveError.textContent;
+    return;
+  }
+  outgoingSelection = null;
   outgoingForm.hidden = true;
-  document.querySelector("#outgoing-status").textContent = kind === "sale"
+  const confirmation = kind === "sale"
     ? "Sale complete. " + budgetLabel(fee) + " added. Remaining budget: " + budgetLabel(budget) + "."
     : "Loan complete. Remaining budget: " + budgetLabel(budget) + ".";
+  status.textContent = confirmation + unsavedCareerNote();
   renderOutgoingLog();
   renderMarket();
   renderShortlist();

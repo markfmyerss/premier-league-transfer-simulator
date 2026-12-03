@@ -123,25 +123,39 @@ offer.addEventListener("submit", event => {
   }
 
   if (signedMarketPlayer(player)) return;
-  if (player.promoted || !player.transfermarktId) {
-    const seller = leagueRosters[player.club];
-    const index = seller?.findIndex(entry => entry.name === player.name) ?? -1;
-    if (index < 0) return;
-    seller.splice(index, 1);
+  const seller = player.promoted || !player.transfermarktId ? leagueRosters[player.club] : null;
+  const needsDomesticRoster = player.promoted || !player.transfermarktId;
+  const sellerIndex = seller?.findIndex(entry => entry.name === player.name) ?? -1;
+  if (needsDomesticRoster && sellerIndex < 0) {
+    outcome.textContent = "This player is no longer available from that club.";
+    return;
   }
-  signed = true;
-  budget = (Math.round(budget * 1e6) - amount) / 1e6;
-  snapshot.players.push({
+
+  const previousBudget = budget;
+  const previouslySigned = signed;
+  const signing = {
     id:"market-signing-" + player.marketId,name:player.name,position:player.position,
     currentClubId:managedClubId,impact:playerImpact(player, player.club),
     selectionProfile:cpuPlayerProfile(player, player.club), registration:{category:"pending",homegrown:null},
     ...(player.transfermarktId ? {transfermarktId:player.transfermarktId, valueEur:player.valueEur} : {}),
-  });
+  };
+  const sellerPlayer = seller?.splice(sellerIndex, 1)[0];
+  signed = true;
+  budget = (Math.round(budget * 1e6) - amount) / 1e6;
+  snapshot.players.push(signing);
   negotiatedSignings.set(player.marketId, {player,fee:amount,window:negotiation.window,year:seasonYear});
-  autosaveCareerChange();
+  if (!autosaveCareerChange()) {
+    negotiatedSignings.delete(player.marketId);
+    snapshot.players.pop();
+    if (sellerPlayer) seller.splice(sellerIndex, 0, sellerPlayer);
+    budget = previousBudget;
+    signed = previouslySigned;
+    outcome.textContent = "The signing could not be saved. " + seasonSaveError.textContent;
+    return;
+  }
   renderIncomingLog();
   negotiation = null;
-  outcome.textContent = "Deal accepted. " + player.name + " joins " + managedClub + " for " + feeLabel(amount) + ".";
+  outcome.textContent = "Deal accepted. " + player.name + " joins " + managedClub + " for " + feeLabel(amount) + "." + unsavedCareerNote();
   counterButton.hidden = true;
   offer.hidden = true;
   renderBudgetSettings();

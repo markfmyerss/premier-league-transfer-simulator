@@ -38,13 +38,14 @@ const managedClubId = managedClub === originalManagedClub ? "manchester-united" 
 
 function storeSeason(rollover = {}) {
   if (blockedSeasonSave) return false;
+  let save;
   try {
     if (localStorage.getItem(seasonSaveKey) !== lastStoredSeason) {
       blockedSeasonSave = true;
       showSeasonSaveError("This career changed in another tab. Reopen it from My saves to continue.");
       return false;
     }
-    const save = JSON.stringify({
+    save = JSON.stringify({
       version: seasonSaveVersion,
       managedClub,
       savedAt:Date.now(),
@@ -62,24 +63,34 @@ function storeSeason(rollover = {}) {
       teamSheet: savedTeamSheet,
     });
     localStorage.setItem(seasonSaveKey, save);
-    lastStoredSeason = save;
-    if (canStartCareer && careerParams.has("club")) {
-      careerParams.delete("club");
-      history.replaceState(null, "", "?" + careerParams + (location.hash || "#calendar"));
-    }
-    const status = "Saved through " + seasonDateLabel();
-    if (seasonSaveStatus.textContent !== status) seasonSaveStatus.textContent = status;
-    seasonSaveError.hidden = true;
-    return true;
   } catch {
     showSeasonSaveError("This career could not be saved. Check available browser storage in My saves.");
     return false;
   }
+  lastStoredSeason = save;
+  if (canStartCareer && careerParams.has("club")) {
+    const params = new URLSearchParams(careerParams);
+    params.delete("club");
+    try {
+      history.replaceState(null, "", "?" + params + (location.hash || "#calendar"));
+      careerParams.delete("club");
+    } catch {
+      // The career was saved; a browser history update is optional.
+    }
+  }
+  const status = "Saved through " + seasonDateLabel();
+  if (seasonSaveStatus.textContent !== status) seasonSaveStatus.textContent = status;
+  seasonSaveError.hidden = true;
+  return true;
 }
 
 function autosaveCareerChange() {
   // Changes in a new career stay in this tab until the simulation advances or the career is saved manually.
   return lastStoredSeason === null || storeSeason();
+}
+
+function unsavedCareerNote() {
+  return lastStoredSeason === null ? " This deal is only in this tab until you advance or save the season." : "";
 }
 
 function seasonDateLabel() {
