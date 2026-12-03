@@ -240,7 +240,9 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .transfer-deal-totals dt{color:var(--muted);font-size:.8rem}
 .transfer-deal-totals dd{margin:.12rem 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .career-chrome{background:#111a2bd9;border-bottom:1px solid #b1c3e033}
-.career-saves-link{margin-left:auto;white-space:nowrap}
+.chrome .nav a{white-space:nowrap}
+.creator-credit{margin-left:auto;color:var(--muted);font-size:.85rem;white-space:nowrap;text-decoration:none}
+.creator-credit:hover{text-decoration:underline}
 @media(max-width:720px){.chrome .nav{order:1;flex-basis:100%}}
 @view-transition{navigation:auto}
 #club-banner{view-transition-name:club-handoff}
@@ -297,7 +299,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 </style>
 <div class="site-backdrop career-backdrop" aria-hidden="true"></div>
 <div class="career-chrome"><div class="chrome"><a class="brand" href="./">Save Your Season</a>
-<nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League</a><a href="#team-sheet">Team Sheet</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav><a class="button career-saves-link" href="./#my-saves">My saves</a></div></div>
+<nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League</a><a href="#team-sheet">Team Sheet</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a><a href="./#my-saves">My saves</a></nav><a class="creator-credit" href="https://x.com/markfm18" target="_blank" rel="noopener noreferrer">built by: markfm18</a></div></div>
 <header id="club-banner" class="club-banner"><div class="hero-inner club-hero"><div id="united-crest"></div><h1 id="managed-club-name"></h1><p class="hero-competition"><span id="league-crest"></span><span id="season-label">Premier League · 2026/27</span></p></div></header>
 <main>
 <p id="scouting-load-status" class="source" role="status" hidden></p>
