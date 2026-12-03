@@ -5,7 +5,8 @@
     "fc27Opening": "https://fifauteam.com/transfer-budget-list-fc-27-career-mode/",
     "summer2026Net": "https://football-finance.com/laliga-transfer-income-and-expenditure-in-2026-27/",
     "priorRank": "https://www.espn.com/soccer/standings/_/league/esp.1/season/2025",
-    "promotedOrder": "https://www.espn.com/soccer/standings/_/league/esp.2/season/2025"
+    "promotedOrder": "https://www.espn.com/soccer/standings/_/league/esp.2/season/2025",
+    "januaryFees": "https://github.com/dcaribou/transfermarkt-datasets"
   },
   "columns": [
     "fc27Opening",
@@ -33,5 +34,49 @@
     "Sevilla FC": [20.11,25.5,13],
     "Valencia CF": [20.51,-7.25,9],
     "Villarreal CF": [38.12,-13.6,3]
+  },
+  "januaryWindows": {
+    "2024": [
+      "2024-01-02",
+      "2024-02-01"
+    ],
+    "2025": [
+      "2025-01-02",
+      "2025-02-03"
+    ],
+    "2026": [
+      "2026-01-02",
+      "2026-02-02"
+    ]
+  },
+  "januarySpending": {
+    "Athletic Bilbao": [0.0,3.0,0.0],
+    "Atlético de Madrid": [20.8,0.0,54.0],
+    "CA Osasuna": [0.0,0.0,5.0],
+    "Celta de Vigo": [4.5,4.2,1.0],
+    "Deportivo A Coruña": [null,null,null],
+    "Deportivo Alavés": [0.0,0.0,1.0],
+    "Elche CF": [null,null,1.85],
+    "FC Barcelona": [0.0,0.0,0.0],
+    "Getafe CF": [0.0,0.0,0.0],
+    "Levante UD": [null,null,0.2],
+    "Málaga CF": [null,null,null],
+    "Racing Santander": [null,null,null],
+    "Rayo Vallecano": [0.0,0.0,0.0],
+    "RCD Espanyol Barcelona": [null,0.0,0.0],
+    "Real Betis Balompié": [17.7,13.0,2.0],
+    "Real Madrid": [0.0,0.0,0.0],
+    "Real Sociedad": [3.0,0.0,0.0],
+    "Sevilla FC": [0.0,8.0,0.0],
+    "Valencia CF": [0.0,0.0,5.0],
+    "Villarreal CF": [0.0,0.0,3.5],
+    "Almería": [0.0,null,null],
+    "Granada": [4.65,null,null],
+    "Girona": [0.0,0.0,0.15]
+  },
+  "promotedJanuarySpending": {
+    "2024": [0.0,4.65,0.0],
+    "2025": [0.715,0.6,0.0],
+    "2026": [1.85,0.0,0.2]
   }
 }

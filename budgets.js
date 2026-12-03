@@ -7,12 +7,13 @@ const budgetFormat = new Intl.NumberFormat("en-GB", {maximumFractionDigits:2});
 const budgetLabel = amount => careerCurrencySymbol + budgetFormat.format(careerMoney(amount)) + "m";
 
 const averageSpending = amounts => amounts.reduce((total, amount) => total + amount, 0) / amounts.length;
-const promotedJanuaryAverage = averageSpending(promotedJanuarySpending);
+const promotedJanuaryAverage = isLaLigaCareer
+  ? averageSpending(laLigaCareerData.promotedJanuaryEurMillions) * poundsPerEuro
+  : averageSpending(promotedJanuarySpending);
 function clubBudget(history, position = history.priorPosition, summerBalance = history.summerBalanceEurMillions * poundsPerEuro, simulated = false) {
   const fcSummer = Math.round(history.summerEurMillions * poundsPerEuro);
   const januaryAverage = history.january.length ? averageSpending(history.january) : promotedJanuaryAverage;
-  const historicalJanuary = isLaLigaCareer ? Math.max(5, 0.22 * fcSummer)
-    : Math.round(Math.max(promotedJanuaryAverage, 0.7 * januaryAverage + 0.06 * fcSummer));
+  const historicalJanuary = Math.round(Math.max(promotedJanuaryAverage, 0.7 * januaryAverage + 0.06 * fcSummer));
   const trialAnnual = 0.12 * history.squadValueGbpMillions;
   const summerFinishFactor = simulated ? 1.15 - 0.30 * (position - 1) / 19 : 1;
   const trialSummer = 0.75 * trialAnnual * summerFinishFactor;

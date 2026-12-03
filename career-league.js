@@ -9,14 +9,15 @@ const careerRosters = isLaLigaCareer
   : leagueRosters;
 const careerBudgetHistory = isLaLigaCareer
   ? Object.fromEntries(Object.entries(laLigaCareerData.budgetInputs).map(([club, row]) => [club, {
-      ...row, january:[], squadValueGbpMillions:row.squadValueEurMillions * poundsPerEuro,
+      ...row, january:row.januaryEurMillions.map(amount => amount * poundsPerEuro), squadValueGbpMillions:row.squadValueEurMillions * poundsPerEuro,
     }]))
   : clubSpendingHistory;
 
 // FC 27 opening budgets for the selected Segunda clubs, in EUR millions.
 const laLigaPromotionBudgetHistory = Object.fromEntries(Object.entries({Almería:7.42, Granada:4.25, Girona:6.19})
   .map(([club, summerEurMillions]) => [club, {
-    summerEurMillions, january:[], summerBalanceEurMillions:0,
+    summerEurMillions, summerBalanceEurMillions:0,
+    january:laLigaCareerData.promotionJanuaryHistory[club].map(amount => amount * poundsPerEuro),
     squadValueGbpMillions:laLigaPromotionRosters[club].reduce((sum, player) => sum + (player.valueEur ?? 0), 0)
       * poundsPerEuro / 1e6,
   }]));

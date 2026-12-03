@@ -145,7 +145,13 @@ remain distinct from Transfermarkt roster IDs.
 `la-liga-finance.json` contains FC 27 opening budget inputs and reported
 summer 2026 net balances in €m, keyed to the 20 scouting clubs. Negative
 balances mean net spending. Opening budgets are game figures, and the net
-balances are inputs for estimating January budgets.
+balances are inputs for estimating January budgets. The same file records
+reported incoming transfer fees in the 2024–26 La Liga winter windows from
+the [Transfermarkt archive](https://github.com/dcaribou/transfermarkt-datasets).
+A zero represents a top-flight window with no reported paid arrivals. A null
+means the club played outside La Liga that season. Clubs without a top-flight
+window in the archive use the average of the nine clubs promoted across those
+three seasons.
 
 ### La Liga career inputs
 
