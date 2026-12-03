@@ -217,7 +217,7 @@ personalTerms.addEventListener("submit", event => {
   if (buyback) buyback.currentClubId = managedClubId;
   else snapshot.players.push(signing);
   negotiatedSignings.set(purchaseId, {
-    player, fee:amount, window:negotiation.window, year:seasonYear,
+    player, fee:amount, window:negotiation.window, year:seasonYear, date:iso(simulationDate),
     ...(buyback ? {sellerClub:currentSeller, buyback:true} : {}),
   });
   if (!autosaveCareerChange()) {

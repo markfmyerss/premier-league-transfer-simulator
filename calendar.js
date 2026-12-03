@@ -15,6 +15,7 @@ if (!Object.hasOwn(seasonOpening, "cpuRosters")) {
     && current.matchCount <= seasonOpening.realResults.length ? current : null;
 }
 const seasonYear = seasonOpening.year ?? 2026;
+const finalSeasonYear = 2027;
 const januaryOpening = (seasonYear + 1) + "-01-01";
 const januaryClosing = (seasonYear + 1) + "-02-01";
 const nextSeasonButtons = document.querySelectorAll("[data-next-season]");
@@ -449,12 +450,17 @@ function renderCalendar() {
   renderMatchdays();
 }
 
+function careerComplete() {
+  return atEnd && seasonYear >= finalSeasonYear;
+}
+
 function showDate() {
   month = new Date(Date.UTC(simulationDate.getUTCFullYear(), simulationDate.getUTCMonth(), 1));
   const dateLabel = format({day:"numeric",month:"long",year:"numeric"}).format(simulationDate);
-  state.textContent = atEnd ? "Season complete · " + dateLabel : dateLabel;
+  state.textContent = atEnd ? (careerComplete() ? "Career complete" : "Season complete") + " · " + dateLabel : dateLabel;
   advance.hidden = atEnd;
   document.querySelector("#simulation-pace").hidden = atEnd;
+  document.querySelector("#calendar-budget").hidden = careerComplete();
   document.querySelector("#calendar-budget").textContent =
     (atEnd ? "Summer" : "January") + " transfer budget · " + budgetLabel(budget);
   renderCalendar();
@@ -580,8 +586,8 @@ function advanceSeason() {
   if (iso(simulationDate) >= lastFixtureDate) {
     atEnd = true;
     returnJanuaryLoans();
-    if (seasonYear > 2026) returnWindowLoans("summer");
-    budget = budgetPlan.summer;
+    if (careerComplete()) returnWindowLoans("summer");
+    else budget = budgetPlan.summer;
     showDate();
     pause();
     return false;
@@ -625,6 +631,7 @@ document.querySelector("#next").addEventListener("click", () => {
 function updateTransfers() {
   const window = activeTransferWindow();
   const open = window !== null;
+  document.querySelector("#review-link").hidden = !careerComplete();
   const windowLink = document.querySelector("#window-link");
   windowLink.hidden = !open;
   windowLink.classList.toggle("primary", atEnd);
@@ -640,6 +647,7 @@ function updateTransfers() {
   }
   document.querySelector("#window-status").textContent = open
     ? (window === "summer" ? "Summer" : "January") + " window open · " + budgetLabel(budget) + " available"
+    : careerComplete() ? "Career complete. The final transfer window has closed."
     : "Transfer window closed. January deals are available from 1 January to 1 February.";
   document.querySelector("#negotiation-budget").textContent = "Transfer budget · " + budgetLabel(budget);
   updateOutgoingWindow(window);
@@ -719,11 +727,11 @@ reportPicker.addEventListener("change", () => {
 
 async function route() {
   const hash = location.hash;
-  const [candidate, id, playerId] = hash.slice(1).split("/");
-  const pages = ["calendar", "table", "report", "team-sheet", "squad", "outgoing", "transfers", "budgets", "shortlist", "player", "negotiate"];
+  const [candidate, id, playerId, from] = hash.slice(1).split("/");
+  const pages = ["calendar", "table", "report", "review", "team-sheet", "squad", "outgoing", "transfers", "budgets", "shortlist", "player", "negotiate"];
   const selected = candidate === "squad-moves" ? "squad"
     : candidate === "squad-player" ? "player"
-    : pages.includes(candidate) ? candidate : "calendar";
+    : pages.includes(candidate) && (candidate !== "review" || careerComplete()) ? candidate : "calendar";
   for (const page of pages) {
     document.querySelector("#view-" + page).hidden = page !== selected;
   }
@@ -739,11 +747,15 @@ async function route() {
   window.scrollTo(0, 0);
   const scoutingStatus = document.querySelector("#scouting-load-status");
   scoutingStatus.hidden = true;
+  if (selected === "review") renderCareerReview();
   if (selected === "team-sheet") render();
   if (selected === "table") renderLeagueView(leaders, previousTable);
   if (selected === "report") {
     const historic = Number(playerId) === previousSeasonArchive?.year;
-    document.querySelector("#report-back").href = historic ? "#table/" + playerId : "#table";
+    const back = document.querySelector("#report-back");
+    const fromReview = from === "review" && careerComplete();
+    back.href = fromReview ? "#review" : historic ? "#table/" + playerId : "#table";
+    back.textContent = fromReview ? "Back to career review" : "Back to league table";
     renderReport(historic ? archivedMatchReport(id) : reports.get(id) ?? realReports.get(id));
   }
 
@@ -917,7 +929,7 @@ function initializeSeason() {
   }
   initializeBudgets();
   if (atEnd) {
-    if (!restoredSeason) budget = budgetPlan.summer;
+    if (!restoredSeason && !careerComplete()) budget = budgetPlan.summer;
     pause();
   }
   showDate();

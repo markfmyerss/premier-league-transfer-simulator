@@ -8,7 +8,7 @@ let outgoingRequest = 0;
 let lastOutgoingWindow;
 
 function activeTransferWindow() {
-  if (atEnd) return "summer";
+  if (atEnd) return careerComplete() ? null : "summer";
   const today = iso(simulationDate);
   return today >= januaryOpening && today <= januaryClosing ? "january" : null;
 }

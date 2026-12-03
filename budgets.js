@@ -63,26 +63,27 @@ let budgetPlan = {...clubBudgets.get(managedClub), mode:"realistic"};
 
 function renderBudgetSettings() {
   const custom = budgetMode.value === "custom";
-  const locked = signed || outgoingDeals.length > 0;
+  const locked = careerComplete() || signed || outgoingDeals.length > 0;
   document.querySelector("#custom-budgets").hidden = !custom;
   januaryInput.disabled = !custom || locked;
-  summerInput.disabled = !custom || locked;
+  summerInput.disabled = seasonYear >= finalSeasonYear || !custom || locked;
   budgetMode.disabled = locked;
   document.querySelector("#save-budget").disabled = locked;
   document.querySelector("#active-budget-plan").textContent =
     (budgetPlan.mode === "realistic" ? "Realistic" : "Custom") + " starting budgets";
   document.querySelector("#united-january-budget").textContent = budgetLabel(budgetPlan.january);
   document.querySelector("#united-summer-budget").textContent = budgetLabel(budgetPlan.summer);
-  if (locked) budgetMessage.textContent = "Budget settings are locked after your first completed deal.";
+  if (locked) budgetMessage.textContent = careerComplete() ? "Budget settings are closed for this career."
+    : "Budget settings are locked after your first completed deal.";
 }
 
 budgetMode.addEventListener("change", renderBudgetSettings);
 budgetForm.addEventListener("submit", event => {
   event.preventDefault();
-  if (signed || outgoingDeals.length > 0) return;
+  if (careerComplete() || signed || outgoingDeals.length > 0) return;
   if (budgetMode.value === "custom") {
     const january = januaryInput.valueAsNumber;
-    const summer = summerInput.valueAsNumber;
+    const summer = seasonYear >= finalSeasonYear ? budgetPlan.summer : summerInput.valueAsNumber;
     if (![january,summer].every(amount => Number.isFinite(amount) && amount >= 0
       && Number.isSafeInteger(Math.round(amount * 1e6)))) {
       budgetMessage.textContent = "Enter a non-negative amount for each window.";
@@ -133,7 +134,7 @@ function renderClubBudgets() {
     }
     row.append(name);
 
-    for (const window of ["january", "summer"]) {
+    for (const window of seasonYear >= finalSeasonYear ? ["january"] : ["january", "summer"]) {
       const cell = row.insertCell();
       cell.className = "budget-window " + window;
       const amount = document.createElement("strong");
@@ -174,6 +175,7 @@ for (const header of budgetColumns) {
 }
 
 function initializeBudgets() {
+  for (const element of document.querySelectorAll("[data-summer-budget]")) element.hidden = seasonYear >= finalSeasonYear;
   document.querySelector("#managed-budget-heading").textContent = managedClub;
   document.querySelector(".budget-overview").setAttribute("aria-label", managedClub + " starting budgets");
   // Upgrade saves already in 2027/28 while preserving the money in the active window.

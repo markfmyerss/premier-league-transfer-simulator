@@ -7,7 +7,7 @@ const extensionStatus = document.querySelector("#contract-extension-status");
 
 function resetContractExtension(player) {
   closeContractExtension();
-  openExtension.hidden = !player;
+  openExtension.hidden = !player || careerComplete();
   setExtensionStatus("");
 }
 
@@ -17,6 +17,7 @@ function closeContractExtension() {
 }
 
 function activeExtensionPlayer() {
+  if (careerComplete()) return null;
   const [view, id] = location.hash.slice(1).split("/");
   const player = view === "squad-player" ? managedPlayerByProfileId(id) : null;
   return player ? {player, profile:squadProfilePlayer(id)} : null;

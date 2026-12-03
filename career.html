@@ -280,6 +280,20 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 #commentary-events li{padding:.32rem .5rem;border-left:2px solid var(--line);color:var(--muted)}
 #commentary-events li[data-kind="goal"]{border-color:var(--accent);color:var(--text);font-weight:700}
 #commentary-events li[data-kind="phase"]{color:var(--text)}
+.review-hero{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem}
+.review-hero h2{font:700 clamp(2rem,5vw,3.5rem)/1 var(--font-display);margin:.35rem 0}
+.review-share{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.review-share select{width:auto;margin:0}
+.review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.75rem;margin:0}
+.review-record{background:linear-gradient(120deg,color-mix(in srgb,var(--review-color) 30%,var(--panel)),var(--panel) 75%)}
+.review-record strong,.review-grid dd strong{display:block;font:700 1.55rem/1.2 var(--font-display);color:var(--text)}
+.review-grid dl,.review-grid dd{margin:0}
+#review-highlights > div{padding:.7rem .8rem;border-left:2px solid var(--review-color);background:#ffffff08}
+#review-highlights dt,.review-share label{font-size:.85rem;color:var(--muted)}
+.review-match-list summary{cursor:pointer;font-weight:600}
+.review-match-list td:first-child{white-space:nowrap}
+.review-match-list td:last-child{font-weight:700;text-align:center}
+@media(prefers-reduced-motion:no-preference){#view-review:not([hidden]){animation:review-enter .24s ease-out}@keyframes review-enter{from{opacity:0;transform:translateY(.4rem)}}}
 </style>
 <div class="site-backdrop career-backdrop" aria-hidden="true"></div>
 <div class="career-chrome"><div class="chrome"><a class="brand" href="./">Save Your Season</a>
@@ -292,6 +306,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 <div class="calendar-control-head">
 <div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status"></p></div>
 <div class="calendar-control-actions"><div class="simulation-pace" id="simulation-pace"><label for="match-speed">Match speed</label><select id="match-speed"><option value="live">Live</option><option value="fast">Fast</option></select></div><button class="primary" type="button" id="advance">Play simulation</button>
+<a class="button primary" id="review-link" href="#review" hidden>Save Your Season Review</a>
 <a class="button" id="window-link" href="#transfers" hidden>Open transfer window</a>
 </div>
 </div>
@@ -328,6 +343,16 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <section><h3>Assists</h3><table aria-label="Assists leaders"><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Assists</th></tr></thead><tbody id="league-assists"></tbody></table></section>
 </div>
 </section>
+</section>
+<section id="view-review" class="stack" aria-labelledby="review-title" hidden>
+<div class="panel review-hero">
+<div><a href="#calendar">Back to calendar</a><h2 id="review-title">Save Your Season Review</h2><p id="review-club"></p></div>
+<div class="review-share"><label for="review-format">Image format</label><select id="review-format"><option value="portrait">Portrait · 1080 × 1350</option><option value="square">Square · 1080 × 1080</option></select><button class="primary" type="button" id="review-download" disabled>Download image</button></div>
+<p class="source" id="review-share-status" role="status" hidden></p>
+</div>
+<div id="review-records" class="review-grid"></div>
+<section class="panel stack" aria-labelledby="review-highlights-title"><h3 id="review-highlights-title">Career highlights</h3><p class="source" id="review-status" role="status"></p><dl id="review-highlights" class="review-grid"></dl></section>
+<div id="review-results" class="stack"></div>
 </section>
 <section id="view-report" class="panel stack" aria-labelledby="report-title" hidden>
 <div><a id="report-back" href="#table">Back to league table</a></div><h2 id="report-title">Match report</h2><p id="report-date"></p>
@@ -416,13 +441,13 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <div class="budget-heading"><h3 id="managed-budget-heading"></h3><p class="source" id="active-budget-plan"></p></div>
 <div class="budget-overview" aria-label="Starting budgets">
 <article><h4>January</h4><strong id="united-january-budget"></strong></article>
-<article><h4>Summer</h4><strong id="united-summer-budget"></strong></article>
+<article data-summer-budget><h4>Summer</h4><strong id="united-summer-budget"></strong></article>
 </div>
 <form id="budget-form" class="stack">
 <label>Budget mode <select id="budget-mode"><option value="realistic">Realistic</option><option value="custom">Custom</option></select></label>
 <div id="custom-budgets" class="controls" hidden>
 <label>January budget (£m) <input id="custom-january" type="number" min="0" step="0.01" required></label>
-<label>Summer budget (£m) <input id="custom-summer" type="number" min="0" step="0.01" required></label>
+<label data-summer-budget>Summer budget (£m) <input id="custom-summer" type="number" min="0" step="0.01" required></label>
 </div>
 <div><button class="primary" type="submit" id="save-budget">Apply budget</button></div>
 <p id="budget-message" role="status"></p>
@@ -432,7 +457,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
 <table class="budget-table" aria-labelledby="league-budget-title"><thead><tr>
 <th scope="col" data-budget-sort="club" aria-sort="ascending"><button type="button">Club</button></th>
 <th scope="col" data-budget-sort="january"><button type="button" id="budget-january-heading">January 2027</button></th>
-<th scope="col" data-budget-sort="summer"><button type="button" id="budget-summer-heading">Summer 2027</button></th>
+<th scope="col" data-budget-sort="summer" data-summer-budget><button type="button" id="budget-summer-heading">Summer 2027</button></th>
 <th scope="col" data-budget-sort="summerBalance"><button type="button" id="budget-balance-heading">Summer 2026 balance</button></th>
 </tr></thead><tbody id="club-budgets"></tbody></table>
 </div>
@@ -530,8 +555,8 @@ const europeanScouting = [];
 <script src="budget-history.js?v=3"></script>
 <script src="career-clubs.js?v=2"></script>
 <script src="season-save.js?v=12"></script>
-<script src="budgets.js?v=11"></script>
-<script src="outgoing.js?v=27"></script>
+<script src="budgets.js?v=12"></script>
+<script src="outgoing.js?v=28"></script>
 <script src="scouting/primary-positions.js?v=1"></script>
 <script src="match-model.js?v=1"></script>
 <script src="team-sheet.js?v=15"></script>
@@ -542,16 +567,17 @@ const europeanScouting = [];
 <script src="promotion.js?v=1"></script>
 <script src="live-start.js?v=1"></script>
 <script src="match-clock.js?v=1"></script>
-<script src="calendar.js?v=45"></script>
+<script src="calendar.js?v=46"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
 <script src="transfer-market.js?v=38"></script>
 <script src="negotiation-model.js?v=2"></script>
-<script src="negotiations.js?v=21"></script>
+<script src="negotiations.js?v=22"></script>
 <script src="squad-stats.js?v=5"></script>
-<script src="contract-extension.js?v=2"></script>
+<script src="contract-extension.js?v=3"></script>
 <script src="contract-lifecycle.js?v=1"></script>
 <script src="season-archive.js?v=2"></script>
+<script src="career-review.js?v=1"></script>
 <script>
 if (!managedClub) {
   location.replace("./");
