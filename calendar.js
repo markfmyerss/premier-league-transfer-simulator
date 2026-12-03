@@ -248,7 +248,6 @@ const calendar = document.querySelector("#calendar");
 const title = document.querySelector("#month");
 const previousMonth = document.querySelector("#previous");
 const firstSeasonMonth = new Date(seasonYear + "-08-01T00:00:00Z");
-const live = document.querySelector("#match");
 const matchSpeed = document.querySelector("#match-speed");
 let pendingMatchSave = false;
 let shownCommentary = null;
@@ -451,7 +450,10 @@ function renderCalendar() {
 
 function showDate() {
   month = new Date(Date.UTC(simulationDate.getUTCFullYear(), simulationDate.getUTCMonth(), 1));
-  state.textContent = format({day:"numeric",month:"long",year:"numeric"}).format(simulationDate);
+  const dateLabel = format({day:"numeric",month:"long",year:"numeric"}).format(simulationDate);
+  state.textContent = atEnd ? "Season complete · " + dateLabel : dateLabel;
+  advance.hidden = atEnd;
+  document.querySelector("#simulation-pace").hidden = atEnd;
   document.querySelector("#calendar-budget").textContent =
     (atEnd ? "Summer" : "January") + " transfer budget · " + budgetLabel(budget);
   renderCalendar();
@@ -461,7 +463,7 @@ function showDate() {
 function pause() {
   clearTimeout(timer);
   running = false;
-  advance.textContent = atEnd ? "Season complete" : "Play simulation";
+  advance.textContent = "Play simulation";
   advance.disabled = atEnd;
   flushMatchSave();
 }
@@ -484,7 +486,6 @@ function kickOffManagedFixture(fixture) {
   month = new Date(Date.UTC(year, monthNumber - 1, 1));
   renderCalendar();
   showFixture(fixture);
-  live.textContent = "Kick-off · " + home + " 0–0 " + away;
 }
 
 function restoreActiveMatch(saved, fixture) {
@@ -545,9 +546,8 @@ function advanceSeason() {
     advanceLeagueMatch(active);
     const score = matchScore(active);
     const teams = active.sides.map(side => side.club);
-    live.textContent = matchClockStatus(active) + " · " + teams.join(" " + score + " ");
     if (active.minute >= matchLength(active)) {
-      document.querySelector("#match-announcement").textContent = live.textContent;
+      document.querySelector("#match-announcement").textContent = "Full time · " + teams.join(" " + score + " ");
       const played = active.sides.find(side => side.club === managedClub);
       const opponent = active.sides.find(side => side.club !== managedClub);
       results.set(active.fixture.date, {
@@ -586,7 +586,6 @@ function advanceSeason() {
     return false;
   }
   simulationDate.setUTCDate(simulationDate.getUTCDate() + 1);
-  live.textContent = "";
   showDate();
   const date = iso(simulationDate);
   queueMatchday(date);
@@ -625,7 +624,10 @@ document.querySelector("#next").addEventListener("click", () => {
 function updateTransfers() {
   const window = activeTransferWindow();
   const open = window !== null;
-  document.querySelector("#window-link").hidden = !open;
+  const windowLink = document.querySelector("#window-link");
+  windowLink.hidden = !open;
+  windowLink.classList.toggle("primary", atEnd);
+  windowLink.textContent = window === "summer" ? "Summer transfers" : "January transfers";
   const readyForRollover = atEnd && seasonYear === 2026;
   const managedClubRelegated = readyForRollover && rankedStandings().slice(-3).some(row => row.club === managedClub);
   for (const button of nextSeasonButtons) button.hidden = !readyForRollover || managedClubRelegated;
@@ -884,7 +886,6 @@ function initializeSeason() {
       const fixture = remainingManagedFixtures.find(match => match.date === clock.active.fixture.date);
       if (fixture) active = restoreActiveMatch(clock.active, fixture);
     }
-    live.textContent = clock.matchStatus ?? "";
     for (const [id, report] of reports) addReportToView(id, report);
     document.querySelector("#league-results").replaceChildren(...recent);
     renderOutgoingLog();

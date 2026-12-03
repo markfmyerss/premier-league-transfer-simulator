@@ -188,11 +188,11 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .budget-balance.spent { color:#ffc1b5; }
 .budget-balance.sales { color:#a3efc6; }
 .budget-method summary { cursor:pointer; }
-.calendar-control{display:grid;gap:.65rem}
+.calendar-control{display:grid;gap:.45rem}
 .calendar-control-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem 1.25rem}
 .calendar-control #calendar-title{font-size:1.55rem}
 .calendar-control #state{font-size:.9rem;margin-top:.15rem}
-.calendar-control-actions{display:grid;grid-template-columns:repeat(3,auto);gap:.55rem}
+.calendar-control-actions{display:flex;flex-wrap:wrap;gap:.55rem}
 .calendar-control-actions > *{display:flex;align-items:center;justify-content:center;min-height:2.75rem;line-height:1.2;white-space:nowrap}
 .simulation-pace{gap:.45rem;padding:0 .6rem;border:1px solid var(--line);border-radius:.6rem;background:#213653}
 .simulation-pace label{font-size:.85rem;color:var(--muted)}
@@ -200,23 +200,20 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .simulation-pace option{background:#213653;color:var(--text)}
 .calendar-control-actions #advance{min-width:9.5rem}
 @media(max-width:540px){
-  .calendar-control-actions{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .calendar-control-actions #advance{grid-column:1/-1}
+  .calendar-control-actions{width:100%}
+  .calendar-control-actions > *{flex:1 1 auto;white-space:normal;text-align:center}
 }
-.calendar-control #match{justify-self:start;margin:0;padding:.3rem .6rem;border-left:2px solid var(--accent);background:#1c304b;border-radius:.24rem;font-size:.95rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
-.calendar-control #match:empty{position:absolute;clip-path:inset(50%);padding:0}
-.calendar-control #window-link{justify-self:start;font-size:.875rem}
 .simulation-details{font-size:.85rem;color:var(--muted)}
 .simulation-details summary{cursor:pointer;width:fit-content}
 .simulation-details[open] summary{margin-bottom:.35rem}
 .simulation-details > p{font-size:inherit;font-weight:400;color:var(--muted);margin-left:1rem}
 .season-save-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin:.55rem 0 0 1rem}
-.season-save-actions button{font-size:.85rem;padding:.3rem .55rem}
+.season-save-actions > *{font-size:.85rem;padding:.3rem .55rem}
 #season-save-error{color:#ffd1cd}
 .transfer-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
 .transfer-shortcuts .button{display:grid;place-items:center;text-align:center;line-height:1.2;padding:clamp(.5rem,1.55vw,.75rem);min-height:2.75rem}
 @media(max-width:480px){.transfer-shortcuts{gap:.35rem}.transfer-shortcuts .button{font-size:.85rem}}
-.calendar-control [data-next-season]{justify-self:start}.season-transition:has(> button[hidden]){display:none}
+.season-transition:has(> button[hidden]){display:none}
 .market-filter-control{min-width:0}
 .market-filter-menu{position:relative;margin-top:.4rem}
 .market-filter-menu summary{min-height:2.85rem;display:flex;align-items:center;justify-content:space-between;gap:.35rem;padding:.55rem .65rem;background:#20232b;border:1px solid var(--line);border-radius:.45rem;cursor:pointer;list-style:none}
@@ -290,17 +287,16 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 <div class="panel calendar-control">
 <div class="calendar-control-head">
 <div><h2 id="calendar-title">Season calendar</h2><p id="state" role="status"></p></div>
-<div class="calendar-control-actions"><a class="button" href="./#choose-club">New career</a><div class="simulation-pace"><label for="match-speed">Match speed</label><select id="match-speed"><option value="live">Live</option><option value="fast">Fast</option></select></div><button class="primary" type="button" id="advance">Play simulation</button></div>
-</div>
-<p id="match"></p><p id="match-announcement" class="match-announcement" role="status"></p>
+<div class="calendar-control-actions"><div class="simulation-pace" id="simulation-pace"><label for="match-speed">Match speed</label><select id="match-speed"><option value="live">Live</option><option value="fast">Fast</option></select></div><button class="primary" type="button" id="advance">Play simulation</button>
 <a class="button" id="window-link" href="#transfers" hidden>Open transfer window</a>
-<button type="button" data-next-season class="primary" hidden>Finish summer and start 2027/28</button>
-<p data-rollover-status class="source" role="status" hidden></p>
+</div>
+</div>
+<p id="match-announcement" class="match-announcement" role="status"></p>
 <p class="source relegation-notice" hidden></p>
 <details class="simulation-details"><summary>Simulation details</summary>
 <p id="previous-season-summary" hidden></p><p id="calendar-budget"></p><p id="start-snapshot"></p><p id="league-ticker"></p>
 <p id="season-save-status" role="status">This career autosaves when you start the simulation.</p>
-<div class="season-save-actions"><button type="button" id="save-season">Save season</button></div>
+<div class="season-save-actions"><button type="button" id="save-season">Save season</button><a class="button" href="./#choose-club">New career</a></div>
 </details>
 <p id="season-save-error" class="source" role="status" hidden></p>
 </div>
@@ -519,7 +515,7 @@ const europeanScouting = [];
 <script src="market-values.js?v=12"></script>
 <script src="budget-history.js?v=3"></script>
 <script src="career-clubs.js?v=2"></script>
-<script src="season-save.js?v=11"></script>
+<script src="season-save.js?v=12"></script>
 <script src="budgets.js?v=11"></script>
 <script src="outgoing.js?v=27"></script>
 <script src="scouting/primary-positions.js?v=1"></script>
@@ -532,7 +528,7 @@ const europeanScouting = [];
 <script src="promotion.js?v=1"></script>
 <script src="live-start.js?v=1"></script>
 <script src="match-clock.js?v=1"></script>
-<script src="calendar.js?v=43"></script>
+<script src="calendar.js?v=44"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
 <script src="transfer-market.js?v=38"></script>
