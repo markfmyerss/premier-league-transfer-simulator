@@ -220,16 +220,18 @@ let scheduleView = "matchdays";
 
 function showFixture(fixture) {
   const result = results.get(fixture.date);
+  const liveMatch = active?.fixture === fixture ? active : null;
   const teams = fixture.home ? [managedClub, fixture.opponent] : [fixture.opponent, managedClub];
-  document.querySelector("#fixture-title").textContent = teams.join(result ? " " + result.score + " " : " v ");
+  const score = result?.score ?? (liveMatch && matchScore(liveMatch));
+  document.querySelector("#fixture-title").textContent = teams.join(score ? " " + score + " " : " v ");
   const marks = document.querySelector("#fixture-clubs");
   marks.replaceChildren(...teams.map(club => clubCrest(club)));
   marks.hidden = false;
   const date = format({day:"numeric", month:"long", year:"numeric"}).format(new Date(fixture.date));
   const status = result ? (result.real ? "Real result" : "Full time") + " · " + managedClub + " " + result.outcome.toLowerCase()
-    : active?.fixture === fixture ? "In progress" : "Scheduled";
+    : liveMatch ? (liveMatch.minute ? "Live · " + liveMatch.minute + "′" : "Kick-off") : "Scheduled";
   document.querySelector("#fixture-note").textContent = date + " · " + status;
-  const report = result ?? (active?.fixture === fixture ? active : null);
+  const report = result ?? liveMatch;
   document.querySelector("#goal-events").replaceChildren(...(report?.events ?? []).map(event => {
     const item = document.createElement("li");
     const scorer = event.scorer?.name ?? event.team;
@@ -417,6 +419,7 @@ function matchScore(match) {
 function kickOffManagedFixture(fixture) {
   const [home, away] = fixture.home ? [managedClub, fixture.opponent] : [fixture.opponent, managedClub];
   active = {...createLeagueMatch(home, away), fixture};
+  selectFixture(fixture);
   renderMatchdays();
   live.textContent = "Kick-off · " + (fixture.home ? managedClub + " v " + fixture.opponent : fixture.opponent + " v " + managedClub);
 }
@@ -468,10 +471,11 @@ function advanceSeason() {
       const finished = active.fixture;
       finishLeagueMatch(active);
       active = null;
-      if (!selectedFixture || selectedFixture === finished) showFixture(finished);
+      selectFixture(finished);
       renderCalendar();
     } else {
-      if (!selectedFixture || selectedFixture === active.fixture) showFixture(active.fixture);
+      if (selectedFixture === active.fixture) showFixture(active.fixture);
+      else selectFixture(active.fixture);
       renderMatchdays();
     }
     return true;
@@ -761,6 +765,6 @@ function initializeSeason() {
   }
   showDate();
   const currentFixture = active?.fixture ?? fixtures.find(fixture => fixture.date === iso(simulationDate) && results.has(fixture.date));
-  if (currentFixture) showFixture(currentFixture);
+  if (currentFixture) selectFixture(currentFixture);
   route();
 }
