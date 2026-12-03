@@ -291,7 +291,10 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .review-record{background:linear-gradient(120deg,color-mix(in srgb,var(--review-color) 30%,var(--panel)),var(--panel) 75%)}
 .review-record strong,.review-grid dd strong{display:block;font:700 1.55rem/1.2 var(--font-display);color:var(--text)}
 .review-grid dl,.review-grid dd{margin:0}
-#review-highlights > div{padding:.7rem .8rem;border-left:2px solid var(--review-color);background:#ffffff08}
+#review-highlights{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+@media(max-width:540px){#review-highlights{grid-template-columns:minmax(0,1fr)}}
+#review-highlights > div{min-width:0;padding:.7rem .8rem;border-left:2px solid var(--review-color);background:#ffffff08}
+#review-highlights .source{display:block;margin-top:.2rem;font-size:.85rem;line-height:1.3}
 #review-highlights dt,.review-share label{font-size:.85rem;color:var(--muted)}
 .review-match-list summary{cursor:pointer;font-weight:600}
 .review-match-list td:first-child{white-space:nowrap}
@@ -580,7 +583,7 @@ const europeanScouting = [];
 <script src="contract-extension.js?v=3"></script>
 <script src="contract-lifecycle.js?v=1"></script>
 <script src="season-archive.js?v=2"></script>
-<script src="career-review.js?v=1"></script>
+<script src="career-review.js?v=2"></script>
 <script>
 if (!managedClub) {
   location.replace("./");

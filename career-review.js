@@ -204,12 +204,14 @@ async function renderCareerReview() {
     const value = document.createElement("dd");
     const title = reviewElement("strong", name);
     if (game) {
-      const link = reviewElement("a", name);
+      const link = reviewElement("a", reviewClubScore(game).join("–"));
       link.href = reviewReportHref(game, game.year);
+      link.setAttribute("aria-label", name + " match report");
       title.replaceChildren(link);
     }
     value.append(title);
-    if (note) value.append(reviewElement("span", note, "source"));
+    const opponent = game ? (game.home === managedClub ? game.away : game.home) : "";
+    if (note) value.append(reviewElement("span", game ? opponent + " · " + note : note, "source"));
     item.append(reviewElement("dt", label), value);
     return item;
   }));
