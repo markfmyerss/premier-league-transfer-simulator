@@ -28,7 +28,7 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 
 .view-switch{display:flex;gap:.4rem;margin-bottom:.9rem}.view-switch [aria-pressed="true"]{background:#ef5765;border-color:#ef5765;color:#19121b;font-weight:700}
 .matchdays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem}
-.matchcard{min-height:8rem;text-align:left;display:grid;grid-template-rows:auto 1fr auto;gap:.45rem}
+.matchcard{container-type:inline-size;min-height:8rem;text-align:left;display:grid;grid-template-rows:auto 1fr auto;gap:.45rem}
 .matchcard small{color:inherit}.matchcard strong{line-height:1.1}
 .matchcard-scoreline{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
 .matchcard .result{font:700 1.65rem/1 var(--font-display);font-variant-numeric:tabular-nums}
@@ -101,7 +101,8 @@ button.day:hover,button.day[aria-pressed="true"]{border-color:#a6c6fb}
 
 
 .club-tile{display:inline-grid;flex:none;place-items:center;min-width:2.2rem;height:1.8rem;padding:0 .28rem;border-radius:.42rem;background:var(--tile-bg);color:var(--tile-ink);font:700 .7rem/1 var(--font-ui);letter-spacing:.025em;border:1px solid #ffffff28;box-shadow:inset 0 -3px 0 var(--tile-accent)}
-.club-label,.match-clubs,.match-card-club{display:inline-flex;align-items:center;gap:.45rem}.club-label{white-space:normal}.match-card-club strong{overflow-wrap:anywhere}.match-clubs{display:flex;flex-wrap:wrap;margin:.3rem 0}.match-clubs .club-tile{height:1.35rem;min-width:1.9rem;font-size:.62rem}.competition-tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.06em;color:#FFFFFF;background:#37003C;border-radius:.3rem;padding:.12rem .38rem;margin-right:.25rem;vertical-align:middle}
+.club-label,.match-clubs,.match-card-club{display:inline-flex;align-items:center;gap:.45rem}.club-label{white-space:normal}.match-card-club strong{font:700 clamp(.875rem,11cqi,1.08rem)/1.12 var(--font-display);overflow-wrap:normal}.match-clubs{display:flex;flex-wrap:wrap;margin:.3rem 0}.match-clubs .club-tile{height:1.35rem;min-width:1.9rem;font-size:.62rem}.competition-tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.06em;color:#FFFFFF;background:#37003C;border-radius:.3rem;padding:.12rem .38rem;margin-right:.25rem;vertical-align:middle}
+@container (max-width:7.5rem){.match-card-club{flex-direction:column;align-items:flex-start}}
 .matchcard .club-tile{height:2.2rem;min-width:2.35rem}.market-card-club{margin-top:.3rem}
 @media(max-width:500px){.matchcard .club-tile{height:1.65rem;min-width:1.9rem;font-size:.64rem}.match-card-club{gap:.28rem}}
 
