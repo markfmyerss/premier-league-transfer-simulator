@@ -26,7 +26,7 @@ function readSeasonSave() {
     return parseSeasonSave(lastStoredSeason);
   } catch {
     blockedSeasonSave = true;
-    showSeasonSaveError("This career could not be opened. You can choose another career in My saves.");
+    showSeasonSaveError("This career could not be opened. You can choose another career in My Saves.");
     return null;
   }
 }
@@ -42,7 +42,7 @@ function storeSeason(rollover = {}) {
   try {
     if (localStorage.getItem(seasonSaveKey) !== lastStoredSeason) {
       blockedSeasonSave = true;
-      showSeasonSaveError("This career changed in another tab. Reopen it from My saves to continue.");
+      showSeasonSaveError("This career changed in another tab. Reopen it from My Saves to continue.");
       return false;
     }
     save = JSON.stringify({
@@ -65,7 +65,7 @@ function storeSeason(rollover = {}) {
     });
     localStorage.setItem(seasonSaveKey, save);
   } catch {
-    showSeasonSaveError("This career could not be saved. Check available browser storage in My saves.");
+    showSeasonSaveError("This career could not be saved. Check available browser storage in My Saves.");
     return false;
   }
   lastStoredSeason = save;
