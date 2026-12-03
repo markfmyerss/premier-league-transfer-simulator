@@ -159,3 +159,8 @@ Almería, Granada, and Girona are the fixed 2027/28 entrants. To refresh
 their rosters, collect ESPN 2026 Segunda roster JSON for club IDs 6832,
 3747 and 9812 in a cache directory as `ID.json`, then run
 `python3 refresh-promotion-rosters.py CACHE_DIRECTORY historical-players.csv.gz la-liga > la-liga-promotion-rosters.js`.
+
+The La Liga live-start workflow checks for fixture and result changes hourly.
+New saves use the latest published snapshot. Existing saves keep their
+starting data, with the usual exception for late confirmations of a fixture
+that was moved and is still waiting to play.

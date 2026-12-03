@@ -133,26 +133,31 @@ window.addEventListener("pageshow", () => {
   if (location.hash === "#my-saves") openSaves();
 });
 
-const competitionChoice = document.querySelector("#competition-choice");
-function renderClubChoices() {
+const leagueChoices = document.querySelectorAll("#competition-choice button");
+function renderClubChoices(league) {
   resetClubSelection();
-  const clubs = careerClubs.filter(club => laLigaClubNames.has(club) === (competitionChoice.value === "laliga"));
+  for (const button of leagueChoices) button.setAttribute("aria-pressed", String(button.dataset.league === league));
+  const clubs = careerClubs.filter(club => laLigaClubNames.has(club) === (league === "laliga"));
   clubGrid.replaceChildren(...clubs.map(club => {
-  const card = document.createElement("button");
-  card.type = "button";
-  card.className = "club-choice";
-  if (["Everton", "Liverpool", "Nottingham Forest"].includes(club)) card.dataset.crestOutline = "light";
-  applyHomeKit(card, club, "--card-kit");
-  const name = document.createElement("strong");
-  name.textContent = club;
-  const arrow = document.createElement("span");
-  arrow.textContent = "→";
-  arrow.setAttribute("aria-hidden", "true");
-  card.append(clubCrest(club), name, arrow);
-  card.addEventListener("click", () => startCareer(club, card));
-  return card;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "club-choice";
+    if (["Everton", "Liverpool", "Nottingham Forest"].includes(club)) card.dataset.crestOutline = "light";
+    applyHomeKit(card, club, "--card-kit");
+    const name = document.createElement("strong");
+    name.textContent = club;
+    const arrow = document.createElement("span");
+    arrow.textContent = "→";
+    arrow.setAttribute("aria-hidden", "true");
+    card.append(clubCrest(club), name, arrow);
+    card.addEventListener("click", () => startCareer(club, card));
+    return card;
   }));
 }
-competitionChoice.addEventListener("change", renderClubChoices);
-renderClubChoices();
+for (const button of leagueChoices) {
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") !== "true") renderClubChoices(button.dataset.league);
+  });
+}
+renderClubChoices("premier");
 if (location.hash === "#my-saves") openSaves();
