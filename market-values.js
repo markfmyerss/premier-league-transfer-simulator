@@ -81,7 +81,7 @@ const valuationAliases = {
 
 function lookupPlayerMarketData(player, index) {
   const published = laLigaCapology(player);
-  if (published) return {pounds:Math.round(published.weekly * poundsPerEuro), source:"https://capology.com/es/la-liga/salaries",
+  if (published?.weekly != null) return {pounds:Math.round(published.weekly * poundsPerEuro), source:"https://capology.com/es/la-liga/salaries",
     verification:published.verification};
   const club = valuationClub(player.club);
   const name = valuationKey(player.name);
@@ -120,13 +120,15 @@ function weeklyWageText(pounds) {
 }
 
 function laLigaCapology(player) {
-  return laLigaCareerData.facts[player.club ?? managedClub]?.[player.transfermarktId];
+  const club = player.club ?? managedClub;
+  return laLigaCareerData.facts[club]?.[player.transfermarktId]
+    ?? laLigaPromotionContracts[club]?.[player.id];
 }
 
 function playerWeeklyWage(player, waiting = false) {
   if (player.careerContract) return {pounds:player.careerContract.weeklyGbp, source:null, agreed:true};
   const published = laLigaCapology(player);
-  if (published) return {pounds:published.weekly * poundsPerEuro, source:"https://capology.com/es/la-liga/salaries",
+  if (published?.weekly != null) return {pounds:published.weekly * poundsPerEuro, source:"https://capology.com/es/la-liga/salaries",
     verification:published.verification};
   const club = valuationClub(player.club);
   const name = valuationKey(player.name);
@@ -190,11 +192,16 @@ function renderContractFacts(player) {
   if (loan) loanNote.textContent = "Loan ends " + contractDateText(loan);
   const sourceLink = document.querySelector("#profile-contract-source");
   document.querySelector("#profile-contract-agreed").hidden = contract?.[1] !== "career";
-  sourceLink.hidden = !player?.transfermarktId || !contract || contract[1] === "career";
+  sourceLink.hidden = !contract || contract[1] === "career" || (!player?.transfermarktId && contract[1] !== "capology");
   if (sourceLink.hidden) return;
   if (contract[1] === "capology") {
-    sourceLink.href = "https://capology.com/es/la-liga/salaries";
-    sourceLink.textContent = "Capology";
+    if (player.promoted) {
+      sourceLink.removeAttribute("href");
+      sourceLink.textContent = "Capology · supplied screenshot";
+    } else {
+      sourceLink.href = "https://capology.com/es/la-liga/salaries";
+      sourceLink.textContent = "Capology";
+    }
   } else if (contract[1] === "month") {
     sourceLink.href = "https://salarysport.com/football/contracts-expiring-" + contract[0].slice(0, 4) + "/";
     sourceLink.textContent = "Salary Sport · month reported";

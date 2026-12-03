@@ -13,9 +13,9 @@ const premierMarketPlayers = Object.entries(leagueRosters)
   .flatMap(([club, roster]) => roster.map(player => ({...player, club, league:domesticLeague(club)})))
   .map((player, index) => ({...player, marketId:String(index + 1)}))
   .filter(player => !inactiveYouthKeys.has(JSON.stringify([player.club, player.name])));
-const promotedMarketPlayers = promotedClubs.flatMap(club => (isLaLigaCareer ? laLigaPromotionRosters : promotionRosters)[club].map(player => ({
-  ...player, club, league:careerLeagueName, marketId:player.id,
-})));
+const promotedMarketPlayers = promotedClubs.flatMap(club => (isLaLigaCareer ? laLigaPromotionRosters : promotionRosters)[club]
+  .map(player => ({...player, club, league:careerLeagueName, marketId:player.id}))
+  .filter(player => !isLaLigaCareer || !(laLigaCapology(player)?.loanExpiry < seasonOpening.startDate)));
 const specificPositions = {
   CB:["Centre-back", "DEF"], LB:["Left-back", "DEF"], RB:["Right-back", "DEF"],
   DM:["Defensive midfielder", "MID"], CM:["Central midfielder", "MID"], AM:["Attacking midfielder", "MID"],
@@ -268,7 +268,6 @@ const populatePositionMenu = setupFilterMenu(marketPosition, "position");
 const scoutingSources = [
   "scouting/contracts.js?v=1",
   "scouting/pl-contract-expiries.js?v=1",
-  "scouting/wages.js?v=1",
   "scouting/serie-a.js?v=1",
   "scouting/bundesliga.js?v=1",
   "scouting/ligue-1.js?v=1",

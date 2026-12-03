@@ -166,6 +166,11 @@ their rosters, collect ESPN 2026 Segunda roster JSON for club IDs 6832,
 3747 and 9812 in a cache directory as `ID.json`, then run
 `python3 refresh-promotion-rosters.py CACHE_DIRECTORY historical-players.csv.gz la-liga > la-liga-promotion-rosters.js`.
 
+The supplied 2026/27 Capology screenshots provide contract dates and loan end
+dates for matched Almería, Granada, and Girona players in
+`la-liga-promotion-contracts.js`. Those screenshots show no wage amounts,
+so profiles use the simulator’s labeled wage estimates.
+
 The La Liga live-start workflow checks for fixture and result changes hourly.
 New saves use the latest published snapshot. Existing saves keep their
 starting data, with the usual exception for late confirmations of a fixture
