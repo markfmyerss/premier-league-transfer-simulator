@@ -49,6 +49,7 @@ function storeSeason(rollover = {}) {
       version: seasonSaveVersion,
       managedClub,
       savedAt:Date.now(),
+      archive:rollover.archive ?? previousSeasonArchive ?? undefined,
       opening: rollover.opening ?? seasonOpening,
       clock: rollover.clock ?? {
         date: iso(simulationDate), atEnd, matchStatus: live.textContent,

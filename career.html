@@ -262,6 +262,8 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .squad-table [aria-sort="descending"] button::after{content:"↓";opacity:1}
 .squad-table [aria-sort="ascending"] button::after{content:"↑";opacity:1}
 .squad-stat-total{font-weight:700}
+.season-history-tabs{display:flex;gap:.45rem;flex-wrap:wrap}
+.season-history-tabs [aria-current]{border-color:#a7c6f9;background:#2c466e}
 .squad-wage-source{display:block;font-size:.75rem}
 </style>
 <div class="site-backdrop career-backdrop" aria-hidden="true"></div>
@@ -293,7 +295,9 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 <p class="source">The calendar marks real scores for your club. Remaining fixtures are simulated. <a href="https://github.com/oladeeayo/pl-catalogue">Fixtures and results feed</a></p>
 </section>
 <section id="view-table" class="panel stack" aria-labelledby="table-title" hidden>
-<h2 id="table-title">Premier League table</h2><p>Starts from completed real matches and updates after each simulated result.</p>
+<h2 id="table-title">Premier League table</h2>
+<nav class="season-history-tabs" aria-label="League table season" hidden><a id="table-current-season" class="button" href="#table"></a><a id="table-previous-season" class="button" href="#table/2026">2026/27</a></nav>
+<p id="table-season-note">Starts from completed real matches and updates after each simulated result.</p>
 <div style="overflow:auto"><table><thead><tr><th scope="col">#</th><th scope="col">Club</th><th scope="col">P</th><th scope="col">W</th><th scope="col">D</th><th scope="col">L</th><th scope="col">GF</th><th scope="col">GA</th><th scope="col">GD</th><th scope="col">Pts</th></tr></thead><tbody id="standings"></tbody></table></div>
 <h3>Latest results</h3><ol id="league-results"></ol>
 <label>Open a completed match <select id="report-picker"><option value="">Select a result</option><optgroup id="simulated-report-options" label="Simulated results"></optgroup><optgroup id="real-report-options" label="Real results"></optgroup></select></label>
@@ -302,7 +306,7 @@ Squads: <a href="https://github.com/florentfougeres/OpenFootballBase-Data/releas
 Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and Wikidata (CC0). United uses the September registration baseline.</p>
 </section>
 <section id="view-report" class="panel stack" aria-labelledby="report-title" hidden>
-<div><a href="#table">Back to league table</a></div><h2 id="report-title">Match report</h2><p id="report-date"></p>
+<div><a id="report-back" href="#table">Back to league table</a></div><h2 id="report-title">Match report</h2><p id="report-date"></p>
 <ol id="report-events"></ol><div id="report-lineups"></div>
 </section>
 <section id="view-team-sheet" class="panel stack united-sheet" aria-labelledby="squad-title" hidden>
@@ -337,6 +341,7 @@ Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/
   </table></div>
 </div>
 <div id="squad-stats" class="stack" hidden>
+  <nav class="season-history-tabs" aria-label="Squad stats season" hidden><a id="stats-current-season" class="button" href="#squad/stats"></a><a id="stats-previous-season" class="button" href="#squad/stats/2026">2026/27</a></nav>
   <p id="squad-stats-status" class="source" role="status"></p>
   <div class="squad-table-scroll"><table class="squad-table">
     <thead><tr><th scope="col">Player</th><th scope="col"><button type="button" data-squad-sort="goals">Goals</button></th><th scope="col"><button type="button" data-squad-sort="assists">Assists</button></th></tr></thead>
@@ -500,7 +505,7 @@ const europeanScouting = [];
 <script src="market-values.js?v=12"></script>
 <script src="budget-history.js?v=3"></script>
 <script src="career-clubs.js?v=2"></script>
-<script src="season-save.js?v=10"></script>
+<script src="season-save.js?v=11"></script>
 <script src="budgets.js?v=11"></script>
 <script src="outgoing.js?v=26"></script>
 <script src="scouting/primary-positions.js?v=1"></script>
@@ -510,15 +515,16 @@ const europeanScouting = [];
 <script src="cpu-selection-data.js?v=1"></script>
 <script src="promotion-rosters.js?v=1"></script>
 <script src="promotion.js?v=1"></script>
-<script src="calendar.js?v=38"></script>
+<script src="calendar.js?v=39"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
 <script src="transfer-market.js?v=37"></script>
 <script src="negotiation-model.js?v=2"></script>
 <script src="negotiations.js?v=20"></script>
-<script src="squad-stats.js?v=3"></script>
+<script src="squad-stats.js?v=4"></script>
 <script src="contract-extension.js?v=2"></script>
 <script src="contract-lifecycle.js?v=1"></script>
+<script src="season-archive.js?v=1"></script>
 <script>
 if (!managedClub) {
   location.replace("./");
