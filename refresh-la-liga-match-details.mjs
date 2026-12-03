@@ -34,6 +34,33 @@ async function fetchJson(name, endpoint) {
   return data;
 }
 
+function regulationMinutes(side, plays) {
+  const roster = side.roster ?? [];
+  const on = new Map(roster.filter(player => player.starter).map(player => [player.athlete.id, 0]));
+  const off = new Map();
+  for (const play of plays) {
+    if (String(play.team?.id) !== String(side.team?.id)) continue;
+    const type = play.type?.id;
+    if (type !== "76" && type !== "93") continue;
+    const clock = /^(\d+)(?:'?\+\d+)?'$/.exec(play.clock?.displayValue ?? "");
+    const [incoming, outgoing] = (play.participants ?? []).map(player => player.athlete?.id);
+    if (!clock || !incoming) return null;
+    const minute = Math.min(90, Number(clock[1]));
+    if (type === "76") {
+      if (!on.has(outgoing) || off.has(outgoing) || on.has(incoming) || minute < on.get(outgoing)) return null;
+      on.set(incoming, minute);
+      off.set(outgoing, minute);
+    } else if (on.has(incoming) && !off.has(incoming)) {
+      if (minute < on.get(incoming)) return null;
+      off.set(incoming, minute);
+    }
+  }
+  const appeared = roster.filter(player => player.starter || player.subbedIn);
+  if (appeared.length !== on.size || appeared.some(player =>
+    !on.has(player.athlete.id) || (player.subbedOut && !off.has(player.athlete.id)))) return null;
+  return appeared.map(({athlete}) => [athlete.id, athlete.displayName, (off.get(athlete.id) ?? 90) - on.get(athlete.id)]);
+}
+
 const boards = new Map();
 async function loadMatch([date,home,away,hg,ag]) {
   const day = date.replaceAll("-","");
@@ -61,7 +88,7 @@ async function loadMatch([date,home,away,hg,ag]) {
     const starters = (side.roster ?? []).filter(player => player.starter).map(player => [
       player.athlete?.id,player.athlete?.displayName,player.position?.abbreviation ?? "",
     ]);
-    return [club, {formation:side.formation, starters}];
+    return [club, {formation:side.formation, starters, minutes:regulationMinutes(side, report.keyEvents ?? [])}];
   }).filter(([club, {formation,starters}]) => [home,away].includes(club) && typeof formation === "string"
     && /^\d(?:-\d){2,4}$/.test(formation) && formation.split("-").reduce((sum,n)=>sum+Number(n),0) === 10
     && starters.length === 11 && starters.every(([id,name])=>id&&name)));
@@ -69,7 +96,8 @@ async function loadMatch([date,home,away,hg,ag]) {
 }
 const missing = realResults.filter(fixture => {
   const prior = matches[JSON.stringify(fixture)];
-  return !prior?.events || Object.keys(prior.lineups ?? {}).length !== 2;
+  return !prior?.events || Object.keys(prior.lineups ?? {}).length !== 2
+    || Object.values(prior.lineups).some(lineup => lineup.minutes === undefined);
 });
 for (let i=0;i<missing.length;i+=6) {
   const batch=missing.slice(i,i+6);
@@ -83,6 +111,9 @@ for (let i=0;i<missing.length;i+=6) {
     }
     const next=result.value;
     const prior=matches[key];
+    for (const [club, lineup] of Object.entries(next.lineups)) {
+      lineup.minutes ??= prior?.lineups?.[club]?.minutes ?? null;
+    }
     matches[key]={espnId:next.espnId,events:next.events ?? prior?.events ?? null,
       lineups:{...prior?.lineups,...next.lineups}};
   }
