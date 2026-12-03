@@ -268,6 +268,10 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 .squad-table [aria-sort="ascending"] button::after{content:"↑";opacity:1}
 .squad-stat-total{font-weight:700}
 .season-history-tabs{display:flex;gap:.45rem;flex-wrap:wrap}
+.league-leader-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem}
+.league-leader-grid section{min-width:0;border:1px solid var(--line);border-radius:.65rem;padding:.85rem}
+.league-leader-grid th:last-child,.league-leader-grid td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.league-leader-grid small{display:block;color:var(--muted);font-weight:400}
 .season-history-tabs [aria-current]{border-color:#a7c6f9;background:#2c466e}
 .squad-wage-source{display:block;font-size:.75rem}
 .match-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -279,7 +283,7 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 </style>
 <div class="site-backdrop career-backdrop" aria-hidden="true"></div>
 <div class="career-chrome"><div class="chrome"><a class="brand" href="./"><img class="brand-mark" src="https://a.espncdn.com/i/leaguelogos/soccer/500/23.png" width="34" height="34" alt="Premier League">Save Your Season</a>
-<nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League table</a><a href="#team-sheet">Team Sheet</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav><a class="button career-saves-link" href="./#my-saves">My saves</a></div></div>
+<nav class="nav" aria-label="Simulator"><a href="#calendar">Calendar</a><a href="#table">League</a><a href="#team-sheet">Team Sheet</a><a href="#squad">Squad</a><a href="#transfers">Transfers</a></nav><a class="button career-saves-link" href="./#my-saves">My saves</a></div></div>
 <header id="club-banner" class="club-banner"><div class="hero-inner club-hero"><div id="united-crest"></div><h1 id="managed-club-name"></h1><p class="hero-competition"><span id="league-crest"></span><span id="season-label">Premier League · 2026/27</span></p></div></header>
 <main>
 <p id="scouting-load-status" class="source" role="status" hidden></p>
@@ -305,8 +309,10 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 <p class="source">The calendar marks real scores for your club. Remaining fixtures are simulated. <a href="https://github.com/oladeeayo/pl-catalogue">Fixtures and results feed</a></p>
 </section>
 <section id="view-table" class="panel stack" aria-labelledby="table-title" hidden>
-<h2 id="table-title">Premier League table</h2>
-<nav class="season-history-tabs" aria-label="League table season" hidden><a id="table-current-season" class="button" href="#table"></a><a id="table-previous-season" class="button" href="#table/2026">2026/27</a></nav>
+<h2 id="table-title">Premier League</h2>
+<nav class="season-history-tabs" aria-label="League sections"><a id="league-table-tab" class="button" href="#table">Table</a><a id="league-leaders-tab" class="button" href="#table/leaders">Stat leaders</a></nav>
+<nav class="season-history-tabs" aria-label="League season" hidden><a id="table-current-season" class="button" href="#table"></a><a id="table-previous-season" class="button" href="#table/2026">2026/27</a></nav>
+<div id="league-table-content" class="stack">
 <p id="table-season-note">Starts from completed real matches and updates after each simulated result.</p>
 <div style="overflow:auto"><table><thead><tr><th scope="col">#</th><th scope="col">Club</th><th scope="col">P</th><th scope="col">W</th><th scope="col">D</th><th scope="col">L</th><th scope="col">GF</th><th scope="col">GA</th><th scope="col">GD</th><th scope="col">Pts</th></tr></thead><tbody id="standings"></tbody></table></div>
 <h3>Latest results</h3><ol id="league-results"></ol>
@@ -314,6 +320,14 @@ button.club-day::before{content:"";position:absolute;inset:0 0 0 40%;z-index:-1;
 <p class="source">Starting results and refreshed simulation squads: <a href="https://github.com/oladeeayo/pl-catalogue">pl-catalogue</a>.
 Squads: <a href="https://github.com/florentfougeres/OpenFootballBase-Data/releases/tag/data-1.29.1">OpenFootballBase</a>,
 Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and Wikidata (CC0). United uses the September registration baseline.</p>
+</div>
+<section id="league-leaders" class="stack" aria-label="Premier League stat leaders" hidden>
+<p id="league-leaders-status" class="source"></p>
+<div class="league-leader-grid">
+<section><h3>Goals</h3><table aria-label="Goals leaders"><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Goals</th></tr></thead><tbody id="league-goals"></tbody></table></section>
+<section><h3>Assists</h3><table aria-label="Assists leaders"><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Assists</th></tr></thead><tbody id="league-assists"></tbody></table></section>
+</div>
+</section>
 </section>
 <section id="view-report" class="panel stack" aria-labelledby="report-title" hidden>
 <div><a id="report-back" href="#table">Back to league table</a></div><h2 id="report-title">Match report</h2><p id="report-date"></p>
@@ -528,13 +542,13 @@ const europeanScouting = [];
 <script src="promotion.js?v=1"></script>
 <script src="live-start.js?v=1"></script>
 <script src="match-clock.js?v=1"></script>
-<script src="calendar.js?v=44"></script>
+<script src="calendar.js?v=45"></script>
 <script src="market-u21-exclusions.js?v=1"></script>
 <script src="transfer-history.js?v=3"></script>
 <script src="transfer-market.js?v=38"></script>
 <script src="negotiation-model.js?v=2"></script>
 <script src="negotiations.js?v=21"></script>
-<script src="squad-stats.js?v=4"></script>
+<script src="squad-stats.js?v=5"></script>
 <script src="contract-extension.js?v=2"></script>
 <script src="contract-lifecycle.js?v=1"></script>
 <script src="season-archive.js?v=2"></script>

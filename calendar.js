@@ -94,6 +94,7 @@ function finishLeagueMatch({sides, events}) {
   const teamSheets = Object.fromEntries(sides.map(({club, formation, subs}) => [club, {formation, subs}]));
   const report = {label, date:iso(simulationDate), events, lineups, teamSheets};
   reports.set(id, report);
+  if (location.hash === "#table/leaders") renderLeagueLeaders(false);
   addReportToView(id, report);
   document.querySelector("#league-results").replaceChildren(...recent);
 }
@@ -673,8 +674,25 @@ function showHistorySeason(view, previousAvailable, showingPrevious) {
   unselected.removeAttribute("aria-current");
 }
 
-function renderLeagueTableView(showingPrevious) {
+function renderLeagueView(leaders, showingPrevious) {
+  const previousSuffix = "/" + (seasonYear - 1);
+  const tableTab = document.querySelector("#league-table-tab");
+  const leadersTab = document.querySelector("#league-leaders-tab");
+  tableTab.href = "#table" + (showingPrevious ? previousSuffix : "");
+  leadersTab.href = "#table/leaders" + (showingPrevious ? previousSuffix : "");
+  (leaders ? leadersTab : tableTab).setAttribute("aria-current", "page");
+  (leaders ? tableTab : leadersTab).removeAttribute("aria-current");
+  const seasonRoute = leaders ? "#table/leaders" : "#table";
+  document.querySelector("#table-current-season").href = seasonRoute;
+  document.querySelector("#table-previous-season").href = seasonRoute + previousSuffix;
   showHistorySeason("table", seasonOpening.ratingTable, showingPrevious);
+  document.querySelector("#league-table-content").hidden = leaders;
+  document.querySelector("#league-leaders").hidden = !leaders;
+  if (leaders) renderLeagueLeaders(showingPrevious);
+  else renderLeagueTableView(showingPrevious);
+}
+
+function renderLeagueTableView(showingPrevious) {
   const archiveYear = showingPrevious ? previousSeasonArchive?.year : null;
   const oldTable = showingPrevious ? seasonOpening.ratingTable.map(([club, played, wins, draws, losses, gf, ga, points]) =>
     ({club, played, wins, draws, losses, gf, ga, points})).sort(compareStanding) : null;
@@ -714,13 +732,15 @@ async function route() {
     if (link.hash === "#" + current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  const previousTable = selected === "table" && Number(id) === seasonYear - 1 && Boolean(seasonOpening.ratingTable);
+  const leaders = selected === "table" && id === "leaders";
+  const previousTable = selected === "table" && Number(leaders ? playerId : id) === seasonYear - 1
+    && Boolean(seasonOpening.ratingTable);
   if (selected !== "calendar" && selected !== "table" || previousTable) pause();
   window.scrollTo(0, 0);
   const scoutingStatus = document.querySelector("#scouting-load-status");
   scoutingStatus.hidden = true;
   if (selected === "team-sheet") render();
-  if (selected === "table") renderLeagueTableView(previousTable);
+  if (selected === "table") renderLeagueView(leaders, previousTable);
   if (selected === "report") {
     const historic = Number(playerId) === previousSeasonArchive?.year;
     document.querySelector("#report-back").href = historic ? "#table/" + playerId : "#table";
