@@ -9,13 +9,18 @@ const domesticLeague = club => relegatedClubs.includes(club) ? careerSecondTier
   : isLaLigaCareer && Object.hasOwn(careerRosters, club) ? careerLeagueName : premierLeagueName;
 const domesticLeagues = [careerLeagueName, ...(isLaLigaCareer ? [premierLeagueName] : []), ...(relegatedClubs.length ? [careerSecondTier] : [])];
 const europeanClubs = new Map();
+const loanReturns = isLaLigaCareer ? seasonOpening.loanReturns ?? [] : [];
+const replacedByLoanReturn = player => loanReturns.some(returned =>
+  (returned.transfermarktId && returned.transfermarktId === player.transfermarktId)
+  || (returned.club === player.club && sameReturnedPlayer(player, returned)));
+const expiredRealWorldLoan = player => isLaLigaCareer && laLigaCapology(player)?.loanExpiry < seasonOpening.startDate;
 const premierMarketPlayers = Object.entries(leagueRosters)
   .flatMap(([club, roster]) => roster.map(player => ({...player, club, league:domesticLeague(club)})))
   .map((player, index) => ({...player, marketId:String(index + 1)}))
-  .filter(player => !inactiveYouthKeys.has(JSON.stringify([player.club, player.name])));
+  .filter(player => !inactiveYouthKeys.has(JSON.stringify([player.club, player.name])) && !replacedByLoanReturn(player));
 const promotedMarketPlayers = promotedClubs.flatMap(club => (isLaLigaCareer ? laLigaPromotionRosters : promotionRosters)[club]
   .map(player => ({...player, club, league:careerLeagueName, marketId:player.id}))
-  .filter(player => !isLaLigaCareer || !(laLigaCapology(player)?.loanExpiry < seasonOpening.startDate)));
+  .filter(player => !expiredRealWorldLoan(player) && !replacedByLoanReturn(player)));
 const specificPositions = {
   CB:["Centre-back", "DEF"], LB:["Left-back", "DEF"], RB:["Right-back", "DEF"],
   DM:["Defensive midfielder", "MID"], CM:["Central midfielder", "MID"], AM:["Attacking midfielder", "MID"],
@@ -305,10 +310,15 @@ function loadScoutingData() {
         club:club.name, league:isLaLigaCareer && relegatedClubs.includes(club.name) ? careerSecondTier : league, archiveKey:key, transfermarktId, name, position, birthDate, valueEur,
         marketId:"tm-" + transfermarktId,
       })))
-    );
-    marketPlayers.push(...overseasMarketPlayers);
+    ).filter(player => !expiredRealWorldLoan(player) && !replacedByLoanReturn(player));
+    const returnedMarketPlayers = loanReturns.map(player => {
+      const league = Object.hasOwn(careerRosters, player.club) || Object.hasOwn(leagueRosters, player.club)
+        ? domesticLeague(player.club) : europeanClubs.get(player.club)?.league ?? "Other clubs";
+      return {...player, league, marketId:player.id};
+    });
+    marketPlayers.push(...overseasMarketPlayers, ...returnedMarketPlayers);
     registerDepartedMarketPlayers();
-    populateLeagueMenu([["", "All leagues"], ...[...new Set([...domesticLeagues, ...europeanScouting.map(entry => entry.league)])]
+    populateLeagueMenu([["", "All leagues"], ...[...new Set([...domesticLeagues, ...europeanScouting.map(entry => entry.league), ...returnedMarketPlayers.map(player => player.league)])]
       .map(league => [league, league])]);
     populatePositionMenu([["", "All positions"], ...Object.entries(positions),
       ...Object.entries(specificPositions).map(([code, [label]]) => [code, label])]);
@@ -325,10 +335,11 @@ function renderMarketClubFilter() {
   const allClubs = [
     ...[...new Set([...Object.keys(leagueRosters), ...Object.keys(careerRosters), ...promotedClubs])].map(club => [club, domesticLeague(club)]),
     ...[...europeanClubs].filter(([club]) => !Object.hasOwn(careerRosters, club)).map(([club, record]) => [club, record.league]),
+    ...marketPlayers.filter(player => player.league === "Other clubs").map(player => [player.club, player.league]),
     ...(snapshot.players.some(player => player.currentClubId === freeAgentClub.id) ? [[freeAgentClub.name, premierLeagueName]] : []),
   ];
-  const clubs = allClubs.filter(([, league]) => !marketLeague.value || league === marketLeague.value)
-    .map(([club]) => club).sort((a, b) => a.localeCompare(b));
+  const clubs = [...new Set(allClubs.filter(([, league]) => !marketLeague.value || league === marketLeague.value)
+    .map(([club]) => club))].sort((a, b) => a.localeCompare(b));
   populateClubMenu([["", "All clubs"], ...clubs.map(club => [club, club])]);
 }
 function renderMarket() {

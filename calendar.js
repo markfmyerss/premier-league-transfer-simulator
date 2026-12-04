@@ -866,7 +866,12 @@ async function finishSummerWindow() {
   const startDate = nextSeasonKickoff;
   const releases = expiringManagedPlayers(startDate);
   const loans = isLaLigaCareer ? managedPlayers().filter(player => laLigaCapology(player)?.loanExpiry < startDate) : [];
-  const roster = managedPlayers().filter(player => !releases.includes(player) && !loans.includes(player));
+  const rosters = {...careerRosters, ...(isLaLigaCareer ? laLigaPromotionRosters : promotionRosters)};
+  const loanReturns = isLaLigaCareer ? settleLaLigaLoans(rosters, startDate) : [];
+  const managedReturns = loanReturns.filter(player => player.club === managedClub
+    && !snapshot.players.some(existing => sameReturnedPlayer(existing, player)));
+  const roster = managedPlayers().filter(player => !releases.includes(player) && !loans.includes(player))
+    .concat(managedReturns);
   if (roster.length < 11 || !roster.some(player => player.position === "GK")) {
     showRolloverStatus("You need eleven players and a goalkeeper after expiring contracts. Renew or sign players before closing the window.");
     return;
@@ -875,6 +880,7 @@ async function finishSummerWindow() {
   const departures = [
     releases.length ? "Contracts ending: " + releases.map(player => player.name).join(", ") : "",
     loans.length ? "Loans ending: " + loans.map(player => player.name).join(", ") : "",
+    managedReturns.length ? "Returning from loan: " + managedReturns.map(player => player.name).join(", ") : "",
   ].filter(Boolean);
   const warning = departures.length ? "\n\n" + departures.join("\n") : "";
   if (!window.confirm("Close the summer 2027 window and start 2027/28?" + warning)) return;
@@ -892,12 +898,12 @@ async function finishSummerWindow() {
     fixture[0] === startDate && !isManagedFixture(fixture)), nextUnitedFixture:startDate};
   const league = {standings:table.map(([club]) => [club, {club, played:0, wins:0, draws:0, losses:0, gf:0, ga:0, points:0}]),
     results:[], reports:[]};
-  const rosters = {...careerRosters, ...(isLaLigaCareer ? laLigaPromotionRosters : promotionRosters)};
   const players = snapshot.players.filter(player => !loans.includes(player))
     .map(player => releases.includes(player) ? {...player, currentClubId:freeAgentClub.id} : player);
   if (isLaLigaCareer) {
-    for (const [club, roster] of Object.entries(rosters)) {
-      rosters[club] = roster.filter(player => !(laLigaCapology({...player, club})?.loanExpiry < startDate));
+    opening.loanReturns = loanReturns;
+    for (const player of managedReturns) {
+      players.push({...player, id:"career-" + valuationKey(player.name), currentClubId:managedClubId});
     }
   }
   const careerClubsAfterExpiry = releases.length && !snapshot.clubs.some(club => club.id === freeAgentClub.id)

@@ -171,6 +171,12 @@ dates for matched Almería, Granada, and Girona players in
 `la-liga-promotion-contracts.js`. Those screenshots show no wage amounts,
 so profiles use the simulator’s labeled wage estimates.
 
+Known 2026/27 real-world loans go back to their parent clubs at the
+2027/28 rollover. The parent club mapping uses the [La Liga transfer register](https://www.laliga.com/en-ES/transfers/laliga-easports)
+and club announcements. The simulator treats purchase options as unexercised
+and lists returned players from clubs outside its roster coverage under
+Other clubs in the transfer market.
+
 The La Liga live-start workflow checks for fixture and result changes hourly.
 New saves use the latest published snapshot. Existing saves keep their
 starting data, with the usual exception for late confirmations of a fixture
