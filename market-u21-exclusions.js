@@ -1,5 +1,5 @@
-// 2026/27 Premier League registrations checked against league appearances
-// through matchweek 12. Unresolved identities are retained in the pool.
+// 2026/27 registered Premier League U21s awaiting a league appearance.
+const marketAppearanceWeek = 13;
 const inactiveMarketU21s = [
   [
     "AFC Bournemouth",
