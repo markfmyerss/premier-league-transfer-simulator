@@ -59,6 +59,27 @@ function loadShortlist() {
 }
 const shortlist = loadShortlist();
 
+function restoreReturnedLoanShortlistEntries() {
+  if (!loanReturns.length || !shortlist.size) return;
+  const loanClubs = [...Object.keys(laLigaCareerData.facts), ...Object.keys(laLigaPromotionContracts)];
+  let changed = false;
+  for (const player of loanReturns) {
+    for (const club of loanClubs) {
+      if (club === player.club || !laLigaCapology({...player, club})?.loanExpiry) continue;
+      if (!shortlist.delete(marketKey({...player, club}))) continue;
+      shortlist.add(marketKey(player));
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  try {
+    localStorage.setItem(shortlistStorageKey, JSON.stringify([...shortlist]));
+  } catch {
+    document.querySelector("#shortlist-feedback").textContent = "The updated shortlist could only be saved for this visit.";
+  }
+}
+restoreReturnedLoanShortlistEntries();
+
 function shortlistButton(player) {
   const button = document.createElement("button");
   button.type = "button";

@@ -8,6 +8,7 @@ const laLigaLoanParents = {
   "tm-375382":"Valencia CF", "tm-876298":"Cagliari Calcio", "tm-919515":"Bayer 04 Leverkusen", "tm-1153105":"Stade Rennais FC",
   "tm-468066":"SSC Napoli", "tm-585700":"CD Leganés", "tm-819590":"RCD Espanyol Barcelona", "tm-938146":"Everton",
   "tm-846254":"SS Lazio", "tm-892221":"Celta de Vigo", "tm-945709":"Villarreal CF", "tm-1077670":"Bayer 04 Leverkusen",
+  "tm-618809":"Celta de Vigo", "tm-623524":"Celta de Vigo",
   "tm-1127730":"Villarreal CF", "tm-1167696":"Liverpool", "tm-533738":"Juventus FC",
   "tm-336077":"Manchester United", "tm-1182738":"Bayer 04 Leverkusen",
   "tm-250845":"Atlético de Madrid", "tm-277179":"AS Roma", "tm-636695":"FC Barcelona",
